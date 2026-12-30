@@ -2,10 +2,12 @@ import { headers } from 'next/headers'
 import { createClient } from '@/utils/supabase/server'
 import Link from 'next/link'
 import Image from 'next/image'
-import { LayoutDashboard, Users, Rocket, FolderOpen, Target } from 'lucide-react'
+import { LayoutDashboard, Users, Rocket, FolderOpen, Target, MessageSquare, Compass } from 'lucide-react'
 import { MobileMenu } from './mobile-menu'
 import { UserProfileDropdown } from './user-profile-dropdown'
 import { NotificationBell } from './notification-bell'
+import { NavDropdown } from './nav-dropdown'
+import { MessageCountRefresh } from './message-count-refresh'
 
 // Routes where the nav should never render, even for authenticated users
 const NAV_HIDDEN_ROUTES = ['/reset-password', '/onboarding']
@@ -55,8 +57,18 @@ export async function NavigationBar() {
     .eq('user_id', user.id)
     .eq('is_read', false)
 
+  // Fetch unread message count in a single query via embedded join
+  const { count: rawUnreadMessagesCount } = await supabase
+    .from('messages')
+    .select('id, conversations!inner(participant_1, participant_2)', { count: 'exact', head: true })
+    .eq('is_read', false)
+    .neq('sender_id', user.id)
+    .or(`participant_1.eq.${user.id},participant_2.eq.${user.id}`, { referencedTable: 'conversations' })
+  const unreadMessagesCount = rawUnreadMessagesCount ?? 0
+
   return (
     <nav className="bg-white border-b border-gray-200 sticky top-0 z-40">
+      <MessageCountRefresh userId={user.id} />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between h-16 items-center">
           {/* Logo and Nav Links */}
@@ -73,7 +85,7 @@ export async function NavigationBar() {
             </Link>
 
             {/* Desktop Navigation Links */}
-            <div className="hidden md:flex gap-4">
+            <div className="hidden md:flex gap-4 items-center">
               <Link
                 href="/dashboard"
                 className="flex items-center gap-2 text-gray-600 hover:text-gray-900 font-medium transition"
@@ -82,36 +94,37 @@ export async function NavigationBar() {
                 Dashboard
               </Link>
 
-              <Link
-                href="/launch-prayer"
-                className="flex items-center gap-2 text-gray-600 hover:text-gray-900 font-medium transition"
-              >
-                <Rocket className="h-4 w-4" />
-                Launch & Prayer
-              </Link>
+              <NavDropdown
+                label="Discover"
+                icon={<Compass className="h-4 w-4" />}
+                items={[
+                  { href: '/launch-prayer', label: 'Launch & Prayer', icon: <Rocket className="h-4 w-4" /> },
+                  { href: '/resources', label: 'Resources', icon: <FolderOpen className="h-4 w-4" /> },
+                ]}
+              />
+
+              <NavDropdown
+                label="Community"
+                icon={<Users className="h-4 w-4" />}
+                items={[
+                  { href: '/directory', label: 'Directory', icon: <Users className="h-4 w-4" /> },
+                  { href: '/accountability', label: 'Accountability', icon: <Target className="h-4 w-4" /> },
+                ]}
+              />
 
               <Link
-                href="/directory"
-                className="flex items-center gap-2 text-gray-600 hover:text-gray-900 font-medium transition"
+                href="/messages"
+                className="relative flex items-center gap-2 text-gray-600 hover:text-gray-900 font-medium transition"
               >
-                <Users className="h-4 w-4" />
-                Directory
-              </Link>
-
-              <Link
-                href="/resources"
-                className="flex items-center gap-2 text-gray-600 hover:text-gray-900 font-medium transition"
-              >
-                <FolderOpen className="h-4 w-4" />
-                Resources
-              </Link>
-
-              <Link
-                href="/accountability"
-                className="flex items-center gap-2 text-gray-600 hover:text-gray-900 font-medium transition"
-              >
-                <Target className="h-4 w-4" />
-                Accountability
+                <span className="relative">
+                  <MessageSquare className="h-4 w-4" />
+                  {unreadMessagesCount > 0 && (
+                    <span className="absolute -top-1.5 -right-1.5 flex items-center justify-center w-[14px] h-[14px] text-[8px] font-bold text-white bg-blue-600 rounded-full">
+                      {unreadMessagesCount > 9 ? '9+' : unreadMessagesCount}
+                    </span>
+                  )}
+                </span>
+                Messages
               </Link>
             </div>
           </div>
@@ -133,7 +146,7 @@ export async function NavigationBar() {
 
           {/* Mobile Menu */}
           <div className="md:hidden">
-            <MobileMenu userEmail={user.email || ''} isAdmin={isAdmin} />
+            <MobileMenu userEmail={user.email || ''} isAdmin={isAdmin} unreadMessagesCount={unreadMessagesCount} />
           </div>
         </div>
       </div>
