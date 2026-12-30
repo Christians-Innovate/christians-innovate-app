@@ -10,3 +10,8 @@ it.each([
   const { container } = render(<Avatar name={name} />);
   expect(container.textContent).toBe(initials);
 });
+
+it('keeps a photo at its size, whatever is beside it', () => {
+  const { container } = render(<Avatar name="Ada Lovelace" src="/ada.jpg" size={48} />);
+  expect(container.querySelector('img')).toHaveStyle({ width: '48px', height: '48px' });
+});

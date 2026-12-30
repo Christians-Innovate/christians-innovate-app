@@ -10,7 +10,15 @@ interface AvatarProps {
 const Avatar = ({ name, src, size = 40 }: AvatarProps) => {
   if (src) {
     return (
-      <Image src={src} alt="" width={size} height={size} className="shrink-0 rounded-full object-cover" />
+      <Image
+        src={src}
+        alt=""
+        width={size}
+        height={size}
+        // Set here as well, because a row stretches its images to the height of the text beside them.
+        style={{ width: size, height: size }}
+        className="shrink-0 rounded-full object-cover"
+      />
     );
   }
 

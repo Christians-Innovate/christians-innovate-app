@@ -28,3 +28,16 @@ export const PrayerWithAction: Story = {
     ),
   },
 };
+/** A long post beside a real photo: the photo must stay a circle, not stretch to the post's height. */
+export const LongPostWithPhoto: Story = {
+  args: {
+    kind: 'Launch',
+    avatarUrl: '/logo.png',
+    children: Array.from({ length: 6 }, (_, index) => (
+      <p key={index} className="mb-3">
+        We started with three churches in one town and a shared spreadsheet. Every week somebody told us what still hurt,
+        and every week we fixed one thing.
+      </p>
+    )),
+  },
+};
