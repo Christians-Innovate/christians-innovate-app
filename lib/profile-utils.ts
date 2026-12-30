@@ -1,4 +1,5 @@
 import { UserProfile } from '@/types/profile';
+import { URL_FIELDS, normalizeUrl } from '@/utils/validation';
 
 /**
  * @function sanitizeProfileData
@@ -6,22 +7,25 @@ import { UserProfile } from '@/types/profile';
  * Moved to a logic file to avoid Next.js 'use server' constraints on synchronous exports.
  */
 export function sanitizeProfileData(data: Partial<UserProfile>): Partial<UserProfile> {
-  const trimmedName = data.full_name?.trim();
-
-  const result: Partial<UserProfile> = {
+  const sanitized: Partial<UserProfile> = {
     ...data,
-    // Only write full_name when a non-empty value was provided.
-    // An empty/missing value is omitted so the DB retains whatever
-    // was already there (e.g. set by the handle_new_user trigger).
-    full_name: trimmedName || undefined,
-    bio: data.bio?.trim() || null,
     updated_at: new Date().toISOString(),
   };
 
-  // Remove the key entirely when undefined so PostgREST doesn't null it out
-  if (!result.full_name) {
-    delete result.full_name;
+  if (data.full_name !== undefined) {
+    sanitized.full_name = data.full_name?.trim() || null;
   }
 
-  return result;
+  if (data.bio !== undefined) {
+    sanitized.bio = data.bio?.trim() || null;
+  }
+
+  for (const field of URL_FIELDS) {
+    const val = data[field];
+    if (typeof val === 'string') {
+      (sanitized as Record<string, unknown>)[field] = normalizeUrl(val);
+    }
+  }
+
+  return sanitized;
 }
