@@ -1,5 +1,6 @@
 "use client"
 
+import { usePathname } from 'next/navigation'
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { MessageSquareMore, X, Bug, Lightbulb, MessageCircle, Send, CheckCircle2, ImagePlus, Loader2 } from 'lucide-react'
 import { createClient } from '@/utils/supabase/client'
@@ -31,6 +32,10 @@ interface FeedbackButtonProps {
 /** Renders the feedback launcher and opens the form with its optional user and app context. */
 export function FeedbackButton({ userId, appSlug }: FeedbackButtonProps) {
   const [open, setOpen] = useState(false)
+  const pathname = usePathname()
+
+  // The launcher would sit on top of the Send button in a conversation
+  if (pathname?.startsWith('/messages/')) return null
 
   return (
     <>

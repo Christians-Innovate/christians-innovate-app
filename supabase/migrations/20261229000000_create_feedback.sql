@@ -15,13 +15,15 @@ CREATE TABLE IF NOT EXISTS public.feedback (
 
 ALTER TABLE public.feedback ENABLE ROW LEVEL SECURITY;
 
--- Authenticated users can submit feedback
+-- Authenticated users can submit feedback as themselves
+DROP POLICY IF EXISTS "Authenticated users can submit feedback" ON public.feedback;
 CREATE POLICY "Authenticated users can submit feedback"
   ON public.feedback FOR INSERT
   TO authenticated
-  WITH CHECK (true);
+  WITH CHECK (user_id = auth.uid());
 
 -- Authenticated users can view their own feedback
+DROP POLICY IF EXISTS "Users can view own feedback" ON public.feedback;
 CREATE POLICY "Users can view own feedback"
   ON public.feedback FOR SELECT
   USING (auth.uid() = user_id);
