@@ -106,6 +106,7 @@ describe('useOnboarding Hook', () => {
     mockedUseProfile.mockImplementation(() => ({
       profile: currentProfile,
       updateProfile: mockUpdateProfile,
+      saveProfile: jest.fn(),
       completeOnboarding: mockCompleteOnboarding,
       isLoading: false,
       error: null,

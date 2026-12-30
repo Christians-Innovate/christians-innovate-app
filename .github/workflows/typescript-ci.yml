@@ -4,18 +4,26 @@ on:
   push:
     branches: [ main ]
   pull_request:
-    branches: [ main ]
+    branches: [ main, staging ]
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    # Placeholders: the build creates API clients at import time but calls nothing
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-placeholder
+      SUPABASE_SERVICE_ROLE_KEY: ci-placeholder
+      RESEND_API_KEY: re_ci_placeholder
+      JWT_SECRET: ci-placeholder
 
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '21'
+          node-version: '24'
           cache: 'npm'
 
       - run: npm ci
+      - run: npm test -- --coverage=false
       - run: npm run build
