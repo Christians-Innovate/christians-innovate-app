@@ -33,14 +33,14 @@ export function CreatePostForm() {
 
   const typeOptions = [
     { value: 'launch', label: 'Launch Alert', icon: Rocket, color: 'blue' },
-    { value: 'prayer', label: 'Prayer Request', icon: Heart, color: 'red' },
+    { value: 'prayer', label: 'Prayer Request', icon: Heart, color: 'indigo' },
     { value: 'win', label: 'Win/Praise', icon: Trophy, color: 'yellow' }
   ]
 
   const ctaOptions = [
     { value: 'launch', label: 'Post Launch Alert', icon: Rocket, className: 'bg-blue-600 hover:bg-blue-700' },
-    { value: 'prayer', label: 'Post Prayer Request', icon: Heart, className: 'bg-red-600 hover:bg-red-700' },
-    { value: 'win', label: 'Share a Win', icon: Trophy, className: 'bg-yellow-500 hover:bg-yellow-600' }
+    { value: 'prayer', label: 'Post Prayer Request', icon: Heart, className: 'bg-indigo-600 hover:bg-indigo-700' },
+    { value: 'win', label: 'Share a Win', icon: Trophy, className: 'bg-amber-700 hover:bg-amber-800' }
   ] as const
 
   const submitLabel = ctaOptions.find((option) => option.value === selectedType)?.label ?? 'Post'
