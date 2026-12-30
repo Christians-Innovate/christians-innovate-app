@@ -1,5 +1,5 @@
 import React from 'react';
-import FieldLayout, { InjectedInputProps } from '../FieldLayout/FieldLayout';
+import FieldLayout, { fieldClasses, InjectedInputProps } from '../FieldLayout/FieldLayout';
 
 /**
  * @interface Option
@@ -83,11 +83,8 @@ const DynamicInput = React.forwardRef<
   HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement,
   DynamicInputProps
 >(({ label, name, value, placeholder, error, onChange, disabled, ...rest }, ref) => {
-  const commonClasses =
-    'w-full px-4 py-2 border rounded-control focus:ring-accent focus:border-accent sm:text-sm';
-
   const renderInputContent = (layoutProps: InjectedInputProps) => {
-    const finalClassName = `${commonClasses} ${layoutProps.errorClassName}`;
+    const finalClassName = `${fieldClasses} ${layoutProps.errorClassName}`;
 
     switch (rest.type) {
       case 'textarea':

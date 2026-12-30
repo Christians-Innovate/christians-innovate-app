@@ -43,3 +43,17 @@
     border-left: 2px solid var(--color-rule-strong);
   }
 }
+
+/* iPhones zoom the whole page when a field's text is smaller than this. */
+@media (pointer: coarse) {
+  input,
+  select,
+  textarea {
+    font-size: max(1rem, 16px);
+  }
+}
+
+/* The page behind an open dialog stays still. */
+html:has(dialog[open]) {
+  overflow: hidden;
+}

@@ -12,6 +12,10 @@ export interface InjectedInputProps {
   errorClassName: string;
 }
 
+/** The look shared by every text box, select and date field. Errors show through `aria-invalid`. */
+export const fieldClasses =
+  'min-h-11 w-full min-w-0 rounded-control border border-rule-strong bg-surface px-3 py-2.5 text-base text-ink placeholder:text-ink-muted focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent disabled:cursor-not-allowed disabled:bg-page disabled:text-ink-muted aria-invalid:border-danger';
+
 /**
  * @interface FieldLayoutProps
  * @property {(props: InjectedInputProps) => React.ReactNode} renderInput - A function that returns the input element, receiving accessibility and styling props.
@@ -24,7 +28,11 @@ export interface InjectedInputProps {
 interface FieldLayoutProps {
   renderInput: (props: InjectedInputProps) => React.ReactNode;
   children?: React.ReactNode;
-  label?: string;
+  label?: React.ReactNode;
+  /** Keeps the label for screen readers only, e.g. for a search box. */
+  labelHidden?: boolean;
+  /** Help shown below the field until there is an error. */
+  hint?: React.ReactNode;
   inputId?: string;
   error?: string | null;
   isGroup?: boolean;
@@ -39,6 +47,8 @@ interface FieldLayoutProps {
 const FieldLayout: React.FC<FieldLayoutProps> = ({
   children,
   label,
+  labelHidden,
+  hint,
   inputId,
   error,
   renderInput,
@@ -46,7 +56,8 @@ const FieldLayout: React.FC<FieldLayoutProps> = ({
 }) => {
   const generatedId = React.useId();
   const finalId = inputId || generatedId;
-  const errorId = `${finalId}-error`;
+  const messageId = `${finalId}-message`;
+  const describedBy = error || hint ? messageId : undefined;
 
   const errorClassName = error ? 'border-danger focus:border-danger focus:ring-danger' : '';
 
@@ -57,16 +68,16 @@ const FieldLayout: React.FC<FieldLayoutProps> = ({
 
   return (
     <Wrapper
-      className="flex flex-col gap-1"
+      className="flex min-w-0 flex-col gap-1.5"
       {...(isGroup ? {
         'aria-invalid': !!error,
-        'aria-describedby': error ? errorId : undefined
+        'aria-describedby': describedBy
       } : {})}
     >
       {label && (
         <LabelElement
           {...(!isGroup ? { htmlFor: finalId } : {})}
-          className="block text-sm font-medium text-ink"
+          className={labelHidden ? 'sr-only' : 'block text-sm font-semibold text-ink'}
         >
           {label}
         </LabelElement>
@@ -75,14 +86,18 @@ const FieldLayout: React.FC<FieldLayoutProps> = ({
         {renderInput({
           id: finalId,
           'aria-invalid': !!error,
-          'aria-describedby': error ? errorId : undefined,
+          'aria-describedby': describedBy,
           errorClassName,
         })}
       </div>
-      {children} {/* Render additional content here */}
-      {error && (
-        <p id={errorId} role="alert" className="text-danger text-xs font-medium">
-          {error}
+      {children}
+      {(error || hint) && (
+        <p
+          id={messageId}
+          role={error ? 'alert' : undefined}
+          className={`text-sm ${error ? 'font-medium text-danger' : 'text-ink-muted'}`}
+        >
+          {error || hint}
         </p>
       )}
     </Wrapper>

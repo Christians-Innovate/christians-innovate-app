@@ -34,7 +34,7 @@ const TagItem: React.FC<TagItemProps> = React.memo(({ tag, isSelected, isRemovab
         aria-selected={false}
         aria-label={TAG_LABELS.SELECT_TAG(tag)}
         onClick={onClick}
-        className="inline-flex min-h-9 items-center rounded-[10px] bg-accent-wash px-3 text-sm font-semibold hover:bg-rule focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        className="inline-flex min-h-11 sm:min-h-9 items-center rounded-[10px] bg-accent-wash px-3 text-sm font-semibold hover:bg-rule focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       >
         {tag}
       </button>
@@ -50,7 +50,7 @@ const TagItem: React.FC<TagItemProps> = React.memo(({ tag, isSelected, isRemovab
 
   return (
     <span
-      className={`inline-flex min-h-9 items-center rounded-[10px] pl-3 text-sm font-semibold text-white ${
+      className={`inline-flex min-h-11 sm:min-h-9 items-center rounded-[10px] pl-3 text-sm font-semibold text-white ${
         variant === 'green' ? 'bg-success' : 'bg-accent'
       } ${isRemovable ? '' : 'pr-3'}`}
     >
@@ -61,7 +61,7 @@ const TagItem: React.FC<TagItemProps> = React.memo(({ tag, isSelected, isRemovab
           onClick={onRemove}
           onKeyDown={handleKeyDown}
           aria-label={TAG_LABELS.REMOVE_TAG(tag)}
-          className="flex h-9 w-9 items-center justify-center rounded-[10px] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white"
+          className="flex h-11 w-11 sm:h-9 sm:w-9 items-center justify-center rounded-[10px] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white"
         >
           <X aria-hidden="true" className="h-4 w-4" />
         </button>

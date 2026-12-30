@@ -1,54 +1,44 @@
 import React from 'react';
+import FieldLayout, { fieldClasses } from '../FieldLayout/FieldLayout';
 
-interface TextFieldProps {
-  label: string;
-  hint?: string;
+type FieldElement = HTMLInputElement | HTMLTextAreaElement;
+
+interface TextFieldProps
+  extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'onChange' | 'onKeyDown' | 'onFocus' | 'onBlur'> {
+  label: React.ReactNode;
+  /** Keeps the label for screen readers only, e.g. for a search box. */
+  labelHidden?: boolean;
+  hint?: React.ReactNode;
   error?: string | null;
   /** Renders a textarea instead of a single-line input. */
   multiline?: boolean;
-  name: string;
-  type?: 'text' | 'email' | 'password' | 'number';
-  value?: string;
-  defaultValue?: string;
-  required?: boolean;
-  disabled?: boolean;
-  maxLength?: number;
-  placeholder?: string;
-  onChange?: (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => void;
+  rows?: number;
+  onChange?: (event: React.ChangeEvent<FieldElement>) => void;
+  onKeyDown?: (event: React.KeyboardEvent<FieldElement>) => void;
 }
 
-const TextField = ({ label, hint, error, multiline, type = 'text', ...input }: TextFieldProps) => {
-  const id = React.useId();
-  const messageId = `${id}-message`;
-  const message = error || hint;
-
-  const shared = {
-    ...input,
-    id,
-    'aria-invalid': !!error,
-    'aria-describedby': message ? messageId : undefined,
-    className: `w-full rounded-control border bg-surface px-3 py-2.5 text-base text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-50 ${
-      error ? 'border-danger' : 'border-rule-strong'
-    }`,
-  };
-
-  return (
-    <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="text-sm font-semibold">
-        {label}
-      </label>
-      {multiline ? <textarea rows={3} {...shared} /> : <input type={type} {...shared} />}
-      {message && (
-        <p
-          id={messageId}
-          role={error ? 'alert' : undefined}
-          className={`text-sm ${error ? 'font-medium text-danger' : 'text-ink-muted'}`}
-        >
-          {message}
-        </p>
-      )}
-    </div>
-  );
-};
+/** Any field you type into, including dates and searches. */
+const TextField = ({ label, labelHidden, hint, error, multiline, rows = 3, className = '', id, ...input }: TextFieldProps) => (
+  <FieldLayout
+    label={label}
+    labelHidden={labelHidden}
+    hint={hint}
+    error={error}
+    inputId={id}
+    renderInput={({ id: fieldId, 'aria-invalid': invalid, 'aria-describedby': describedBy }) => {
+      const shared = {
+        id: fieldId,
+        'aria-invalid': invalid,
+        'aria-describedby': describedBy,
+        className: `${fieldClasses} ${className}`,
+      };
+      return multiline ? (
+        <textarea rows={rows} {...(input as React.TextareaHTMLAttributes<HTMLTextAreaElement>)} {...shared} />
+      ) : (
+        <input type="text" {...input} {...shared} />
+      );
+    }}
+  />
+);
 
 export default TextField;
