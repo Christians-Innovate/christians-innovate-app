@@ -14,6 +14,36 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Victor Crispin — [@vcjr](https://github.com/vcjr)
 
+**Feedback Widget with Screenshot Upload** — CI-35
+
+A floating feedback button available on every page for authenticated users, enabling bug reports, feature requests, and general feedback — with optional screenshot attachment.
+
+- `FeedbackButton` component rendered globally from root layout (hidden on onboarding/reset-password routes)
+- Modal dialog with three feedback types: Bug Report, Feature Idea, General — each with distinct color-coded selector
+- Screenshot upload to private `feedback-screenshots` Supabase Storage bucket (5 MB limit, JPEG/PNG/GIF/WebP)
+- Blob URL preview with safe validation (`isSafeBlobUrl`) and memory-safe cleanup via `URL.revokeObjectURL` on unmount
+- API route (`/api/feedback`) with in-memory rate limiter (5 submissions per 15 minutes per IP) and `Retry-After` header
+- Honeypot field for bot mitigation — silently accepts submission without storing
+- Server-side `user_id` derivation from session (not trusted from client payload)
+- Uses `createServiceClient()` for insert to bypass RLS write restrictions
+- Email field shown only for unauthenticated users (for follow-up contact)
+- Full keyboard accessibility: focus trap with dynamic focusable element detection, Escape to close
+- Success confirmation state with branded checkmark animation
+- Migration: `feedback` table with RLS (authenticated INSERT + own-record SELECT), status tracking, and admin query indexes
+- Migration: `feedback-screenshots` private storage bucket with folder-scoped RLS (users upload/view only in their own `user_id/` folder)
+
+---
+
+### Summary
+
+| Category          | Details                                                                                                                 |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| **New features**  | Global feedback widget with type picker, screenshot upload, success confirmation                                        |
+| **Security**      | Rate limiting (5/15min), honeypot anti-bot, server-side user derivation, blob URL validation, folder-scoped storage RLS |
+| **Accessibility** | Focus trap, Escape dismiss, `aria-modal`, `aria-label`, `role="dialog"`                                                 |
+| **Migrations**    | 2 new migration files (`feedback` table, `feedback-screenshots` bucket)                                                 |
+| **Files changed** | 6 files · +531 lines added · −20 lines removed                                                                          |
+
 **Bible Reading Plan — Scripture Reference Parsing Fixes**
 
 Fixed three parsing gaps in `utils/bible-api.ts` that prevented certain reading plan entries from loading verses:
