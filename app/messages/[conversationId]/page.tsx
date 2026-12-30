@@ -49,10 +49,11 @@ export default async function ConversationPage({
     .from('messages')
     .select('id, sender_id, content, is_read, created_at')
     .eq('conversation_id', conversationId)
-    .order('created_at', { ascending: true })
+    .order('created_at', { ascending: false })
     .limit(PAGE_SIZE)
 
-  const initialMessages = rawMessages || []
+  // Fetched newest first so the limit keeps the latest; the thread reads oldest first
+  const initialMessages = (rawMessages || []).reverse()
 
   // Mark incoming messages as read server-side (only when conversation is accepted)
   if (conversation.status === 'accepted') {

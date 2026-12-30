@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation'
 import Image from 'next/image'
 import { Users, Briefcase, Heart, User, Linkedin, Facebook, Twitter, Globe, UserPlus, Clock, Loader2, X, Target, MessageSquare, Search } from 'lucide-react'
 import { sendGroupInvitation } from '@/app/accountability/actions'
-import { sendMessageRequest, navigateToConversation } from '@/app/messages/actions'
+import { sendMessageRequest, acceptAndOpenConversation, navigateToConversation } from '@/app/messages/actions'
 
 interface UserProfile {
   id: string
@@ -430,7 +430,7 @@ export function DirectoryClient({ profiles, currentUserId, ownedGroups, membersh
                         }
 
                         return (
-                          <form action={navigateToConversation.bind(null, conv.id)}>
+                          <form action={acceptAndOpenConversation.bind(null, conv.id)}>
                             <button
                               type="submit"
                               className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg text-sm font-medium hover:bg-green-700 transition"

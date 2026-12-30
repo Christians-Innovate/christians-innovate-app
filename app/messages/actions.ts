@@ -37,6 +37,8 @@ export async function sendMessageRequest(otherUserId: string) {
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return redirect('/login')
 
+  if (otherUserId === user.id) redirect('/messages')
+
   const existing = await findConversation(user.id, otherUserId)
   if (existing) {
     redirect(`/messages/${existing.id}`)
@@ -49,6 +51,12 @@ export async function sendMessageRequest(otherUserId: string) {
     .insert({ participant_1: p1, participant_2: p2, status: 'pending', requested_by: user.id })
     .select('id')
     .single()
+
+  // Unique violation: a double tap, or the other person asked at the same moment
+  if (error?.code === '23505') {
+    const created = await findConversation(user.id, otherUserId)
+    if (created) redirect(`/messages/${created.id}`)
+  }
 
   if (error || !conv) {
     throw new Error(error?.message || 'Failed to create conversation')
@@ -114,6 +122,15 @@ export async function acceptMessageRequest(conversationId: string) {
   revalidatePath('/messages')
   revalidatePath(`/messages/${conversationId}`)
   return { success: true }
+}
+
+// ============================================================
+// Accept a request from the directory, then open the conversation.
+// If accepting fails, the conversation still shows the request banner.
+// ============================================================
+export async function acceptAndOpenConversation(conversationId: string) {
+  await acceptMessageRequest(conversationId)
+  redirect(`/messages/${conversationId}`)
 }
 
 // ============================================================
@@ -200,13 +217,14 @@ export async function sendMessage(conversationId: string, content: string) {
 
   const senderName = senderProfile?.full_name || 'Someone'
 
-  await supabase.rpc('upsert_message_notification', {
+  const { error: notificationError } = await supabase.rpc('upsert_message_notification', {
     p_user_id: recipientId,
     p_title: `New message from ${senderName}`,
     p_message: preview,
     p_link: `/messages/${conversationId}`,
     p_reference_id: conversationId,
   })
+  if (notificationError) console.error('Message sent, but failed to notify the recipient:', notificationError)
 
   revalidatePath(`/messages/${conversationId}`)
   return { success: true, message }

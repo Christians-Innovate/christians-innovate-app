@@ -17,6 +17,7 @@ export function MessageCountRefresh({ userId }: { userId: string }) {
         router.refresh()
       }, 200)
     }
+    let live = false
     const supabase = createClient()
     const channel = supabase
       .channel(`navigation-messages-${userId}`)
@@ -25,11 +26,12 @@ export function MessageCountRefresh({ userId }: { userId: string }) {
         filter: `sender_id=neq.${userId}`,
       }, refresh)
       .subscribe(status => {
-        if (status === 'SUBSCRIBED') refresh()
+        live = status === 'SUBSCRIBED'
+        if (live) refresh()
       })
 
-    // Recover missed events, including deployments without messages in Realtime.
-    const interval = setInterval(refresh, 30_000)
+    // Realtime delivers updates, so only poll while it is disconnected.
+    const interval = setInterval(() => { if (!live) refresh() }, 60_000)
     window.addEventListener('focus', refresh)
     document.addEventListener('visibilitychange', refresh)
     return () => {

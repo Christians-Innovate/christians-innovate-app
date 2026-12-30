@@ -1,5 +1,6 @@
 import { render, screen, fireEvent, act } from '@testing-library/react';
 import { DirectoryClient, filterProfiles } from './directory-client';
+import { acceptAndOpenConversation } from '@/app/messages/actions';
 
 jest.mock('next/navigation', () => ({
   useRouter: () => ({ refresh: jest.fn() }),
@@ -147,4 +148,12 @@ describe('DirectoryClient search', () => {
     expect(screen.queryByText('No members found matching your search')).not.toBeInTheDocument();
     expect(screen.getByText('Alice Johnson')).toBeInTheDocument();
   });
+});
+
+it('accepts a pending request from the directory', async () => {
+  renderDirectory({ u2: { id: 'conv-1', status: 'pending', requestedBy: 'u2' } });
+  await act(async () => {
+    fireEvent.click(screen.getByRole('button', { name: /accept request/i }));
+  });
+  expect(jest.mocked(acceptAndOpenConversation).mock.calls[0][0]).toBe('conv-1');
 });
