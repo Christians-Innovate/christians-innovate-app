@@ -4,7 +4,7 @@ import { CreateGroupForm } from '@/app/accountability/create/create-group-form'
 import ForgotPasswordPage from '@/app/forgot-password/page'
 import OnboardingPage from '@/app/onboarding/page'
 import OnboardingSuccess from '@/app/onboarding/success/page'
-import ResetPasswordPage from '@/app/reset-password/page'
+import { ResetPasswordForm } from '@/app/reset-password/reset-password-form'
 import { SettingsForm } from '@/app/settings/settings-form'
 import SignupPage from '@/app/signup/page'
 import { UnsubscribeForm } from '@/app/unsubscribe/[token]/unsubscribe-form'
@@ -19,7 +19,8 @@ const user = { id: '1', email: 'name@example.com', user_metadata: {} } as Compon
 
 export const SignUp: StoryObj = { render: () => <SignupPage /> }
 export const ForgotPassword: StoryObj = { render: () => <ForgotPasswordPage /> }
-export const ResetPassword: StoryObj = { render: () => <ResetPasswordPage /> }
+export const ResetPassword: StoryObj = { render: () => <ResetPasswordForm signedInEmail="name@example.com" /> }
+export const ResetLinkExpired: StoryObj = { render: () => <ResetPasswordForm signedInEmail={null} /> }
 export const Onboarding: StoryObj = { render: () => <OnboardingPage /> }
 export const OnboardingDone: StoryObj = {
   beforeEach: () => localStorage.setItem('onboarding_status', 'complete'),
@@ -27,7 +28,7 @@ export const OnboardingDone: StoryObj = {
 }
 export const Unsubscribe: StoryObj = {
   render: () => (
-    <UnsubscribeForm userId="1" email="name@example.com" currentlyUnsubscribed={false} userName="Sample Member" />
+    <UnsubscribeForm token="sample" email="name@example.com" isMember currentlyUnsubscribed={false} />
   ),
 }
 export const Settings: StoryObj = {

@@ -2,8 +2,15 @@
 
 import { createServiceClient } from '@/utils/supabase/server'
 import { resend } from '@/utils/email/client'
+import { verifyExternalUnsubscribeToken, verifyUnsubscribeToken } from '@/utils/email/tokens'
 
-export async function unsubscribeFromEmails(userId: string) {
+const INVALID_LINK = 'This unsubscribe link is no longer valid. Please use the link in our latest email.'
+
+export async function unsubscribeFromEmails(token: string) {
+  // Anyone can call this, so the signed link decides whose emails stop.
+  const userId = verifyUnsubscribeToken(token)?.userId
+  if (!userId) return { error: INVALID_LINK }
+
   try {
     const supabase = createServiceClient()
 
@@ -51,7 +58,10 @@ export async function unsubscribeFromEmails(userId: string) {
   }
 }
 
-export async function unsubscribeExternalContact(email: string) {
+export async function unsubscribeExternalContact(token: string) {
+  const email = verifyExternalUnsubscribeToken(token)?.email
+  if (!email) return { error: INVALID_LINK }
+
   try {
     const supabase = createServiceClient()
 

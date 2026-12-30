@@ -1,7 +1,9 @@
-import { createClient } from '@/utils/supabase/server'
+import Link from 'next/link'
+import AuthScreen from '@/components/AuthScreen/AuthScreen'
+import { buttonClasses } from '@/components/Button/Button'
 import { verifyAnyUnsubscribeToken } from '@/utils/email/tokens'
+import { createServiceClient } from '@/utils/supabase/server'
 import { UnsubscribeForm } from './unsubscribe-form'
-import { ExternalUnsubscribeForm } from './external-unsubscribe-form'
 
 interface UnsubscribePageProps {
   params: Promise<{ token: string }>
@@ -9,91 +11,50 @@ interface UnsubscribePageProps {
 
 export default async function UnsubscribePage({ params }: UnsubscribePageProps) {
   const { token } = await params
-
   const payload = verifyAnyUnsubscribeToken(token)
 
   if (!payload) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-page px-4">
-        <div className="max-w-md w-full bg-surface rounded-panel border-danger/40 p-8 text-center">
-          <div className="w-16 h-16 bg-danger-wash rounded-full flex items-center justify-center mx-auto mb-4">
-            <svg
-              className="w-8 h-8 text-danger"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M6 18L18 6M6 6l12 12"
-              />
-            </svg>
-          </div>
-          <h1 className="font-title text-4xl tracking-tighter font-extrabold text-ink mb-2">Invalid Link</h1>
-          <p className="text-ink-muted mb-6">
-            This unsubscribe link is invalid or has expired. Please use the most recent unsubscribe link from an email or update your preferences in your account settings.
-          </p>
-          <a
-            href="/settings"
-            className="inline-block px-6 py-3 bg-accent text-white rounded-control hover:bg-accent-hover transition font-semibold"
-          >
-            Go to Settings
-          </a>
-        </div>
-      </div>
+      <AuthScreen
+        title="This link no longer works"
+        intro="Use the unsubscribe link in our latest email, or log in and change your email settings."
+      >
+        <Link href="/settings" className={`${buttonClasses()} w-full`}>Open settings</Link>
+      </AuthScreen>
     )
   }
 
-  // ── External contact (non-app-member) ─────────────────────────────────────
-  if ('type' in payload && payload.type === 'external') {
-    const supabase = await createClient()
+  // Most people arrive signed out. The signed link has already proved whose emails these are.
+  const supabase = createServiceClient()
+
+  if ('type' in payload) {
     const { data: contact } = await supabase
       .from('external_contacts')
-      .select('is_unsubscribed, first_name')
+      .select('is_unsubscribed')
       .eq('email', payload.email)
-      .single()
+      .maybeSingle()
 
     return (
-      <ExternalUnsubscribeForm
-        email={payload.email}
-        firstName={contact?.first_name ?? null}
-        currentlyUnsubscribed={contact?.is_unsubscribed ?? false}
-      />
+      <UnsubscribeForm token={token} email={payload.email} currentlyUnsubscribed={contact?.is_unsubscribed ?? false} />
     )
   }
-
-  // ── App member ───────────────────────────────────────────────────────────
-  // TypeScript can't narrow through early-return branches; assert the app-member type
-  const { userId } = payload as import('@/utils/email/tokens').UnsubscribeTokenPayload
-  const supabase = await createClient()
 
   const { data: profile } = await supabase
     .from('user_profiles')
-    .select('email_notifications_enabled, full_name')
-    .eq('user_id', userId)
-    .single()
+    .select('email_notifications_enabled')
+    .eq('user_id', payload.userId)
+    .maybeSingle()
 
   if (!profile) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-page px-4">
-        <div className="max-w-md w-full bg-surface rounded-panel border-danger/40 p-8 text-center">
-          <h1 className="font-title text-4xl tracking-tighter font-extrabold text-ink mb-2">User Not Found</h1>
-          <p className="text-ink-muted">
-            We couldn&apos;t find a user account associated with this link.
-          </p>
-        </div>
-      </div>
-    )
+    return <AuthScreen title="We could not find your account" intro="It may have been removed, in which case our emails have stopped." />
   }
 
   return (
     <UnsubscribeForm
-      userId={userId}
+      token={token}
       email={payload.email}
-      currentlyUnsubscribed={!profile.email_notifications_enabled}
-      userName={profile.full_name}
+      isMember
+      currentlyUnsubscribed={profile.email_notifications_enabled === false}
     />
   )
 }

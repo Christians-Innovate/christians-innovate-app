@@ -1,14 +1,16 @@
 'use client'
 
 import { useState } from 'react'
-import { requestPasswordReset } from './actions'
-import Image from 'next/image'
 import Link from 'next/link'
-import { Loader2, ArrowLeft, CheckCircle } from 'lucide-react'
+import AuthScreen from '@/components/AuthScreen/AuthScreen'
+import Button, { buttonClasses } from '@/components/Button/Button'
+import Message from '@/components/Message/Message'
+import TextField from '@/components/TextField/TextField'
+import { requestPasswordReset } from './actions'
 
 export default function ForgotPasswordPage() {
   const [loading, setLoading] = useState(false)
-  const [submitted, setSubmitted] = useState(false)
+  const [sentTo, setSentTo] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -16,106 +18,52 @@ export default function ForgotPasswordPage() {
     setLoading(true)
     setError(null)
 
+    const formData = new FormData(e.currentTarget)
     try {
-      const formData = new FormData(e.currentTarget)
       await requestPasswordReset(formData)
-      setSubmitted(true)
+      setSentTo(String(formData.get('email')))
     } catch {
-      setError('Something went wrong. Please try again.')
+      setError('We could not send the link. Check your connection and try again.')
     } finally {
       setLoading(false)
     }
   }
 
+  const backToLogin = (
+    <Link href="/login" className={`${buttonClasses('quiet')} w-full`}>
+      Back to login
+    </Link>
+  )
+
+  if (sentTo) {
+    return (
+      <AuthScreen
+        title="Check your email"
+        intro={
+          <>
+            If <strong className="break-words text-ink">{sentTo}</strong> has an account, a link to set a new password is
+            on its way. It can take a few minutes, so check your spam folder too.
+          </>
+        }
+      >
+        <Button variant="secondary" className="mb-2 w-full" onClick={() => setSentTo(null)}>
+          Use a different email
+        </Button>
+        {backToLogin}
+      </AuthScreen>
+    )
+  }
+
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center p-4 sm:p-8 bg-page">
-      <div className="w-full max-w-md">
-        {/* Logo */}
-        <div className="flex justify-center mb-6 sm:mb-8">
-          <Image
-            src="/logo.png"
-            alt="Christians Innovate"
-            width={100}
-            height={100}
-            className="object-contain sm:w-[120px] sm:h-[120px]"
-          />
-        </div>
-
-        <div className="bg-surface rounded-panel p-6 sm:p-8">
-          {submitted ? (
-            /* Success state */
-            <div className="text-center">
-              <div className="flex justify-center mb-4">
-                <CheckCircle className="h-12 w-12 text-success" />
-              </div>
-              <h1 className="font-title text-4xl tracking-tighter font-extrabold mb-3">Check your inbox</h1>
-              <p className="text-ink-muted text-sm mb-6">
-                If an account exists for that email address, you'll receive a password reset link shortly. Check your spam folder if you don't see it.
-              </p>
-              <Link
-                href="/login"
-                className="inline-flex items-center gap-2 text-accent hover:text-accent-hover font-medium text-sm"
-              >
-                <ArrowLeft className="h-4 w-4" />
-                Back to login
-              </Link>
-            </div>
-          ) : (
-            /* Form state */
-            <>
-              <div className="mb-6">
-                <h1 className="font-title text-4xl tracking-tighter font-extrabold text-center mb-2">
-                  Forgot your password?
-                </h1>
-                <p className="text-ink-muted text-sm text-center">
-                  Enter your email address and we'll send you a link to reset your password.
-                </p>
-              </div>
-
-              {error && (
-                <div className="p-3 bg-danger-wash border border-danger/40 rounded-control text-danger text-sm mb-4">
-                  {error}
-                </div>
-              )}
-
-              <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-                <div>
-                  <label className="block text-sm font-medium text-ink mb-1">
-                    Email address
-                  </label>
-                  <input
-                    name="email"
-                    type="email"
-                    placeholder="your@email.com"
-                    className="w-full p-3 border border-rule-strong rounded-control focus-visible:outline-2 focus-visible:outline-accent"
-                    required
-                    autoFocus
-                  />
-                </div>
-
-                <button
-                  type="submit"
-                  disabled={loading}
-                  className="bg-accent text-white p-3 rounded-control hover:bg-accent-hover font-semibold disabled:opacity-50 flex items-center justify-center gap-2"
-                >
-                  {loading && <Loader2 className="h-4 w-4 animate-spin" />}
-                  Send Reset Link
-                </button>
-              </form>
-
-              <div className="mt-6 text-center">
-                <Link
-                  href="/login"
-                  className="inline-flex items-center gap-2 text-sm text-ink-muted hover:text-ink"
-                >
-                  <ArrowLeft className="h-4 w-4" />
-                  Back to login
-                </Link>
-              </div>
-            </>
-          )}
-        </div>
-      </div>
-    </div>
+    <AuthScreen title="Forgot your password?" intro="Enter your email address and we will send you a link to set a new one.">
+      <form onSubmit={handleSubmit} className="space-y-4">
+        {error && <Message>{error}</Message>}
+        <TextField label="Email" name="email" type="email" autoComplete="email" inputMode="email" required />
+        <Button type="submit" className="w-full" pendingLabel={loading && 'Sending link…'}>
+          Send link
+        </Button>
+        {backToLogin}
+      </form>
+    </AuthScreen>
   )
 }

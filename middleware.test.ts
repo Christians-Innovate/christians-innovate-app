@@ -187,4 +187,21 @@ describe('Middleware Guardrail', () => {
       expect.objectContaining({ pathname: '/dashboard' })
     );
   });
+
+  it.each(['/forgot-password', '/reset-password', '/unsubscribe/some-token', '/auth/confirm?type=recovery'])(
+    'opens %s from an email whether or not the person is signed in',
+    async (path) => {
+      for (const user of [null, { user_metadata: { has_completed_onboarding: true } }, { user_metadata: {} }]) {
+        mockGetUser.mockResolvedValue({ data: { user } });
+        await middleware(createRequest(path));
+      }
+      expect(NextResponse.redirect).not.toHaveBeenCalled();
+    }
+  );
+
+  it('still asks for a login before settings, messages and the admin area', async () => {
+    mockGetUser.mockResolvedValue({ data: { user: null } });
+    for (const path of ['/settings', '/messages', '/admin/members', '/unsubscribe']) await middleware(createRequest(path));
+    expect(NextResponse.redirect).toHaveBeenCalledTimes(4);
+  });
 });

@@ -1,19 +1,15 @@
 'use server'
 
-import { createClient } from '@/utils/supabase/server'
+import { createEmailLinkClient } from '@/utils/supabase/server'
 
-export async function requestPasswordReset(formData: FormData): Promise<{ message: string }> {
-  const email = formData.get('email') as string
+export async function requestPasswordReset(formData: FormData): Promise<void> {
+  const email = String(formData.get('email') ?? '').trim()
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://app.christiansinnovate.com'
 
-  const supabase = await createClient()
-
-  await supabase.auth.resetPasswordForEmail(email, {
-    redirectTo: `${siteUrl}/auth/confirm?type=recovery`,
+  const { error } = await createEmailLinkClient().auth.resetPasswordForEmail(email, {
+    redirectTo: `${siteUrl}/reset-password`,
   })
 
-  // Always return success — never reveal whether the email exists
-  return {
-    message: 'If an account exists for that email address, you\'ll receive a password reset link shortly. Check your inbox.',
-  }
+  // The page says the same thing either way, so it never reveals whether an account exists.
+  if (error) console.error('Password reset email was not sent:', error.message)
 }
