@@ -1,8 +1,9 @@
 'use client'
 
+import Button, { buttonClasses } from '@/components/Button/Button'
 import { useState } from 'react'
 import { toggleMeetingActive, deleteMeeting, duplicateMeeting } from './actions'
-import { Calendar, Users, ExternalLink, Copy, Trash2, Power, Loader2, Edit } from 'lucide-react'
+import { Calendar, Users } from 'lucide-react'
 import { EditMeetingModal } from './edit-meeting-modal'
 import { AttendeesModal } from './attendees-modal'
 
@@ -56,10 +57,10 @@ export function MeetingList({ meetings }: MeetingListProps) {
 
   if (meetings.length === 0) {
     return (
-      <div className="text-center py-12 bg-white border border-gray-200 rounded-lg">
-        <Calendar className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-        <h3 className="text-lg font-semibold text-gray-900 mb-2">No meetings yet</h3>
-        <p className="text-gray-600">Create your first meeting to get started.</p>
+      <div className="text-center py-12 bg-surface rounded-panel">
+        <Calendar className="h-12 w-12 text-ink-muted mx-auto mb-4" />
+        <h3 className="text-lg font-semibold text-ink mb-2">No meetings yet</h3>
+        <p className="text-ink-muted">Create your first meeting to get started.</p>
       </div>
     )
   }
@@ -76,28 +77,28 @@ export function MeetingList({ meetings }: MeetingListProps) {
         return (
           <div
             key={meeting.id}
-            className={`bg-white border rounded-lg p-6 shadow-sm ${meeting.is_active ? 'border-blue-500 ring-1 ring-blue-500' : 'border-gray-200'
+            className={`bg-surface border rounded-control p-6 ${meeting.is_active ? 'border-accent ring-1 ring-accent' : 'border-rule'
               }`}
           >
-            <div className="flex items-start justify-between gap-4 mb-4">
+            <div className="flex flex-col items-start justify-between gap-4 mb-4 sm:flex-row">
               <div className="flex-1">
                 <div className="flex items-center gap-3 mb-2">
-                  <h3 className="text-lg font-semibold text-gray-900">{meeting.title}</h3>
+                  <h3 className="text-lg font-semibold text-ink">{meeting.title}</h3>
                   {meeting.is_active && (
-                    <span className="px-2 py-1 bg-blue-100 text-blue-800 text-xs font-medium rounded-full">
+                    <span className="px-2 py-1 bg-accent-wash text-accent-hover text-xs font-medium rounded-full">
                       Active
                     </span>
                   )}
                   {isPast && (
-                    <span className="px-2 py-1 bg-gray-100 text-gray-600 text-xs font-medium rounded-full">
+                    <span className="px-2 py-1 bg-accent-wash text-ink-muted text-xs font-medium rounded-full">
                       Past
                     </span>
                   )}
                 </div>
                 {meeting.description && (
-                  <p className="text-sm text-gray-600 mb-3">{meeting.description}</p>
+                  <p className="text-sm text-ink-muted mb-3">{meeting.description}</p>
                 )}
-                <div className="flex flex-wrap gap-4 text-sm text-gray-600">
+                <div className="flex flex-wrap gap-4 text-sm text-ink-muted">
                   <div className="flex items-center gap-2">
                     <Calendar className="h-4 w-4" />
                     <span>
@@ -114,7 +115,7 @@ export function MeetingList({ meetings }: MeetingListProps) {
                   {meeting.attendance_count !== undefined && (
                     <button
                       onClick={() => setViewingAttendees(meeting)}
-                      className="flex items-center gap-2 text-blue-600 hover:text-blue-800 hover:underline cursor-pointer"
+                      className="flex items-center gap-2 text-accent hover:text-accent-hover hover:underline cursor-pointer"
                     >
                       <Users className="h-4 w-4" />
                       <span>{meeting.attendance_count} attendees</span>
@@ -123,71 +124,42 @@ export function MeetingList({ meetings }: MeetingListProps) {
                 </div>
               </div>
 
-              <div className="flex flex-col sm:flex-row gap-2">
-                <a
-                  href={meeting.zoom_link}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-3 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 text-sm font-medium"
-                >
-                  <ExternalLink className="h-4 w-4" />
-                  View Link
+              <div className="flex flex-wrap gap-1 sm:justify-end">
+                <a href={meeting.zoom_link} target="_blank" rel="noopener noreferrer" className={buttonClasses('secondary', 'sm')}>
+                  Open Zoom link
                 </a>
-
-                <button
-                  onClick={() => setEditingMeeting(meeting)}
-                  className="inline-flex items-center gap-2 px-3 py-2 bg-purple-100 text-purple-700 rounded-lg hover:bg-purple-200 text-sm font-medium"
-                  title="Edit"
-                >
-                  <Edit className="h-4 w-4" />
-                </button>
-
-                <button
+                <Button variant="quiet" size="sm" onClick={() => setEditingMeeting(meeting)}>
+                  Edit
+                </Button>
+                <Button
+                  variant="quiet"
+                  size="sm"
+                  pendingLabel={isLoading && actionType === 'toggle' && 'Saving'}
                   onClick={() => handleToggleActive(meeting.id, meeting.is_active)}
-                  disabled={isLoading && actionType === 'toggle'}
-                  className={`inline-flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium ${meeting.is_active
-                    ? 'bg-orange-100 text-orange-700 hover:bg-orange-200'
-                    : 'bg-green-100 text-green-700 hover:bg-green-200'
-                    } disabled:opacity-50`}
-                  title={meeting.is_active ? 'Deactivate' : 'Activate'}
                 >
-                  {isLoading && actionType === 'toggle' ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                  ) : (
-                    <Power className="h-4 w-4" />
-                  )}
-                </button>
-
-                <button
+                  {meeting.is_active ? 'Hide' : 'Show to members'}
+                </Button>
+                <Button
+                  variant="quiet"
+                  size="sm"
+                  pendingLabel={isLoading && actionType === 'duplicate' && 'Copying'}
                   onClick={() => handleDuplicate(meeting.id)}
-                  disabled={isLoading && actionType === 'duplicate'}
-                  className="inline-flex items-center gap-2 px-3 py-2 bg-blue-100 text-blue-700 rounded-lg hover:bg-blue-200 text-sm font-medium disabled:opacity-50"
-                  title="Duplicate"
                 >
-                  {isLoading && actionType === 'duplicate' ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                  ) : (
-                    <Copy className="h-4 w-4" />
-                  )}
-                </button>
-
-                <button
+                  Duplicate
+                </Button>
+                <Button
+                  variant="quiet"
+                  size="sm"
+                  pendingLabel={isLoading && actionType === 'delete' && 'Deleting'}
                   onClick={() => handleDelete(meeting.id)}
-                  disabled={isLoading && actionType === 'delete'}
-                  className="inline-flex items-center gap-2 px-3 py-2 bg-red-100 text-red-700 rounded-lg hover:bg-red-200 text-sm font-medium disabled:opacity-50"
-                  title="Delete"
                 >
-                  {isLoading && actionType === 'delete' ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                  ) : (
-                    <Trash2 className="h-4 w-4" />
-                  )}
-                </button>
+                  Delete
+                </Button>
               </div>
             </div>
 
-            <div className="pt-3 border-t border-gray-200">
-              <p className="text-xs text-gray-500">
+            <div className="pt-3 border-t border-rule">
+              <p className="text-xs text-ink-muted">
                 Created {new Date(meeting.created_at).toLocaleDateString()}
               </p>
             </div>

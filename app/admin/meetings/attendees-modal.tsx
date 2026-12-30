@@ -1,9 +1,10 @@
 'use client'
 
+import Avatar from '@/components/Avatar/Avatar'
+import Button from '@/components/Button/Button'
 import { useState } from 'react'
 import { addManualAttendee, removeAttendee } from './actions'
-import { X, Loader2, UserPlus, Trash2 } from 'lucide-react'
-import Image from 'next/image'
+import { X, Loader2, UserPlus } from 'lucide-react'
 
 interface Attendee {
   user_id: string
@@ -54,45 +55,38 @@ export function AttendeesModal({ meetingId, meetingTitle, attendees, onClose }: 
     setRemovingId(null)
   }
 
-  function getInitials(name: string | null): string {
-    if (!name) return 'U'
-    const parts = name.trim().split(/\s+/)
-    if (parts.length >= 2) {
-      return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase()
-    }
-    return name.substring(0, 2).toUpperCase()
-  }
-
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
-      <div className="bg-white rounded-lg max-w-2xl w-full max-h-[90vh] overflow-hidden flex flex-col">
-        <div className="bg-white border-b border-gray-200 p-6 flex items-center justify-between">
+    <div className="fixed inset-0 bg-ink/60 z-50 flex items-center justify-center p-4">
+      <div className="bg-surface rounded-panel max-w-2xl w-full max-h-[90vh] overflow-hidden flex flex-col">
+        <div className="bg-surface border-b border-rule p-6 flex items-center justify-between">
           <div>
-            <h3 className="text-xl font-semibold text-gray-900">Meeting Attendees</h3>
-            <p className="text-sm text-gray-600 mt-1">{meetingTitle}</p>
+            <h3 className="text-xl font-semibold text-ink">Meeting Attendees</h3>
+            <p className="text-sm text-ink-muted mt-1">{meetingTitle}</p>
           </div>
           <button
             onClick={onClose}
-            className="p-1 hover:bg-gray-100 rounded"
+            aria-label="Close"
+            className="p-1 hover:bg-accent-wash rounded-control"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
-        <div className="p-6 border-b border-gray-200">
-          <h4 className="text-sm font-semibold text-gray-900 mb-3">Add Attendee Manually</h4>
+        <div className="p-6 border-b border-rule">
+          <h4 className="text-sm font-semibold text-ink mb-3">Add Attendee Manually</h4>
           <form onSubmit={handleAddAttendee} className="flex gap-2">
             <input
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="Enter user email address"
-              className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"
+              placeholder="name@example.com"
+              aria-label="Email address"
+              className="min-w-0 flex-1 px-4 py-2 border border-rule-strong rounded-control focus-visible:outline-2 focus-visible:outline-accent text-sm"
             />
             <button
               type="submit"
               disabled={loading || !email.trim()}
-              className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 font-medium text-sm"
+              className="inline-flex items-center gap-2 px-4 py-2 bg-accent text-white rounded-control hover:bg-accent-hover disabled:opacity-50 font-semibold text-sm"
             >
               {loading ? (
                 <>
@@ -108,74 +102,58 @@ export function AttendeesModal({ meetingId, meetingTitle, attendees, onClose }: 
             </button>
           </form>
           {error && (
-            <p className="text-sm text-red-600 mt-2">{error}</p>
+            <p className="text-sm text-danger mt-2">{error}</p>
           )}
         </div>
 
         <div className="flex-1 overflow-y-auto p-6">
-          <h4 className="text-sm font-semibold text-gray-900 mb-3">
+          <h4 className="text-sm font-semibold text-ink mb-3">
             Attendees ({attendees.length})
           </h4>
 
           {attendees.length === 0 ? (
             <div className="text-center py-12">
-              <p className="text-gray-500">No attendees yet</p>
+              <p className="text-ink-muted">No attendees yet</p>
             </div>
           ) : (
-            <div className="space-y-2">
+            <div className="divide-y divide-rule">
               {attendees.map((attendee) => (
                 <div
                   key={attendee.user_id}
-                  className="flex items-center justify-between p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition"
+                  className="flex items-center justify-between gap-3 py-3"
                 >
                   <div className="flex items-center gap-3">
-                    {attendee.user_profiles?.avatar_url ? (
-                      <Image
-                        src={attendee.user_profiles.avatar_url}
-                        alt={attendee.user_profiles.full_name || 'User'}
-                        width={40}
-                        height={40}
-                        className="w-10 h-10 rounded-full object-cover"
-                      />
-                    ) : (
-                      <div className="w-10 h-10 rounded-full bg-blue-500 flex items-center justify-center text-white text-sm font-semibold">
-                        {getInitials(attendee.user_profiles?.full_name || null)}
-                      </div>
-                    )}
+                    <Avatar name={attendee.user_profiles?.full_name || 'User'} src={attendee.user_profiles?.avatar_url} size={40} />
                     <div>
-                      <p className="font-medium text-gray-900">
+                      <p className="font-medium text-ink">
                         {attendee.user_profiles?.full_name || 'Anonymous User'}
                       </p>
-                      <p className="text-sm text-gray-600">
+                      <p className="text-sm text-ink-muted">
                         {attendee.user_profiles?.email || 'No email'}
                       </p>
-                      <p className="text-xs text-gray-500">
+                      <p className="text-xs text-ink-muted">
                         Joined: {new Date(attendee.attended_at).toLocaleString()}
                       </p>
                     </div>
                   </div>
-                  <button
+                  <Button
+                    variant="quiet"
+                    size="sm"
+                    pendingLabel={removingId === attendee.user_id && 'Removing'}
                     onClick={() => handleRemoveAttendee(attendee.user_id)}
-                    disabled={removingId === attendee.user_id}
-                    className="p-2 text-red-600 hover:bg-red-50 rounded-lg disabled:opacity-50"
-                    title="Remove attendee"
                   >
-                    {removingId === attendee.user_id ? (
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                    ) : (
-                      <Trash2 className="h-4 w-4" />
-                    )}
-                  </button>
+                    Remove
+                  </Button>
                 </div>
               ))}
             </div>
           )}
         </div>
 
-        <div className="border-t border-gray-200 p-4 bg-gray-50">
+        <div className="border-t border-rule p-4 bg-page">
           <button
             onClick={onClose}
-            className="w-full px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 font-medium"
+            className="w-full px-4 py-2 bg-rule text-ink rounded-control hover:bg-rule font-medium"
           >
             Close
           </button>

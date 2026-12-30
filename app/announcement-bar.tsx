@@ -48,13 +48,13 @@ export function AnnouncementBar({ meeting, userId }: AnnouncementBarProps) {
   })
 
   return (
-    <div className="bg-blue-600 text-white py-3 px-4 relative">
+    <div className="bg-accent text-white py-3 px-4 relative">
       <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
         <div className="flex-1 text-center sm:text-left">
           <p className="font-semibold text-sm sm:text-base">
             {meeting.title}
           </p>
-          <p className="text-xs sm:text-sm text-blue-100">
+          <p className="text-xs sm:text-sm text-white">
             {formattedDate}
             {meeting.description && ` • ${meeting.description}`}
           </p>
@@ -63,7 +63,7 @@ export function AnnouncementBar({ meeting, userId }: AnnouncementBarProps) {
         <div className="flex items-center gap-3">
           <button
             onClick={handleZoomClick}
-            className="inline-flex items-center gap-2 px-4 py-2 bg-white text-blue-600 rounded-lg hover:bg-blue-50 font-medium text-sm transition whitespace-nowrap"
+            className="inline-flex items-center gap-2 px-4 py-2 bg-surface text-accent rounded-control hover:bg-accent-wash font-medium text-sm transition whitespace-nowrap"
           >
             <ExternalLink className="h-4 w-4" />
             Join Zoom Meeting
@@ -71,7 +71,7 @@ export function AnnouncementBar({ meeting, userId }: AnnouncementBarProps) {
 
           <button
             onClick={() => setIsVisible(false)}
-            className="p-1 hover:bg-blue-700 rounded transition"
+            className="p-1 hover:bg-accent-hover rounded-control transition"
             aria-label="Dismiss announcement"
           >
             <X className="h-5 w-5" />

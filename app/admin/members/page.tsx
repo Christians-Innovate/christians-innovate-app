@@ -37,7 +37,7 @@ export default async function MembersPage() {
 
   if (profilesError) {
     return (
-      <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded">
+      <div className="bg-danger-wash border border-danger/40 text-danger px-4 py-3 rounded">
         Error loading members: {profilesError.message}
       </div>
     )
@@ -57,8 +57,8 @@ export default async function MembersPage() {
   return (
     <div className="space-y-10 sm:space-y-12">
       <div>
-        <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-2">Members</h2>
-        <p className="text-sm sm:text-base text-gray-600">Manage user accounts and permissions</p>
+        <h2 className="text-2xl sm:text-3xl tracking-tight font-bold text-ink mb-2">Members</h2>
+        <p className="text-sm sm:text-base text-ink-muted">Manage user accounts and permissions</p>
       </div>
 
       <MemberList members={users || []} />

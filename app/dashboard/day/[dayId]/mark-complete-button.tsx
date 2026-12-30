@@ -2,7 +2,8 @@
 
 import { useState } from 'react'
 import { toggleProgress } from '../../actions'
-import { CheckCircle2, Circle, Loader2 } from 'lucide-react'
+import { Check } from 'lucide-react'
+import Button from '@/components/Button/Button'
 import { useRouter } from 'next/navigation'
 
 interface MarkCompleteButtonProps {
@@ -29,31 +30,15 @@ export function MarkCompleteButton({ dayId, isCompleted }: MarkCompleteButtonPro
     <form onSubmit={handleSubmit}>
       <input type="hidden" name="day_id" value={dayId} />
       <input type="hidden" name="current_status" value={String(isCompleted)} />
-      <button
+      <Button
         type="submit"
-        disabled={loading}
-        className={`inline-flex items-center gap-2 px-6 py-3 rounded-lg font-medium transition disabled:opacity-50 ${isCompleted
-            ? 'bg-green-600 text-white hover:bg-green-700'
-            : 'bg-blue-600 text-white hover:bg-blue-700'
-          }`}
+        variant={isCompleted ? 'secondary' : 'primary'}
+        pendingLabel={loading && 'Saving'}
+        className="min-h-14 w-full text-lg sm:w-auto sm:px-8"
       >
-        {loading ? (
-          <>
-            <Loader2 className="h-5 w-5 animate-spin" />
-            <span>Updating...</span>
-          </>
-        ) : isCompleted ? (
-          <>
-            <CheckCircle2 className="h-5 w-5" />
-            <span>Mark as Incomplete</span>
-          </>
-        ) : (
-          <>
-            <Circle className="h-5 w-5" />
-            <span>Mark as Complete</span>
-          </>
-        )}
-      </button>
+        {isCompleted && <Check aria-hidden="true" className="h-5 w-5 text-success" />}
+        {isCompleted ? 'Read. Undo?' : 'Mark as read'}
+      </Button>
     </form>
   )
 }

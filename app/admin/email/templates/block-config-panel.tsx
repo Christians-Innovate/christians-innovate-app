@@ -23,7 +23,7 @@ interface BlockConfigPanelProps {
 
 function Label({ children }: { children: React.ReactNode }) {
   return (
-    <label className="block text-xs font-semibold text-gray-600 uppercase tracking-wide mb-1.5">
+    <label className="block text-xs font-semibold text-ink-muted  mb-1.5">
       {children}
     </label>
   )
@@ -46,7 +46,7 @@ function Input({
       value={value}
       onChange={(e) => onChange(e.target.value)}
       placeholder={placeholder}
-      className={`w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent ${mono ? 'font-mono' : ''}`}
+      className={`w-full px-3 py-2 border border-rule rounded-control text-sm focus-visible:outline-2 focus-visible:outline-accent ${mono ? 'font-mono' : ''}`}
     />
   )
 }
@@ -68,7 +68,7 @@ function Textarea({
       onChange={(e) => onChange(e.target.value)}
       placeholder={placeholder}
       rows={rows}
-      className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-y"
+      className="w-full px-3 py-2 border border-rule rounded-control text-sm focus-visible:outline-2 focus-visible:outline-accent resize-y"
     />
   )
 }
@@ -81,10 +81,10 @@ function ColorRadio({
   onChange: (v: BadgeColor) => void
 }) {
   const options: { value: BadgeColor; color: string; label: string }[] = [
-    { value: 'blue', color: 'bg-blue-500', label: 'Blue' },
-    { value: 'green', color: 'bg-emerald-500', label: 'Green' },
-    { value: 'purple', color: 'bg-violet-500', label: 'Purple' },
-    { value: 'orange', color: 'bg-orange-500', label: 'Orange' },
+    { value: 'blue', color: 'bg-accent', label: 'Blue' },
+    { value: 'green', color: 'bg-success', label: 'Green' },
+    { value: 'purple', color: 'bg-accent', label: 'Purple' },
+    { value: 'orange', color: 'bg-danger', label: 'Orange' },
   ]
   return (
     <div className="flex gap-2">
@@ -93,7 +93,7 @@ function ColorRadio({
           key={opt.value}
           type="button"
           onClick={() => onChange(opt.value)}
-          className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border transition ${value === opt.value ? 'border-blue-500 bg-blue-50 text-blue-700' : 'border-gray-200 text-gray-600 hover:bg-gray-50'}`}
+          className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-control border transition ${value === opt.value ? 'border-accent bg-accent-wash text-accent' : 'border-rule text-ink-muted hover:bg-accent-wash'}`}
         >
           <span className={`w-3 h-3 rounded-full ${opt.color}`} />
           {opt.label}
@@ -158,7 +158,7 @@ function HeroConfig({
           placeholder="Hi {{user.name}}, your message here..."
           rows={4}
         />
-        <p className="mt-1 text-xs text-gray-400">
+        <p className="mt-1 text-xs text-ink-muted">
           Supports {'{{variables}}'}, &lt;strong&gt;, &lt;em&gt;, &lt;a href=&quot;...&quot;&gt;
         </p>
       </div>
@@ -230,7 +230,7 @@ function DetailCardConfig({
       {block.rows.map((row, idx) => (
         <div
           key={idx}
-          className="flex gap-2 items-start p-3 bg-gray-50 rounded-lg"
+          className="flex gap-2 items-start p-3 bg-page rounded-control"
         >
           <div className="w-12">
             <Input
@@ -254,7 +254,7 @@ function DetailCardConfig({
           <button
             type="button"
             onClick={() => removeRow(idx)}
-            className="p-1.5 text-red-400 hover:text-red-600 hover:bg-red-50 rounded transition mt-1"
+            className="p-1.5 text-danger hover:text-danger hover:bg-danger-wash rounded-control transition mt-1"
           >
             <Trash2 className="w-4 h-4" />
           </button>
@@ -263,7 +263,7 @@ function DetailCardConfig({
       <button
         type="button"
         onClick={addRow}
-        className="flex items-center gap-1.5 text-sm text-blue-600 hover:text-blue-700 font-medium"
+        className="flex items-center gap-1.5 text-sm text-accent hover:text-accent-hover font-medium"
       >
         <Plus className="w-4 h-4" />
         Add Row
@@ -323,7 +323,7 @@ function FeatureGridConfig({
         {block.features.map((feat, idx) => (
           <div
             key={idx}
-            className="flex gap-2 items-start p-3 bg-gray-50 rounded-lg"
+            className="flex gap-2 items-start p-3 bg-page rounded-control"
           >
             <div className="w-12">
               <Input
@@ -348,7 +348,7 @@ function FeatureGridConfig({
             <button
               type="button"
               onClick={() => removeFeature(idx)}
-              className="p-1.5 text-red-400 hover:text-red-600 hover:bg-red-50 rounded transition mt-1"
+              className="p-1.5 text-danger hover:text-danger hover:bg-danger-wash rounded-control transition mt-1"
             >
               <Trash2 className="w-4 h-4" />
             </button>
@@ -357,7 +357,7 @@ function FeatureGridConfig({
         <button
           type="button"
           onClick={addFeature}
-          className="flex items-center gap-1.5 text-sm text-blue-600 hover:text-blue-700 font-medium"
+          className="flex items-center gap-1.5 text-sm text-accent hover:text-accent-hover font-medium"
         >
           <Plus className="w-4 h-4" />
           Add Feature
@@ -397,8 +397,8 @@ function TwoColumnConfig({
         />
       </div>
       {([0, 1] as const).map((idx) => (
-        <div key={idx} className="p-3 bg-gray-50 rounded-lg space-y-2">
-          <p className="text-xs font-bold text-gray-500">
+        <div key={idx} className="p-3 bg-page rounded-control space-y-2">
+          <p className="text-xs font-bold text-ink-muted">
             {idx === 0 ? 'Left' : 'Right'} Column
           </p>
           <div className="flex gap-2">
@@ -469,7 +469,7 @@ function StatsRowConfig({
     <div className="space-y-3">
       <Label>Stats (exactly 3)</Label>
       {([0, 1, 2] as const).map((idx) => (
-        <div key={idx} className="flex gap-2 items-center p-3 bg-gray-50 rounded-lg">
+        <div key={idx} className="flex gap-2 items-center p-3 bg-page rounded-control">
           <div className="w-12">
             <Input
               value={block.stats[idx].emoji}
@@ -597,7 +597,7 @@ export function BlockConfigPanel({ block, onChange }: BlockConfigPanelProps) {
       )
     case 'divider':
       return (
-        <div className="py-6 text-center text-sm text-gray-400">
+        <div className="py-6 text-center text-sm text-ink-muted">
           No configuration needed — this is a simple divider line.
         </div>
       )

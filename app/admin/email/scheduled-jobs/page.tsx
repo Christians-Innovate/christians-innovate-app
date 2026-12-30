@@ -34,7 +34,7 @@ export default async function ScheduledJobsPage() {
   if (jobsResult.error || templatesResult.error) {
     return (
       <div className="p-8">
-        <div className="bg-red-50 border border-red-200 rounded-lg p-4 text-red-900">
+        <div className="bg-danger-wash border border-danger/40 rounded-control p-4 text-danger">
           Error loading data: {jobsResult.error || templatesResult.error}
         </div>
       </div>
@@ -46,17 +46,17 @@ export default async function ScheduledJobsPage() {
       {/* Breadcrumb */}
       <Link
         href="/admin/email"
-        className="inline-flex items-center gap-2 text-blue-600 hover:text-blue-700 mb-6 transition"
+        className="inline-flex items-center gap-2 text-accent hover:text-accent-hover mb-6 transition"
       >
         <ChevronLeft className="w-4 h-4" />
         Back to Email Dashboard
       </Link>
 
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-gray-900 mb-2">
+        <h1 className="font-title text-4xl tracking-tighter font-extrabold text-ink mb-2">
           Scheduled Jobs
         </h1>
-        <p className="text-gray-600">
+        <p className="text-ink-muted">
           Manage automated email schedules with timezone control and custom templates
         </p>
       </div>

@@ -56,55 +56,55 @@ export default function InboxClient({
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Sidebar */}
         <div className="lg:col-span-1">
-          <div className="bg-white border border-gray-200 rounded-lg p-6">
+          <div className="bg-surface rounded-panel p-6">
             <button
               onClick={() => {
                 setReplyTo(null)
                 setIsComposeOpen(true)
               }}
-              className="w-full px-4 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition flex items-center justify-center gap-2 mb-6"
+              className="w-full px-4 py-3 bg-accent text-white rounded-control hover:bg-accent-hover transition flex items-center justify-center gap-2 mb-6"
             >
               <Send className="w-5 h-5" />
               Compose Email
             </button>
 
             <div className="space-y-4">
-              <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+              <div className="flex items-center justify-between p-3 bg-page rounded-control">
                 <div className="flex items-center gap-2">
-                  <Mail className="w-5 h-5 text-gray-600" />
-                  <span className="font-medium text-gray-900">All Messages</span>
+                  <Mail className="w-5 h-5 text-ink-muted" />
+                  <span className="font-medium text-ink">All Messages</span>
                 </div>
-                <span className="text-sm text-gray-600">{messages.length}</span>
+                <span className="text-sm text-ink-muted">{messages.length}</span>
               </div>
 
               {unreadCount > 0 && (
-                <div className="flex items-center justify-between p-3 bg-blue-50 rounded-lg">
+                <div className="flex items-center justify-between p-3 bg-accent-wash rounded-control">
                   <div className="flex items-center gap-2">
-                    <Mail className="w-5 h-5 text-blue-600" />
-                    <span className="font-medium text-blue-900">Unread</span>
+                    <Mail className="w-5 h-5 text-accent" />
+                    <span className="font-medium text-accent-hover">Unread</span>
                   </div>
-                  <span className="text-sm font-semibold text-blue-600">
+                  <span className="text-sm font-semibold text-accent">
                     {unreadCount}
                   </span>
                 </div>
               )}
 
-              <div className="pt-4 border-t border-gray-200">
-                <h3 className="text-sm font-semibold text-gray-700 mb-3">
+              <div className="pt-4 border-t border-rule">
+                <h3 className="text-sm font-semibold text-ink mb-3">
                   Sender Addresses
                 </h3>
                 <div className="space-y-2">
                   {senderAddresses.map((address) => (
                     <div
                       key={address.id}
-                      className="text-sm text-gray-600 flex items-start gap-2"
+                      className="text-sm text-ink-muted flex items-start gap-2"
                     >
-                      <div className="w-1.5 h-1.5 bg-green-500 rounded-full mt-1.5 flex-shrink-0"></div>
+                      <div className="w-1.5 h-1.5 bg-success rounded-full mt-1.5 flex-shrink-0"></div>
                       <div>
-                        <div className="font-medium text-gray-900">
+                        <div className="font-medium text-ink">
                           {address.display_name}
                         </div>
-                        <div className="text-xs text-gray-500">
+                        <div className="text-xs text-ink-muted">
                           {address.email_address}
                         </div>
                       </div>
@@ -118,14 +118,14 @@ export default function InboxClient({
 
         {/* Messages List */}
         <div className="lg:col-span-2">
-          <div className="bg-white border border-gray-200 rounded-lg">
-            <div className="border-b border-gray-200 p-4">
-              <h2 className="text-lg font-semibold text-gray-900">
+          <div className="bg-surface border border-rule rounded-control">
+            <div className="border-b border-rule p-4">
+              <h2 className="text-lg font-semibold text-ink">
                 Received Messages ({messages.length})
               </h2>
-              <p className="text-sm text-gray-600 mt-1">
+              <p className="text-sm text-ink-muted mt-1">
                 Configure webhook in Resend:{' '}
-                <code className="bg-gray-100 px-1 py-0.5 rounded text-xs">
+                <code className="bg-accent-wash px-1 py-0.5 rounded text-xs">
                   /api/webhooks/resend-inbound
                 </code>
                 {' '}for email.received events
@@ -134,31 +134,31 @@ export default function InboxClient({
 
             {messages.length === 0 ? (
               <div className="p-12 text-center">
-                <Mail className="w-12 h-12 text-gray-400 mx-auto mb-4" />
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">
+                <Mail className="w-12 h-12 text-ink-muted mx-auto mb-4" />
+                <h3 className="text-lg font-semibold text-ink mb-2">
                   No messages yet
                 </h3>
-                <p className="text-gray-600 mb-4">
+                <p className="text-ink-muted mb-4">
                   Set up Resend webhook to receive incoming emails
                 </p>
-                <div className="text-sm text-left max-w-md mx-auto bg-blue-50 border border-blue-200 rounded-lg p-4">
-                  <p className="font-semibold text-blue-900 mb-2">Quick Setup:</p>
-                  <ol className="text-blue-800 space-y-1 list-decimal list-inside">
+                <div className="text-sm text-left max-w-md mx-auto bg-accent-wash border border-rule rounded-control p-4">
+                  <p className="font-semibold text-accent-hover mb-2">Quick Setup:</p>
+                  <ol className="text-accent-hover space-y-1 list-decimal list-inside">
                     <li>Go to Resend Dashboard → Webhooks</li>
                     <li>Add webhook with event: email.received</li>
-                    <li>URL: <code className="bg-blue-100 px-1 rounded text-xs">https://your-domain.com/api/webhooks/resend-inbound</code></li>
+                    <li>URL: <code className="bg-accent-wash px-1 rounded text-xs">https://your-domain.com/api/webhooks/resend-inbound</code></li>
                     <li>Configure email forwarding for your sender addresses</li>
                   </ol>
-                  <p className="text-xs text-blue-700 mt-3">
+                  <p className="text-xs text-accent mt-3">
                     See docs/RESEND_WEBHOOK_SETUP.md for detailed instructions
                   </p>
                 </div>
               </div>
             ) : (
-              <div className="divide-y divide-gray-200">{messages.map((message) => (
+              <div className="divide-y divide-rule">{messages.map((message) => (
                   <div
                     key={message.id}
-                    className={`p-4 hover:bg-gray-50 transition cursor-pointer ${!message.is_read ? 'bg-blue-50' : ''
+                    className={`p-4 hover:bg-accent-wash transition cursor-pointer ${!message.is_read ? 'bg-accent-wash' : ''
                       }`}
                     onClick={() => handleViewMessage(message)}
                   >
@@ -166,29 +166,29 @@ export default function InboxClient({
                       <div className="flex-1">
                         <div className="flex items-center gap-2 mb-1">
                           {!message.is_read && (
-                            <div className="w-2 h-2 bg-blue-600 rounded-full"></div>
+                            <div className="w-2 h-2 bg-accent rounded-full"></div>
                           )}
-                          <h3 className="font-semibold text-gray-900">
+                          <h3 className="font-semibold text-ink">
                             {message.from_name || message.from_email}
                           </h3>
                         </div>
-                        <div className="text-sm text-gray-600 mb-1">
+                        <div className="text-sm text-ink-muted mb-1">
                           {message.from_email}
                         </div>
                       </div>
-                      <div className="flex items-center gap-2 text-xs text-gray-500">
+                      <div className="flex items-center gap-2 text-xs text-ink-muted">
                         <Clock className="w-4 h-4" />
                         {formatDate(message.received_at)}
                       </div>
                     </div>
 
                     <div className="mb-2">
-                      <div className="font-medium text-gray-900">
+                      <div className="font-medium text-ink">
                         {message.subject || '(No Subject)'}
                       </div>
                     </div>
 
-                    <div className="text-sm text-gray-600 line-clamp-2 mb-3">
+                    <div className="text-sm text-ink-muted line-clamp-2 mb-3">
                       {message.body_text || 'No content'}
                     </div>
 
@@ -198,7 +198,7 @@ export default function InboxClient({
                           e.stopPropagation()
                           handleReply(message)
                         }}
-                        className="px-3 py-1 text-xs bg-blue-600 text-white rounded hover:bg-blue-700 transition"
+                        className="px-3 py-1 text-xs bg-accent text-white rounded-control hover:bg-accent-hover transition"
                       >
                         Reply
                       </button>
@@ -207,7 +207,7 @@ export default function InboxClient({
                           e.stopPropagation()
                           handleViewMessage(message)
                         }}
-                        className="px-3 py-1 text-xs bg-gray-100 text-gray-700 rounded hover:bg-gray-200 transition flex items-center gap-1"
+                        className="px-3 py-1 text-xs bg-accent-wash text-ink rounded-control hover:bg-rule transition flex items-center gap-1"
                       >
                         <Eye className="w-3 h-3" />
                         View
@@ -223,27 +223,27 @@ export default function InboxClient({
 
       {/* Message Viewer Modal */}
       {selectedMessage && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
-          <div className="bg-white rounded-lg shadow-xl max-w-3xl w-full max-h-[90vh] overflow-y-auto">
-            <div className="sticky top-0 bg-white border-b border-gray-200 p-4">
+        <div className="fixed inset-0 bg-ink/60 flex items-center justify-center p-4 z-50">
+          <div className="bg-surface rounded-control shadow-xl max-w-3xl w-full max-h-[90vh] overflow-y-auto">
+            <div className="sticky top-0 bg-surface border-b border-rule p-4">
               <div className="flex items-start justify-between mb-4">
                 <div className="flex-1">
-                  <h2 className="text-xl font-semibold text-gray-900 mb-1">
+                  <h2 className="text-xl font-semibold text-ink mb-1">
                     {selectedMessage.subject || '(No Subject)'}
                   </h2>
-                  <div className="text-sm text-gray-600">
+                  <div className="text-sm text-ink-muted">
                     From: {selectedMessage.from_name || selectedMessage.from_email}
                   </div>
-                  <div className="text-sm text-gray-600">
+                  <div className="text-sm text-ink-muted">
                     To: {selectedMessage.to_email}
                   </div>
-                  <div className="text-xs text-gray-500 mt-1">
+                  <div className="text-xs text-ink-muted mt-1">
                     {formatDate(selectedMessage.received_at)}
                   </div>
                 </div>
                 <button
                   onClick={() => setSelectedMessage(null)}
-                  className="text-gray-500 hover:text-gray-700"
+                  className="text-ink-muted hover:text-ink"
                 >
                   ✕
                 </button>
@@ -255,7 +255,7 @@ export default function InboxClient({
                     handleReply(selectedMessage)
                     setSelectedMessage(null)
                   }}
-                  className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition text-sm"
+                  className="px-4 py-2 bg-accent text-white rounded-control hover:bg-accent-hover transition text-sm"
                 >
                   Reply
                 </button>
@@ -265,11 +265,11 @@ export default function InboxClient({
             <div className="p-6">
               {selectedMessage.body_html ? (
                 <div
-                  className="prose max-w-none"
+                  className="rich-text"
                   dangerouslySetInnerHTML={{ __html: selectedMessage.body_html }}
                 />
               ) : (
-                <div className="whitespace-pre-wrap text-gray-900">
+                <div className="whitespace-pre-wrap text-ink">
                   {selectedMessage.body_text || 'No content'}
                 </div>
               )}

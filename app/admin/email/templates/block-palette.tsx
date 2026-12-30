@@ -34,16 +34,16 @@ interface BlockPaletteProps {
 export function BlockPalette({ onSelect, onClose }: BlockPaletteProps) {
   return (
     <div className="fixed inset-0 bg-black/40 flex items-center justify-center p-4 z-50">
-      <div className="bg-white rounded-2xl w-full max-w-lg shadow-2xl">
-        <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200">
+      <div className="bg-surface rounded-panel w-full max-w-lg shadow-2xl">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-rule">
           <div>
-            <h3 className="text-lg font-bold text-gray-900">Add Block</h3>
-            <p className="text-sm text-gray-500">Choose a content block to add</p>
+            <h3 className="text-lg font-bold text-ink">Add Block</h3>
+            <p className="text-sm text-ink-muted">Choose a content block to add</p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg transition"
+            className="p-2 text-ink-muted hover:text-ink-muted hover:bg-accent-wash rounded-control transition"
           >
             <X className="w-5 h-5" />
           </button>
@@ -64,16 +64,16 @@ export function BlockPalette({ onSelect, onClose }: BlockPaletteProps) {
                   onSelect(block)
                   onClose()
                 }}
-                className="flex flex-col items-center gap-2 p-4 rounded-xl border border-gray-200 hover:border-blue-300 hover:bg-blue-50 transition group text-center"
+                className="flex flex-col items-center gap-2 p-4 rounded-panel border border-rule hover:border-rule hover:bg-accent-wash transition group text-center"
               >
-                <div className="w-10 h-10 rounded-lg bg-gray-100 group-hover:bg-blue-100 flex items-center justify-center transition">
-                  <Icon className="w-5 h-5 text-gray-600 group-hover:text-blue-600 transition" />
+                <div className="w-10 h-10 rounded-control bg-accent-wash group-hover:bg-accent-wash flex items-center justify-center transition">
+                  <Icon className="w-5 h-5 text-ink-muted group-hover:text-accent-hover transition" />
                 </div>
                 <div>
-                  <p className="text-sm font-semibold text-gray-900">
+                  <p className="text-sm font-semibold text-ink">
                     {entry.name}
                   </p>
-                  <p className="text-xs text-gray-500 mt-0.5 leading-tight">
+                  <p className="text-xs text-ink-muted mt-0.5 leading-tight">
                     {entry.description}
                   </p>
                 </div>

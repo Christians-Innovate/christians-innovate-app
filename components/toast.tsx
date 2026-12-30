@@ -50,15 +50,15 @@ export function ToastContainer() {
       {toasts.map(toast => (
         <div
           key={toast.id}
-          className={`pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-lg shadow-lg backdrop-blur-sm animate-in slide-in-from-top-2 ${
-            toast.type === 'success' ? 'bg-green-50 text-green-900 border border-green-200' :
-            toast.type === 'error' ? 'bg-red-50 text-red-900 border border-red-200' :
-            'bg-blue-50 text-blue-900 border border-blue-200'
+          className={`pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-control shadow-lg backdrop-blur-sm animate-in slide-in-from-top-2 ${
+            toast.type === 'success' ? 'bg-success-wash text-success border border-success/40' :
+            toast.type === 'error' ? 'bg-danger-wash text-danger border border-danger/40' :
+            'bg-accent-wash text-accent-hover border border-rule'
           }`}
         >
-          {toast.type === 'success' && <CheckCircle2 className="w-5 h-5 text-green-600" />}
-          {toast.type === 'error' && <XCircle className="w-5 h-5 text-red-600" />}
-          {toast.type === 'info' && <Info className="w-5 h-5 text-blue-600" />}
+          {toast.type === 'success' && <CheckCircle2 className="w-5 h-5 text-success" />}
+          {toast.type === 'error' && <XCircle className="w-5 h-5 text-danger" />}
+          {toast.type === 'info' && <Info className="w-5 h-5 text-accent" />}
           <span className="text-sm font-medium">{toast.message}</span>
           <button
             type="button"

@@ -46,3 +46,8 @@ MENTORSHIP_GUIDE.md
 # supabase development artifacts
 supabase/snippets/
 supabase/seed.sql
+
+# storybook
+/storybook-static
+.storybook/storybook.lock
+.gstack/

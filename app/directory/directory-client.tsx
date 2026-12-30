@@ -1,9 +1,10 @@
 'use client'
 
+import Avatar from '@/components/Avatar/Avatar'
+import Button from '@/components/Button/Button'
 import { useEffect, useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import Image from 'next/image'
-import { Users, Briefcase, Heart, User, Linkedin, Facebook, Twitter, Globe, UserPlus, Clock, Loader2, X, Target, MessageSquare, Search } from 'lucide-react'
+import { Loader2, Search, X } from 'lucide-react'
 import { sendGroupInvitation } from '@/app/accountability/actions'
 import { sendMessageRequest, acceptAndOpenConversation, navigateToConversation } from '@/app/messages/actions'
 
@@ -28,22 +29,19 @@ interface OwnedGroup {
   name: string
 }
 
+interface Conversation {
+  id: string
+  status: 'pending' | 'accepted'
+  requestedBy: string | null
+}
+
 interface DirectoryClientProps {
   profiles: UserProfile[]
   currentUserId: string
   ownedGroups: OwnedGroup[]
   membershipByGroup: Record<string, string[]>
   pendingByGroup: Record<string, string[]>
-  conversationByUserId: Record<string, { id: string; status: 'pending' | 'accepted'; requestedBy: string | null }>
-}
-
-function getInitials(name: string | null): string {
-  if (!name) return 'U'
-  const parts = name.trim().split(/\s+/)
-  if (parts.length >= 2) {
-    return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase()
-  }
-  return name.substring(0, 2).toUpperCase()
+  conversationByUserId: Record<string, Conversation>
 }
 
 const SEARCH_DEBOUNCE_MS = 250
@@ -64,6 +62,23 @@ export function filterProfiles(profiles: UserProfile[], query: string): UserProf
       .toLowerCase()
     return terms.every(term => haystack.includes(term))
   })
+}
+
+/** The one thing you can do next with this person: ask to talk, wait, accept, or talk. */
+function MessageAction({ userId, currentUserId, conversation }: { userId: string; currentUserId: string; conversation?: Conversation }) {
+  if (conversation?.status === 'pending' && conversation.requestedBy === currentUserId) {
+    return <Button variant="secondary" className="w-full" disabled>Request Sent</Button>
+  }
+  const [action, label] = !conversation
+    ? [sendMessageRequest.bind(null, userId), 'Connect'] as const
+    : conversation.status === 'accepted'
+      ? [navigateToConversation.bind(null, conversation.id), 'Message'] as const
+      : [acceptAndOpenConversation.bind(null, conversation.id), 'Accept Request'] as const
+  return (
+    <form action={action}>
+      <Button type="submit" className="w-full">{label}</Button>
+    </form>
+  )
 }
 
 export function DirectoryClient({ profiles, currentUserId, ownedGroups, membershipByGroup, pendingByGroup, conversationByUserId }: DirectoryClientProps) {
@@ -146,23 +161,28 @@ export function DirectoryClient({ profiles, currentUserId, ownedGroups, membersh
 
   return (
     <>
-      <div className="min-h-screen bg-gray-50 py-8">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          {/* Header */}
-          <div className="mb-8">
-            <h1 className="text-3xl font-bold text-gray-900 mb-2">Member Directory</h1>
-            <p className="text-gray-600">
-              Connect with fellow Christians Innovate members and discover their skills and interests
-            </p>
-          </div>
+    <div className="min-h-screen bg-page py-8">
+      <div className="max-w-6xl mx-auto px-4 sm:px-8">
+        {/* Header */}
+        <div className="mb-8">
+          <h1 className="font-title text-5xl sm:text-6xl tracking-tighter font-extrabold text-ink mb-2">Directory</h1>
+          <p className="text-ink-muted">
+            Find members by what they do and what they are looking for.
+          </p>
+        </div>
 
-        {/* Search */}
-        <div className="mb-8" role="search">
+        <p className="mb-6 text-lg">
+          {profiles.length} {profiles.length === 1 ? 'member' : 'members'}.{' '}
+          {profiles.filter(p => p.looking_for_business_partner).length} looking for a business partner,{' '}
+          {profiles.filter(p => p.looking_for_accountability_partner).length} for an accountability partner.
+        </p>
+
+        <div className="mb-6" role="search">
           <label htmlFor="member-search" className="sr-only">
             Search members by name, skills, or interests
           </label>
           <div className="relative">
-            <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" aria-hidden="true" />
+            <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-ink-muted" aria-hidden="true" />
             <input
               id="member-search"
               type="search"
@@ -172,16 +192,16 @@ export function DirectoryClient({ profiles, currentUserId, ownedGroups, membersh
               placeholder="Search by name, skills, or interests..."
               autoComplete="off"
               aria-controls="member-grid"
-              className="w-full rounded-lg border border-gray-300 bg-white py-3 pl-10 pr-10 text-gray-900 placeholder-gray-400 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500 [&::-webkit-search-cancel-button]:hidden"
+              className="min-h-12 w-full rounded-control border border-rule-strong bg-surface pr-12 pl-12 text-base placeholder:text-ink-muted focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent [&::-webkit-search-cancel-button]:hidden"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={clearSearch}
                 aria-label="Clear search"
-                className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-full text-gray-400 hover:text-gray-600 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
+                className="absolute top-1/2 right-0.5 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-control text-ink-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-accent"
               >
-                <X className="h-4 w-4" />
+                <X className="h-5 w-5" aria-hidden="true" />
               </button>
             )}
           </div>
@@ -189,310 +209,166 @@ export function DirectoryClient({ profiles, currentUserId, ownedGroups, membersh
             {isSearching ? `${filteredProfiles.length} of ${profiles.length} members match your search` : ''}
           </p>
           {isSearching && (
-            <p className="mt-2 text-sm text-gray-600" aria-hidden="true">
+            <p className="mt-2 text-ink-muted" aria-hidden="true">
               Showing {filteredProfiles.length} of {profiles.length} members
             </p>
           )}
         </div>
 
-          {/* Stats */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
-            <div className="bg-white p-6 rounded-lg border border-gray-200 shadow-sm">
-              <div className="flex items-center gap-3">
-                <div className="p-3 bg-blue-100 rounded-lg">
-                  <Users className="h-6 w-6 text-blue-600" />
-                </div>
-                <div>
-                  <p className="text-2xl font-bold text-gray-900">{profiles.length}</p>
-                  <p className="text-sm text-gray-600">Total Members</p>
-                </div>
-              </div>
-            </div>
-
-            <div className="bg-white p-6 rounded-lg border border-gray-200 shadow-sm">
-              <div className="flex items-center gap-3">
-                <div className="p-3 bg-green-100 rounded-lg">
-                  <Briefcase className="h-6 w-6 text-green-600" />
-                </div>
-                <div>
-                  <p className="text-2xl font-bold text-gray-900">
-                    {profiles.filter(p => p.looking_for_business_partner).length}
-                  </p>
-                  <p className="text-sm text-gray-600">Seeking Business Partners</p>
-                </div>
-              </div>
-            </div>
-
-            <div className="bg-white p-6 rounded-lg border border-gray-200 shadow-sm">
-              <div className="flex items-center gap-3">
-                <div className="p-3 bg-purple-100 rounded-lg">
-                  <Heart className="h-6 w-6 text-purple-600" />
-                </div>
-                <div>
-                  <p className="text-2xl font-bold text-gray-900">
-                    {profiles.filter(p => p.looking_for_accountability_partner).length}
-                  </p>
-                  <p className="text-sm text-gray-600">Seeking Accountability Partners</p>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Member Grid */}
-        <div id="member-grid" className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {/* Member Grid */}
+        <div id="member-grid" className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-4">
           {filteredProfiles.map((profile) => {
-              const skillsExpanded = expandedSkills.has(profile.id)
-              const interestsExpanded = expandedInterests.has(profile.id)
+            const skillsExpanded = expandedSkills.has(profile.id)
+            const interestsExpanded = expandedInterests.has(profile.id)
 
-              return (
-                <div
-                  key={profile.id}
-                  className="bg-white border border-gray-200 rounded-lg p-6 shadow-sm hover:shadow-md transition flex flex-col"
-                >
-                  {/* Avatar and Name */}
-                  <div className="flex items-center gap-4 mb-4">
-                    {profile.avatar_url ? (
-                      <Image
-                        src={profile.avatar_url}
-                        alt={profile.full_name || 'User'}
-                        width={64}
-                        height={64}
-                        className="w-16 h-16 rounded-full object-cover border-2 border-gray-100"
-                      />
-                    ) : (
-                      <div className="w-16 h-16 rounded-full bg-blue-500 flex items-center justify-center text-white text-xl font-semibold border-2 border-gray-100">
-                        {getInitials(profile.full_name)}
-                      </div>
-                    )}
-                    <div className="flex-1 min-w-0">
-                      <h3 className="text-lg font-semibold text-gray-900 truncate">
-                        {profile.full_name || 'Anonymous User'}
-                      </h3>
-                      {profile.user_id === currentUserId && (
-                        <span className="text-xs text-blue-600 font-medium">You</span>
-                      )}
-                    </div>
+            const lookingFor = [
+              profile.looking_for_business_partner && 'a business partner',
+              profile.looking_for_accountability_partner && 'an accountability partner',
+            ].filter(Boolean)
+
+            return (
+              <div
+                key={profile.id}
+                className="flex flex-col gap-4 rounded-panel bg-surface p-6"
+              >
+                <div className="flex items-center gap-4">
+                  <Avatar name={profile.full_name || 'Anonymous User'} src={profile.avatar_url} size={64} />
+                  <div className="min-w-0 flex-1">
+                    <h2 className="text-xl leading-tight font-bold break-words">
+                      {profile.full_name || 'Anonymous User'}
+                    </h2>
+                    {profile.user_id === currentUserId && <p className="text-sm text-ink-muted">You</p>}
                   </div>
+                </div>
 
-                  {/* Bio */}
-                  {profile.bio && (
-                    <p className="text-sm text-gray-600 mb-4 line-clamp-3">
-                      {profile.bio}
-                    </p>
-                  )}
+                {lookingFor.length > 0 && (
+                  <p className="font-semibold">Looking for {lookingFor.join(' and ')}</p>
+                )}
 
-                  {/* Skills */}
-                  {profile.skills && profile.skills.length > 0 && (
-                    <div className="mb-3">
-                      <p className="text-xs font-semibold text-gray-700 mb-2">Skills</p>
-                      <div className="flex flex-wrap gap-1">
-                        {(skillsExpanded ? profile.skills : profile.skills.slice(0, 3)).map((skill, index) => (
-                          <span
-                            key={index}
-                            className="px-2 py-1 bg-blue-100 text-blue-800 rounded text-xs"
-                          >
-                            {skill}
-                          </span>
-                        ))}
-                        {profile.skills.length > 3 && (
-                          <button
-                            onClick={() => toggleSkillsExpanded(profile.id)}
-                            className="px-2 py-1 bg-gray-100 text-gray-600 rounded text-xs hover:bg-gray-200 transition cursor-pointer"
-                          >
-                            {skillsExpanded ? 'Show less' : `+${profile.skills.length - 3} more`}
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                  )}
+                {profile.bio && <p className="line-clamp-4">{profile.bio}</p>}
 
-                  {/* Interests */}
-                  {profile.interests && profile.interests.length > 0 && (
-                    <div className="mb-3">
-                      <p className="text-xs font-semibold text-gray-700 mb-2">Interests</p>
-                      <div className="flex flex-wrap gap-1">
-                        {(interestsExpanded ? profile.interests : profile.interests.slice(0, 3)).map((interest, index) => (
-                          <span
-                            key={index}
-                            className="px-2 py-1 bg-green-100 text-green-800 rounded text-xs"
-                          >
-                            {interest}
-                          </span>
-                        ))}
-                        {profile.interests.length > 3 && (
-                          <button
-                            onClick={() => toggleInterestsExpanded(profile.id)}
-                            className="px-2 py-1 bg-gray-100 text-gray-600 rounded text-xs hover:bg-gray-200 transition cursor-pointer"
-                          >
-                            {interestsExpanded ? 'Show less' : `+${profile.interests.length - 3} more`}
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Looking For */}
-                  {(profile.looking_for_business_partner || profile.looking_for_accountability_partner) && (
-                    <div className="pt-3 border-t border-gray-100">
-                      <p className="text-xs font-semibold text-gray-700 mb-2">Looking For</p>
-                      <div className="space-y-1">
-                        {profile.looking_for_business_partner && (
-                          <div className="flex items-center gap-2 text-xs text-gray-600">
-                            <Briefcase className="h-3 w-3 text-green-600" />
-                            <span>Business Partners</span>
-                          </div>
-                        )}
-                        {profile.looking_for_accountability_partner && (
-                          <div className="flex items-center gap-2 text-xs text-gray-600">
-                            <Heart className="h-3 w-3 text-purple-600" />
-                            <span>Accountability Partners</span>
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Social Links */}
-                  {(() => {
-                    const socialLinks = [
-                      { url: profile.linkedin_url, icon: Linkedin, label: 'LinkedIn', color: 'text-blue-600' },
-                      { url: profile.facebook_url, icon: Facebook, label: 'Facebook', color: 'text-blue-500' },
-                      { url: profile.twitter_url, icon: Twitter, label: 'Twitter', color: 'text-sky-500' },
-                      { url: profile.website_url, icon: Globe, label: 'Website', color: 'text-gray-600' }
-                    ].filter(link => link.url)
-
-                    return socialLinks.length > 0 && (
-                      <div className="pt-3 border-t border-gray-100">
-                        <p className="text-xs font-semibold text-gray-700 mb-2">Connect</p>
-                        <div className="flex gap-2">
-                          {socialLinks.map((link, index) => {
-                            const Icon = link.icon
-                            return (
-                              <a
-                                key={index}
-                                href={link.url!}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className={`p-2 rounded-lg hover:bg-gray-100 transition ${link.color}`}
-                                title={link.label}
-                              >
-                                <Icon className="h-4 w-4" />
-                              </a>
-                            )
-                          })}
-                        </div>
-                      </div>
-                    )
-                  })()}
-
-                  {/* Action Buttons */}
-                  {profile.user_id !== currentUserId && (
-                    <div className="pt-3 border-t border-gray-100 mt-auto flex flex-col gap-2">
-                      {(() => {
-                        const conv = conversationByUserId[profile.user_id]
-
-                        if (!conv) {
-                          return (
-                            <form action={sendMessageRequest.bind(null, profile.user_id)}>
-                              <button
-                                type="submit"
-                                className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 transition"
-                              >
-                                <MessageSquare className="h-4 w-4" /> Connect
-                              </button>
-                            </form>
-                          )
-                        }
-
-                        if (conv.status === 'accepted') {
-                          return (
-                            <form action={navigateToConversation.bind(null, conv.id)}>
-                              <button
-                                type="submit"
-                                className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 transition"
-                              >
-                                <MessageSquare className="h-4 w-4" /> Message
-                              </button>
-                            </form>
-                          )
-                        }
-
-                        // status === 'pending'
-                        if (conv.requestedBy === currentUserId) {
-                          return (
-                            <button
-                              disabled
-                              className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-gray-100 text-gray-400 rounded-lg text-sm font-medium cursor-not-allowed"
-                            >
-                              <MessageSquare className="h-4 w-4" /> Request Sent
-                            </button>
-                          )
-                        }
-
-                        return (
-                          <form action={acceptAndOpenConversation.bind(null, conv.id)}>
-                            <button
-                              type="submit"
-                              className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg text-sm font-medium hover:bg-green-700 transition"
-                            >
-                              <MessageSquare className="h-4 w-4" /> Accept Request
-                            </button>
-                          </form>
-                        )
-                      })()}
-
-                      {ownedGroups.length > 0 && (
-                        <button
-                          onClick={() => openModal(profile.user_id, profile.full_name || 'Member')}
-                          className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-white border border-gray-200 text-gray-700 rounded-lg text-sm font-medium hover:bg-gray-50 transition"
+                {/* Skills */}
+                {profile.skills && profile.skills.length > 0 && (
+                  <div>
+                    <p className="mb-1.5 text-sm text-ink-muted">Skills</p>
+                    <div className="flex flex-wrap gap-1">
+                      {(skillsExpanded ? profile.skills : profile.skills.slice(0, 3)).map((skill, index) => (
+                        <span
+                          key={index}
+                          className="rounded-lg bg-page px-2.5 py-1 text-sm"
                         >
-                          <UserPlus className="h-4 w-4" /> Invite to Group
+                          {skill}
+                        </span>
+                      ))}
+                      {profile.skills.length > 3 && (
+                        <button
+                          onClick={() => toggleSkillsExpanded(profile.id)}
+                          className="rounded-lg px-2.5 py-1 text-sm font-semibold text-accent hover:bg-accent-wash"
+                        >
+                          {skillsExpanded ? 'Show less' : `+${profile.skills.length - 3} more`}
                         </button>
                       )}
                     </div>
-                  )}
-                </div>
-              )
-            })}
-          </div>
+                  </div>
+                )}
 
-          {/* Empty State */}
-          {profiles.length === 0 && (
-            <div className="text-center py-12">
-              <User className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">No members yet</h3>
-              <p className="text-gray-600">Be the first to complete your profile!</p>
-            </div>
-          )}
+                {/* Interests */}
+                {profile.interests && profile.interests.length > 0 && (
+                  <div>
+                    <p className="mb-1.5 text-sm text-ink-muted">Interests</p>
+                    <div className="flex flex-wrap gap-1">
+                      {(interestsExpanded ? profile.interests : profile.interests.slice(0, 3)).map((interest, index) => (
+                        <span
+                          key={index}
+                          className="rounded-lg bg-page px-2.5 py-1 text-sm"
+                        >
+                          {interest}
+                        </span>
+                      ))}
+                      {profile.interests.length > 3 && (
+                        <button
+                          onClick={() => toggleInterestsExpanded(profile.id)}
+                          className="rounded-lg px-2.5 py-1 text-sm font-semibold text-accent hover:bg-accent-wash"
+                        >
+                          {interestsExpanded ? 'Show less' : `+${profile.interests.length - 3} more`}
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                )}
 
-        {/* No Search Results */}
+                {(() => {
+                  const socialLinks = [
+                    { url: profile.linkedin_url, label: 'LinkedIn' },
+                    { url: profile.facebook_url, label: 'Facebook' },
+                    { url: profile.twitter_url, label: 'Twitter' },
+                    { url: profile.website_url, label: 'Website' },
+                  ].filter(link => link.url)
+
+                  return socialLinks.length > 0 && (
+                    <p className="flex flex-wrap gap-x-4 gap-y-1">
+                      {socialLinks.map((link) => (
+                        <a
+                          key={link.label}
+                          href={link.url!}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="font-semibold text-accent underline underline-offset-4 hover:text-accent-hover focus-visible:outline-2 focus-visible:outline-accent"
+                        >
+                          {link.label}
+                        </a>
+                      ))}
+                    </p>
+                  )
+                })()}
+
+                {profile.user_id !== currentUserId && (
+                  <div className="mt-auto space-y-2 pt-2">
+                    <MessageAction
+                      userId={profile.user_id}
+                      currentUserId={currentUserId}
+                      conversation={conversationByUserId[profile.user_id]}
+                    />
+                    {ownedGroups.length > 0 && (
+                      <Button
+                        variant="secondary"
+                        className="w-full"
+                        onClick={() => openModal(profile.user_id, profile.full_name || 'Member')}
+                      >
+                        Invite to group
+                      </Button>
+                    )}
+                  </div>
+                )}
+              </div>
+            )
+          })}
+        </div>
+
+        {profiles.length === 0 && (
+          <p className="rounded-panel bg-surface p-8 text-lg">No members yet. Fill in your profile to be the first.</p>
+        )}
+
         {profiles.length > 0 && filteredProfiles.length === 0 && (
-          <div className="text-center py-12">
-            <Search className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">No members found matching your search</h3>
-            <p className="text-gray-600 mb-4">Try a different name, skill, or interest.</p>
-            <button
-              type="button"
-              onClick={clearSearch}
-              className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 transition"
-            >
-              Reset filters
-            </button>
+          <div className="rounded-panel bg-surface p-6 sm:p-8">
+            <h2 className="text-xl font-bold">No members found matching your search</h2>
+            <p className="mt-1 mb-4 text-ink-muted">Try a different name, skill, or interest.</p>
+            <Button onClick={clearSearch}>Reset filters</Button>
           </div>
         )}
-        </div>
       </div>
+    </div>
 
       {/* Group picker modal */}
       {modalTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4" onClick={closeModal}>
-          <div className="bg-white rounded-2xl shadow-xl w-full max-w-sm overflow-hidden" onClick={e => e.stopPropagation()}>
-            <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/60 px-4" onClick={closeModal}>
+          <div className="bg-surface rounded-panel shadow-xl w-full max-w-sm overflow-hidden" onClick={e => e.stopPropagation()}>
+            <div className="flex items-center justify-between px-5 py-4 border-b border-rule">
               <div>
-                <h3 className="text-base font-semibold text-gray-900">Invite to Group</h3>
-                <p className="text-sm text-gray-500 mt-0.5">Select a group for {modalTarget.userName}</p>
+                <h3 className="text-base font-semibold text-ink">Invite to Group</h3>
+                <p className="text-sm text-ink-muted mt-0.5">Select a group for {modalTarget.userName}</p>
               </div>
-              <button onClick={closeModal} className="p-1.5 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition">
+              <button onClick={closeModal} aria-label="Close" className="p-1.5 rounded-control text-ink-muted hover:text-ink-muted hover:bg-accent-wash transition">
                 <X className="h-4 w-4" />
               </button>
             </div>
@@ -508,26 +384,24 @@ export function DirectoryClient({ profiles, currentUserId, ownedGroups, membersh
                     key={group.id}
                     onClick={() => !disabled && handleInvite(group.id)}
                     disabled={disabled}
-                    className={`w-full flex items-center justify-between gap-3 px-4 py-3 rounded-xl text-left transition ${disabled
-                        ? 'bg-gray-50 cursor-not-allowed opacity-60'
-                        : 'hover:bg-blue-50 border border-transparent hover:border-blue-200'
-                      }`}
+                    className={`w-full flex items-center justify-between gap-3 px-4 py-3 rounded-panel text-left transition ${
+                      disabled
+                        ? 'bg-page cursor-not-allowed opacity-60'
+                        : 'hover:bg-accent-wash border border-transparent hover:border-rule'
+                    }`}
                   >
                     <div className="flex items-center gap-3 min-w-0">
-                      <div className="p-2 bg-blue-100 rounded-lg flex-shrink-0">
-                        <Target className="h-4 w-4 text-blue-600" />
-                      </div>
-                      <span className="text-sm font-medium text-gray-900 truncate">{group.name}</span>
+                      <span className="text-sm font-medium text-ink truncate">{group.name}</span>
                     </div>
                     <span className="flex-shrink-0 text-xs font-medium">
                       {invitingGroupId === group.id ? (
-                        <Loader2 className="h-4 w-4 animate-spin text-blue-600" />
+                        <Loader2 className="h-4 w-4 animate-spin text-accent" />
                       ) : isMember ? (
-                        <span className="text-gray-400">Member</span>
+                        <span className="text-ink-muted">Member</span>
                       ) : isPending ? (
-                        <span className="flex items-center gap-1 text-amber-600"><Clock className="h-3 w-3" /> Pending</span>
+                        <span className="flex items-center gap-1 text-danger">Pending</span>
                       ) : (
-                        <span className="text-blue-600">Invite</span>
+                        <span className="text-accent">Invite</span>
                       )}
                     </span>
                   </button>
@@ -540,7 +414,7 @@ export function DirectoryClient({ profiles, currentUserId, ownedGroups, membersh
 
       {/* Toast notification */}
       {toastMessage && (
-        <div className={`fixed bottom-6 right-6 z-50 px-4 py-3 rounded-xl shadow-lg text-sm font-medium text-white transition-all ${toastMessage.type === 'success' ? 'bg-green-600' : 'bg-red-600'
+        <div className={`fixed bottom-6 right-6 z-50 px-4 py-3 rounded-panel shadow-lg text-sm font-medium text-white transition-all ${toastMessage.type === 'success' ? 'bg-success' : 'bg-danger'
           }`}>
           {toastMessage.text}
         </div>

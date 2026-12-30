@@ -44,7 +44,7 @@ export function TemplateList({ templates: initialTemplates }: TemplateListProps)
       <div className="mb-6 flex justify-end">
         <Link
           href="/admin/email/templates/new"
-          className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition"
+          className="flex items-center gap-2 px-4 py-2 bg-accent text-white rounded-control hover:bg-accent-hover transition"
         >
           <Plus className="w-4 h-4" />
           Create Template
@@ -53,11 +53,11 @@ export function TemplateList({ templates: initialTemplates }: TemplateListProps)
 
       {/* Templates Grid */}
       {templates.length === 0 ? (
-        <div className="text-center py-12 bg-white rounded-lg border border-gray-200">
-          <p className="text-gray-600 mb-4">No email templates yet</p>
+        <div className="text-center py-12 bg-surface rounded-panel">
+          <p className="text-ink-muted mb-4">No email templates yet</p>
           <Link
             href="/admin/email/templates/new"
-            className="text-blue-600 hover:text-blue-700 font-medium"
+            className="text-accent hover:text-accent-hover font-medium"
           >
             Create your first template
           </Link>
@@ -67,24 +67,24 @@ export function TemplateList({ templates: initialTemplates }: TemplateListProps)
           {templates.map((template) => (
             <div
               key={template.id}
-              className="bg-white border border-gray-200 rounded-lg p-4 hover:shadow-md transition"
+              className="bg-surface rounded-panel p-4 transition"
             >
               <div className="flex items-start justify-between mb-3">
                 <div className="flex-1 min-w-0">
-                  <h3 className="text-lg font-semibold text-gray-900 truncate">
+                  <h3 className="text-lg font-semibold text-ink truncate">
                     {template.name}
                   </h3>
-                  <p className="text-sm text-gray-500 font-mono">
+                  <p className="text-sm text-ink-muted font-mono">
                     {template.template_key}
                   </p>
                 </div>
                 <div className="flex items-center gap-1">
                   {template.is_active ? (
-                    <span className="px-2 py-1 bg-green-100 text-green-800 text-xs font-medium rounded-full">
+                    <span className="px-2 py-1 bg-success-wash text-success text-xs font-medium rounded-full">
                       Active
                     </span>
                   ) : (
-                    <span className="px-2 py-1 bg-gray-100 text-gray-600 text-xs font-medium rounded-full">
+                    <span className="px-2 py-1 bg-accent-wash text-ink-muted text-xs font-medium rounded-full">
                       Inactive
                     </span>
                   )}
@@ -92,29 +92,29 @@ export function TemplateList({ templates: initialTemplates }: TemplateListProps)
               </div>
 
               {template.description && (
-                <p className="text-sm text-gray-600 mb-3 line-clamp-2">
+                <p className="text-sm text-ink-muted mb-3 line-clamp-2">
                   {template.description}
                 </p>
               )}
 
-              <div className="mb-3 text-sm text-gray-500">
+              <div className="mb-3 text-sm text-ink-muted">
                 <strong>Subject:</strong> {template.subject}
               </div>
 
               {template.variables && template.variables.length > 0 && (
                 <div className="mb-3">
-                  <p className="text-xs text-gray-500 mb-1">Variables:</p>
+                  <p className="text-xs text-ink-muted mb-1">Variables:</p>
                   <div className="flex flex-wrap gap-1">
                     {template.variables.slice(0, 3).map((variable) => (
                       <span
                         key={variable}
-                        className="px-2 py-0.5 bg-blue-50 text-blue-700 text-xs font-mono rounded"
+                        className="px-2 py-0.5 bg-accent-wash text-accent text-xs font-mono rounded"
                       >
                         {variable}
                       </span>
                     ))}
                     {template.variables.length > 3 && (
-                      <span className="px-2 py-0.5 bg-gray-100 text-gray-600 text-xs rounded">
+                      <span className="px-2 py-0.5 bg-accent-wash text-ink-muted text-xs rounded">
                         +{template.variables.length - 3} more
                       </span>
                     )}
@@ -122,17 +122,17 @@ export function TemplateList({ templates: initialTemplates }: TemplateListProps)
                 </div>
               )}
 
-              <div className="flex items-center gap-2 pt-3 border-t border-gray-200">
+              <div className="flex items-center gap-2 pt-3 border-t border-rule">
                 <Link
                   href={`/admin/email/templates/${template.id}/edit`}
-                  className="flex items-center gap-1 px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-100 rounded transition"
+                  className="flex items-center gap-1 px-3 py-1.5 text-sm text-ink hover:bg-accent-wash rounded transition"
                 >
                   <Edit className="w-4 h-4" />
                   Edit
                 </Link>
                 <button
                   onClick={() => handleToggleActive(template)}
-                  className="flex items-center gap-1 px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-100 rounded transition"
+                  className="flex items-center gap-1 px-3 py-1.5 text-sm text-ink hover:bg-accent-wash rounded-control transition"
                 >
                   {template.is_active ? (
                     <>
@@ -148,7 +148,7 @@ export function TemplateList({ templates: initialTemplates }: TemplateListProps)
                 </button>
                 <button
                   onClick={() => setDeletingTemplate(template)}
-                  className="flex items-center gap-1 px-3 py-1.5 text-sm text-red-600 hover:bg-red-50 rounded transition ml-auto"
+                  className="flex items-center gap-1 px-3 py-1.5 text-sm text-danger hover:bg-danger-wash rounded-control transition ml-auto"
                 >
                   <Trash2 className="w-4 h-4" />
                   Delete
@@ -161,25 +161,25 @@ export function TemplateList({ templates: initialTemplates }: TemplateListProps)
 
       {/* Delete Confirmation Modal */}
       {deletingTemplate && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
-          <div className="bg-white rounded-lg max-w-md w-full p-6">
-            <h2 className="text-xl font-bold text-gray-900 mb-4">
+        <div className="fixed inset-0 bg-ink/60 flex items-center justify-center p-4 z-50">
+          <div className="bg-surface rounded-panel max-w-md w-full p-6">
+            <h2 className="text-xl font-bold text-ink mb-4">
               Delete Template
             </h2>
-            <p className="text-gray-600 mb-6">
+            <p className="text-ink-muted mb-6">
               Are you sure you want to delete the template &ldquo;
               {deletingTemplate.name}&rdquo;? This action cannot be undone.
             </p>
             <div className="flex items-center gap-3 justify-end">
               <button
                 onClick={() => setDeletingTemplate(null)}
-                className="px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-lg transition"
+                className="px-4 py-2 text-ink hover:bg-accent-wash rounded-control transition"
               >
                 Cancel
               </button>
               <button
                 onClick={() => handleDelete(deletingTemplate.id)}
-                className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition"
+                className="px-4 py-2 bg-danger text-white rounded-control hover:opacity-90 transition"
               >
                 Delete
               </button>

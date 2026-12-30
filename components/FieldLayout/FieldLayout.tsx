@@ -48,7 +48,7 @@ const FieldLayout: React.FC<FieldLayoutProps> = ({
   const finalId = inputId || generatedId;
   const errorId = `${finalId}-error`;
 
-  const errorClassName = error ? 'border-red-600 focus:border-red-600 focus:ring-red-600' : '';
+  const errorClassName = error ? 'border-danger focus:border-danger focus:ring-danger' : '';
 
   // Pillar: Maintenance/Type Safety - Polymorphic constants for semantic HTML switching.
   // Capitalizing these allows React to recognize them as components in JSX.
@@ -66,7 +66,7 @@ const FieldLayout: React.FC<FieldLayoutProps> = ({
       {label && (
         <LabelElement
           {...(!isGroup ? { htmlFor: finalId } : {})}
-          className="block text-sm font-medium text-gray-700"
+          className="block text-sm font-medium text-ink"
         >
           {label}
         </LabelElement>
@@ -81,7 +81,7 @@ const FieldLayout: React.FC<FieldLayoutProps> = ({
       </div>
       {children} {/* Render additional content here */}
       {error && (
-        <p id={errorId} role="alert" className="text-red-600 text-xs font-medium">
+        <p id={errorId} role="alert" className="text-danger text-xs font-medium">
           {error}
         </p>
       )}

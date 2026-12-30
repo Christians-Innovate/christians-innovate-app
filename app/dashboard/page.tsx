@@ -6,10 +6,13 @@ import { SubscribeButton } from './subscribe-button'
 import { ReadingProgress } from './reading-progress'
 import { CalendarView } from './calendar-view'
 import { ViewToggle } from './view-toggle'
-import { LaunchPrayerPreview } from './launch-prayer-preview'
+import { CommunityPanels } from './community-panels'
+import { TodayHero } from './today-hero'
+import { YearPanel } from './year-panel'
+import { toDateKey } from './plan-dates'
+import { buttonClasses } from '@/components/Button/Button'
 import type { CalendarDay, PlanDay } from './types'
 import Link from 'next/link'
-import { Target, TrendingUp, Users } from 'lucide-react'
 
 export default async function Dashboard({
   searchParams,
@@ -104,7 +107,7 @@ export default async function Dashboard({
 
   // 4. If subscribed, fetch plan details + view-specific data
   let currentPlan = null
-  let calendarData: { days: CalendarDay[] } = { days: [] }
+  let allDays: CalendarDay[] = []
   let listData: { days: PlanDay[]; hasMore: boolean } = { days: [], hasMore: false }
 
   if (subscribedPlanIds.length > 0) {
@@ -118,197 +121,117 @@ export default async function Dashboard({
 
     currentPlan = plan
 
-    if (view === 'calendar') {
-      const calendarResult = await getAllCalendarDays(activePlanId)
-      if (calendarResult.error) {
-        throw new Error(calendarResult.error)
-      }
-      calendarData = { days: calendarResult.days }
-    } else {
+    // The hero and the windows need every day, whichever view is open below them
+    const calendarResult = await getAllCalendarDays(activePlanId)
+    if (calendarResult.error) {
+      throw new Error(calendarResult.error)
+    }
+    allDays = calendarResult.days
+
+    if (view === 'list') {
       const listResult = await getPlanDays(activePlanId, 0, 10)
       listData = { days: listResult.days, hasMore: listResult.hasMore }
     }
   }
 
-  // Shared Accountability widget (rendered in both subscribed and unsubscribed views)
-  const AccountabilityWidget = accountabilityStats ? (
-    <div className="bg-white border border-gray-200 rounded-lg p-6 shadow-sm">
-      <div className="flex items-start justify-between mb-4">
-        <div className="flex items-center gap-2">
-          <Target className="h-5 w-5 text-purple-600" />
-          <h3 className="text-lg font-semibold text-gray-900">Accountability</h3>
-        </div>
-        <Link
-          href="/accountability"
-          className="text-sm text-blue-600 hover:text-blue-700 font-medium"
-        >
-          View Group →
-        </Link>
-      </div>
+  const serverToday = toDateKey(new Date())
 
-      <div className="space-y-3">
-        <div className="flex items-center justify-between text-sm">
-          <span className="text-gray-600">Group</span>
-          <span className="font-medium text-gray-900">{accountabilityStats.groupName}</span>
-        </div>
-        <div className="flex items-center justify-between text-sm">
-          <span className="text-gray-600 flex items-center gap-1">
-            <TrendingUp className="h-4 w-4" />
-            Active Commitments
-          </span>
-          <span className="font-bold text-purple-600">{accountabilityStats.activeCommitments}</span>
-        </div>
-        <div className="flex items-center justify-between text-sm">
-          <span className="text-gray-600 flex items-center gap-1">
-            <Users className="h-4 w-4" />
-            Members
-          </span>
-          <span className="font-medium text-gray-900">{accountabilityStats.memberCount}</span>
-        </div>
+  // Rendered in both subscribed and unsubscribed views
+  const accountabilityPanel = (
+    <section aria-labelledby="group-title" className="flex flex-wrap items-center justify-between gap-6 rounded-panel bg-surface p-6 sm:p-10">
+      <div className="max-w-xl">
+        <h2 id="group-title" className="text-3xl font-bold tracking-tight">
+          {accountabilityStats ? accountabilityStats.groupName || 'Your group' : 'Find an accountability group'}
+        </h2>
+        <p className="mt-1 text-ink-muted">
+          {accountabilityStats
+            ? `${accountabilityStats.memberCount} ${accountabilityStats.memberCount === 1 ? 'member' : 'members'}. You have ${accountabilityStats.activeCommitments} active ${accountabilityStats.activeCommitments === 1 ? 'commitment' : 'commitments'}.`
+            : 'Set goals with a few other believers who will pray for you and ask how it is going.'}
+        </p>
       </div>
-    </div>
-  ) : (
-    <div className="bg-purple-50 border border-purple-200 rounded-lg p-6">
-      <div className="flex items-start gap-3">
-        <Target className="h-6 w-6 text-purple-600 flex-shrink-0 mt-1" />
-        <div className="flex-1">
-          <h3 className="text-lg font-semibold text-gray-900 mb-2">Join an Accountability Group</h3>
-          <p className="text-sm text-gray-600 mb-4">
-            Stay on track with your goals by joining a group of like-minded believers who will support and challenge you.
-          </p>
-          <Link
-            href="/accountability"
-            className="inline-block px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 font-medium text-sm"
-          >
-            Get Started
-          </Link>
-        </div>
-      </div>
-    </div>
+      <Link href="/accountability" className={buttonClasses('secondary')}>
+        {accountabilityStats ? 'Open your group' : 'Browse groups'}
+      </Link>
+    </section>
   )
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
-        <header className="mb-6 sm:mb-8">
-          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">Dashboard</h1>
-          <p className="text-sm sm:text-base text-gray-600 mt-1">Building for the next 5, 50, and 500 years.</p>
-        </header>
-
-        {/* Show available plans if no default plan has been set yet */}
-        {subscribedPlanIds.length === 0 && (
-          <div className="space-y-6">
-            {/* Check if user expected auto-subscription but it failed */}
-            {userProfile?.bible_year === true ? (
-              // Edge case: Auto-subscription failed.
-              <div>
-                <div className='bg-yellow-50 border border-yellow-200 rounded-lg p-4 mb-6'>
-                  <h3 className='text-lg font-semibold text-yellow-800 mb-2'>
-                    Setup Issue Detected
-                  </h3>
-                  <p className='text-yellow-700'>
-                    We couldn't automatically set up your Bible reading plan.
-                    Please choose one below or contact support if this continues.
-                  </p>
-                </div>
-                <div>
-                  <h2 className="text-xl sm:text-2xl font-bold text-gray-900 mb-3 sm:mb-4">Available Reading Plans</h2>
-                  <p className="text-sm sm:text-base text-gray-600 mb-4 sm:mb-6">Choose a reading plan to resolve this issue</p>
-                </div>
-              </div>
-            ) : (
-              <div>
-                <h2 className="text-xl sm:text-2xl font-bold text-gray-900 mb-3 sm:mb-4">Available Reading Plans</h2>
-                <p className="text-sm sm:text-base text-gray-600 mb-4 sm:mb-6">Choose a reading plan to begin your journey</p>
-              </div>
-            )}
-
+    <main className="mx-auto max-w-6xl space-y-2 px-2 pt-2 pb-20 sm:space-y-4 sm:px-8 sm:pt-6">
+      {/* Show available plans if no default plan has been set yet */}
+      {subscribedPlanIds.length === 0 && (
+        <>
+          <section aria-labelledby="plans-title" className="rounded-panel bg-accent p-6 text-white sm:p-10">
+            <h1 id="plans-title" className="font-title text-5xl font-extrabold tracking-tighter sm:text-7xl">
+              Choose a reading plan
+            </h1>
+            <p className="mt-4 text-lg sm:text-xl">
+              {userProfile?.bible_year === true
+                ? "We couldn't set up your Bible reading plan. Choose one here, or contact support if it happens again."
+                : 'You will get a passage each day, with room to talk about it.'}
+            </p>
             {availablePlans && availablePlans.length > 0 ? (
-              <div className="space-y-4">
+              <ul className="mt-8 space-y-2">
                 {availablePlans.map((plan) => (
-                  <div key={plan.id} className="bg-white border border-gray-200 rounded-lg p-4 sm:p-6 shadow-sm hover:shadow-md transition">
-                    <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
-                      <div className="flex-1">
-                        <h3 className="text-lg sm:text-xl font-semibold text-gray-900 mb-2">{plan.title}</h3>
-                        {plan.description && (
-                          <p className="text-sm sm:text-base text-gray-600 mb-4">{plan.description}</p>
-                        )}
-                        <p className="text-xs sm:text-sm text-gray-500">
-                          Created {new Date(plan.created_at).toLocaleDateString()}
-                        </p>
-                      </div>
-                      <SubscribeButton planId={plan.id} />
+                  <li
+                    key={plan.id}
+                    className="flex flex-col gap-4 rounded-control bg-surface p-5 text-ink sm:flex-row sm:items-center sm:justify-between"
+                  >
+                    <div>
+                      <h2 className="text-xl font-bold">{plan.title}</h2>
+                      {plan.description && <p className="mt-1 text-ink-muted">{plan.description}</p>}
                     </div>
-                  </div>
+                    <SubscribeButton planId={plan.id} />
+                  </li>
                 ))}
-              </div>
+              </ul>
             ) : (
-              <div className="bg-white border border-gray-200 rounded-lg p-8 sm:p-12 text-center">
-                <p className="text-sm sm:text-base text-gray-600">No reading plans available yet. Check back soon!</p>
-              </div>
+              <p className="mt-8 text-lg">There are no reading plans yet. Check back soon.</p>
             )}
+          </section>
+          <CommunityPanels userId={user.id} />
+          {accountabilityPanel}
+        </>
+      )}
 
-            {/* Launch & Prayer Preview */}
-            <LaunchPrayerPreview />
-
-            {/* Accountability Widget */}
-            {AccountabilityWidget}
-          </div>
-        )}
-
-        {/* Show current plan if subscribed */}
-        {subscribedPlanIds.length > 0 && currentPlan && (
-          <div className="space-y-6">
-            {/* Plan header */}
-            <div className="bg-white border border-gray-200 rounded-lg p-4 sm:p-6 shadow-sm">
-              <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
-                <div>
-                  <h2 className="text-xl sm:text-2xl font-bold text-gray-900 mb-2">{currentPlan.title}</h2>
-                  {currentPlan.description && (
-                    <p className="text-sm sm:text-base text-gray-600">{currentPlan.description}</p>
-                  )}
-                </div>
-                <form action={async () => {
-                  'use server'
-                  await unsubscribeFromPlan(currentPlan.id)
-                }}>
-                  <button className="px-4 py-2 text-sm text-red-600 hover:text-red-800 font-medium whitespace-nowrap">
-                    Unsubscribe
-                  </button>
-                </form>
-              </div>
-            </div>
-
-            {/* View toggle */}
-            <div className="flex items-center justify-between">
-              <h3 className="text-lg font-semibold text-gray-900 hidden sm:block">Reading Plan</h3>
+      {/* Show current plan if subscribed */}
+      {subscribedPlanIds.length > 0 && currentPlan && (
+        <>
+          <TodayHero days={allDays} serverToday={serverToday} />
+          <CommunityPanels userId={user.id} />
+          <YearPanel
+            title={currentPlan.title}
+            description={currentPlan.description}
+            days={allDays}
+            serverToday={serverToday}
+          >
+            <form action={async () => {
+              'use server'
+              await unsubscribeFromPlan(currentPlan.id)
+            }}>
+              <button className="py-2 text-sm font-semibold text-ink-muted underline underline-offset-4 hover:text-ink focus-visible:outline-2 focus-visible:outline-accent">
+                Unsubscribe from this plan
+              </button>
+            </form>
+          </YearPanel>
+          <section aria-labelledby="readings-title" className="rounded-panel bg-surface p-4 sm:p-10">
+            <div className="mb-6 flex flex-wrap items-center justify-between gap-3 px-2 pt-2 sm:p-0">
+              <h2 id="readings-title" className="text-3xl font-bold tracking-tight">All readings</h2>
               <ViewToggle currentView={view} />
             </div>
-
-            {/* Calendar view */}
-            {view === 'calendar' && (
-              <CalendarView
-                allDays={calendarData.days}
-              />
-            )}
-
-            {/* List view with infinite scroll */}
-            {view === 'list' && (
+            {view === 'calendar' ? (
+              <CalendarView allDays={allDays} serverToday={serverToday} />
+            ) : (
               <ReadingProgress
                 initialDays={listData.days}
                 planId={currentPlan.id}
                 hasMore={listData.hasMore}
+                serverToday={serverToday}
               />
             )}
-
-            {/* Launch & Prayer Preview */}
-            <LaunchPrayerPreview />
-
-            {/* Accountability Widget */}
-            {AccountabilityWidget}
-          </div>
-        )}
-      </div>
-    </div>
+          </section>
+          {accountabilityPanel}
+        </>
+      )}
+    </main>
   )
 }

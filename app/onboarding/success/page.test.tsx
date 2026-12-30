@@ -65,7 +65,7 @@ describe('Onboarding Success Page (Local State Guardrail)', () => {
 
     await waitFor(() => {
       const heading = screen.getByRole('heading', { level: 1 });
-      expect(heading).toHaveTextContent(/Thank You/i);
+      expect(heading).toHaveTextContent(/Welcome in/i);
       // Pillar: Accessibility - Verify focus management attributes
       expect(heading).toHaveAttribute('tabIndex', '-1');
       expect(document.title).toBe("Onboarding Complete - Christians Innovate");
@@ -80,7 +80,7 @@ describe('Onboarding Success Page (Local State Guardrail)', () => {
     await waitFor(() => {
       expect(mockConfetti).toHaveBeenCalledWith(expect.objectContaining({
         particleCount: expect.any(Number),
-        colors: expect.arrayContaining(['#2563eb', '#16a34a', '#ffffff']),
+        colors: expect.arrayContaining(['#1f45e0', '#ffb524']),
       }));
     });
   });
@@ -89,7 +89,7 @@ describe('Onboarding Success Page (Local State Guardrail)', () => {
     (window.localStorage.getItem as jest.Mock).mockReturnValue('complete');
     render(<SuccessPage />);
 
-    const button = screen.getByRole('button', { name: /Go to Dashboard/i });
+    const button = screen.getByRole('button', { name: /Go to today/i });
     fireEvent.click(button);
 
     // Pillar: Security - Ensure access tokens are purged on exit
@@ -107,7 +107,7 @@ describe('Onboarding Success Page (Local State Guardrail)', () => {
     render(<SuccessPage />);
 
     await waitFor(() => {
-      expect(screen.getByText(/Thank You/i)).toBeInTheDocument();
+      expect(screen.getByText(/Welcome in/i)).toBeInTheDocument();
       expect(mockConfetti).not.toHaveBeenCalled();
     });
   });

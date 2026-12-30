@@ -50,35 +50,30 @@ export function ExternalContactsPanel({ contacts, appMemberCount }: ExternalCont
   return (
     <div className="space-y-6">
       {/* Stats */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-        <div className="bg-white border border-gray-200 rounded-xl p-4 text-center">
-          <div className="text-2xl font-bold text-gray-900">{appMemberCount}</div>
-          <div className="text-xs text-gray-500 mt-1">App Members</div>
-        </div>
-        <div className="bg-white border border-gray-200 rounded-xl p-4 text-center">
-          <div className="text-2xl font-bold text-blue-600">{contacts.length}</div>
-          <div className="text-xs text-gray-500 mt-1">External Contacts</div>
-        </div>
-        <div className="bg-white border border-gray-200 rounded-xl p-4 text-center">
-          <div className="text-2xl font-bold text-green-600">{subscribed.length}</div>
-          <div className="text-xs text-gray-500 mt-1">Subscribed</div>
-        </div>
-        <div className="bg-white border border-gray-200 rounded-xl p-4 text-center">
-          <div className="text-2xl font-bold text-purple-600">{synced.length}</div>
-          <div className="text-xs text-gray-500 mt-1">Synced to Resend</div>
-        </div>
-      </div>
+      <dl className="grid grid-cols-2 gap-6 rounded-panel bg-surface p-6 sm:grid-cols-4 sm:px-8">
+        {[
+          ['App members', appMemberCount],
+          ['Outside contacts', contacts.length],
+          ['Subscribed', subscribed.length],
+          ['Synced to Resend', synced.length],
+        ].map(([label, value]) => (
+          <div key={label} className="flex flex-col-reverse justify-end">
+            <dt className="text-ink-muted">{label}</dt>
+            <dd className="text-4xl font-bold tracking-tight tabular-nums">{value}</dd>
+          </div>
+        ))}
+      </dl>
 
       {/* Sync button + result */}
-      <div className="flex items-center justify-between">
-        <p className="text-sm text-gray-500">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-sm text-ink-muted">
           Total mailing list: <strong>{appMemberCount + subscribed.length}</strong> recipients
           ({appMemberCount} app members + {subscribed.length} external)
         </p>
         <button
           onClick={handleSync}
           disabled={syncing}
-          className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 disabled:opacity-50 transition"
+          className="flex items-center gap-2 px-4 py-2 bg-accent text-white text-sm font-semibold rounded-control hover:bg-accent-hover disabled:opacity-50 transition"
         >
           <RefreshCw className={`w-4 h-4 ${syncing ? 'animate-spin' : ''}`} />
           {syncing ? 'Syncing…' : 'Sync to Resend'}
@@ -87,78 +82,78 @@ export function ExternalContactsPanel({ contacts, appMemberCount }: ExternalCont
 
       {syncResult && (
         <div
-          className={`rounded-lg border p-4 text-sm ${syncResult.success
-            ? 'bg-green-50 border-green-200 text-green-800'
-            : 'bg-red-50 border-red-200 text-red-800'
+          className={`rounded-control border p-4 text-sm ${syncResult.success
+            ? 'bg-success-wash border-success/40 text-success'
+            : 'bg-danger-wash border-danger/40 text-danger'
             }`}
         >
           {syncResult.success ? (
             <>
-              ✅ Sync complete —{' '}
+              Sync complete —{' '}
               <strong>{syncResult.total}</strong> contacts pushed to Resend
               (app: {syncResult.appSynced} synced / {syncResult.appFailed} failed,
               external: {syncResult.externalSynced} synced / {syncResult.externalFailed} failed)
             </>
           ) : (
-            <>❌ {syncResult.error}</>
+            <>{syncResult.error}</>
           )}
         </div>
       )}
 
       {/* Table */}
       {contacts.length === 0 ? (
-        <div className="bg-gray-50 border border-dashed border-gray-300 rounded-xl p-10 text-center">
-          <Mail className="w-8 h-8 text-gray-400 mx-auto mb-3" />
-          <p className="text-gray-500 font-medium">No external contacts yet</p>
-          <p className="text-sm text-gray-400 mt-1">
+        <div className="bg-page border border-dashed border-rule-strong rounded-panel p-10 text-center">
+          <Mail className="w-8 h-8 text-ink-muted mx-auto mb-3" />
+          <p className="text-ink-muted font-medium">No external contacts yet</p>
+          <p className="text-sm text-ink-muted mt-1">
             Add contacts via the Supabase dashboard →{' '}
-            <code className="bg-gray-100 px-1 rounded">public.external_contacts</code>
+            <code className="bg-accent-wash px-1 rounded">public.external_contacts</code>
           </p>
         </div>
       ) : (
-        <div className="overflow-hidden rounded-xl border border-gray-200">
+        <div className="overflow-hidden rounded-panel bg-surface">
           <table className="w-full text-sm">
             <thead>
-              <tr className="bg-gray-50 text-left">
-                <th className="px-4 py-3 font-medium text-gray-600">Contact</th>
-                <th className="px-4 py-3 font-medium text-gray-600">Status</th>
-                <th className="px-4 py-3 font-medium text-gray-600 hidden sm:table-cell">Synced</th>
-                <th className="px-4 py-3 font-medium text-gray-600 hidden md:table-cell">Added</th>
+              <tr className="text-left">
+                <th className="px-4 py-3 font-medium text-ink-muted">Contact</th>
+                <th className="px-4 py-3 font-medium text-ink-muted">Status</th>
+                <th className="px-4 py-3 font-medium text-ink-muted hidden sm:table-cell">Synced</th>
+                <th className="px-4 py-3 font-medium text-ink-muted hidden md:table-cell">Added</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-100">
+            <tbody className="divide-y divide-rule">
               {contacts.map((contact) => {
                 const name = [contact.first_name, contact.last_name].filter(Boolean).join(' ')
                 return (
-                  <tr key={contact.id} className="hover:bg-gray-50 transition-colors">
+                  <tr key={contact.id} className="hover:bg-accent-wash transition-colors">
                     <td className="px-4 py-3">
-                      <div className="font-medium text-gray-900">{name || '—'}</div>
-                      <div className="text-gray-500 text-xs">{contact.email}</div>
+                      <div className="font-medium text-ink">{name || '—'}</div>
+                      <div className="text-ink-muted text-xs">{contact.email}</div>
                       {contact.notes && (
-                        <div className="text-gray-400 text-xs italic mt-0.5">{contact.notes}</div>
+                        <div className="text-ink-muted text-xs italic mt-0.5">{contact.notes}</div>
                       )}
                     </td>
                     <td className="px-4 py-3">
                       {contact.is_unsubscribed ? (
-                        <span className="inline-flex items-center gap-1 text-xs font-medium text-red-700 bg-red-50 px-2 py-1 rounded-full">
+                        <span className="inline-flex items-center gap-1 text-xs font-medium text-danger bg-danger-wash px-2 py-1 rounded-full">
                           <UserX className="w-3 h-3" /> Unsubscribed
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 text-xs font-medium text-green-700 bg-green-50 px-2 py-1 rounded-full">
+                        <span className="inline-flex items-center gap-1 text-xs font-medium text-success bg-success-wash px-2 py-1 rounded-full">
                           <UserCheck className="w-3 h-3" /> Subscribed
                         </span>
                       )}
                     </td>
                     <td className="px-4 py-3 hidden sm:table-cell">
                       {contact.resend_contact_id ? (
-                        <span className="text-xs text-purple-700 bg-purple-50 px-2 py-1 rounded-full font-medium">
-                          ✓ Resend
+                        <span className="text-xs text-accent bg-accent-wash px-2 py-1 rounded-full font-medium">
+                          Resend
                         </span>
                       ) : (
-                        <span className="text-xs text-gray-400">Not synced</span>
+                        <span className="text-xs text-ink-muted">Not synced</span>
                       )}
                     </td>
-                    <td className="px-4 py-3 hidden md:table-cell text-gray-500 text-xs">
+                    <td className="px-4 py-3 hidden md:table-cell text-ink-muted text-xs">
                       {new Date(contact.created_at).toLocaleDateString()}
                     </td>
                   </tr>
@@ -169,18 +164,18 @@ export function ExternalContactsPanel({ contacts, appMemberCount }: ExternalCont
         </div>
       )}
 
-      <p className="text-xs text-gray-400">
+      <p className="text-xs text-ink-muted">
         <ExternalLink className="w-3 h-3 inline mr-1" />
         Manage contacts directly in the{' '}
         <a
           href="https://supabase.com/dashboard"
           target="_blank"
           rel="noopener noreferrer"
-          className="text-blue-500 hover:underline"
+          className="text-accent underline underline-offset-2"
         >
           Supabase dashboard
         </a>{' '}
-        under <code className="bg-gray-100 px-1 rounded">public.external_contacts</code>.
+        under <code className="bg-accent-wash px-1 rounded">public.external_contacts</code>.
       </p>
     </div>
   )

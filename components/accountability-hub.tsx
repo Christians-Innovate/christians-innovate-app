@@ -2,26 +2,10 @@
 
 import React, { useState, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
-import {
-  Target,
-  Calendar,
-  CheckCircle2,
-  Clock,
-  Plus,
-  MessageSquare,
-  Users,
-  Zap,
-  CalendarDays,
-  ArrowRight,
-  X,
-  UserMinus,
-  UserPlus,
-  Crown,
-  Download,
-  Search,
-  Loader2,
-} from 'lucide-react';
-import Image from 'next/image';
+import { Calendar, Check, CheckCircle2, X, Download } from 'lucide-react';
+import Avatar from '@/components/Avatar/Avatar';
+import Button from '@/components/Button/Button';
+import SegmentedControl from '@/components/SegmentedControl/SegmentedControl';
 import { createClient } from '@/utils/supabase/client';
 import { createCommitment, updateCommitmentStatus, leaveGroup, updateRhythmConfig, saveReflection, updateCommitment, updateGroup, removeMember, transferOwnership, sendGroupInvitation } from '@/app/accountability/actions';
 import { showToast, ToastContainer } from '@/components/toast';
@@ -87,52 +71,46 @@ interface AccountabilityHubProps {
   pendingInviteUserIds?: string[];
 }
 
+/** Dates come as YYYY-MM-DD; reading them as UTC keeps them on the right day. */
+const formatDate = (date: string) =>
+  new Date(`${date.slice(0, 10)}T00:00:00Z`).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' });
+
 // --- Reusable Sub-Components ---
 
 interface CardProps {
   children: React.ReactNode;
   title: string;
-  icon?: React.ComponentType<{ className?: string }>;
   action?: React.ReactNode;
 }
 
-function Card({ children, title, icon: Icon, action }: CardProps) {
+function Card({ children, title, action }: CardProps) {
   return (
-    <div className="bg-white border border-gray-200 rounded-xl overflow-hidden shadow-sm">
-      <div className="px-5 py-4 border-b border-gray-100 flex justify-between items-center">
-        <div className="flex items-center gap-2">
-          {Icon && <Icon className="w-5 h-5 text-blue-600" />}
-          <h3 className="font-semibold text-gray-900">{title}</h3>
-        </div>
+    <section className="rounded-panel bg-surface p-5 sm:p-8">
+      <div className="mb-5 flex items-center justify-between gap-3">
+        <h2 className="text-2xl font-bold tracking-tight">{title}</h2>
         {action}
       </div>
-      <div className="p-5">{children}</div>
-    </div>
+      {children}
+    </section>
   );
 }
 
-const TargetView = ({ objective, onEditTarget, isCreator }: { objective: string; onEditTarget: () => void; isCreator: boolean }) => (
-  <div className="bg-blue-600 text-white p-6 rounded-2xl shadow-lg mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
-    <div className="flex items-center gap-4">
-      <div className="bg-white/20 p-3 rounded-full">
-        <Target className="w-8 h-8" />
-      </div>
-      <div>
-        <p className="text-blue-100 text-sm font-medium uppercase tracking-wider">Primary Objective</p>
-        <h1 className="text-2xl md:text-3xl font-bold">{objective}</h1>
-      </div>
-    </div>
+const TargetView = ({ name, objective, onEditTarget, isCreator }: { name: string; objective: string | null; onEditTarget: () => void; isCreator: boolean }) => (
+  <section className="mb-4 rounded-panel bg-accent p-6 text-white sm:p-10">
+    <p className="text-lg sm:text-xl">{objective ? name : 'Your group'}</p>
+    <h1 className="mt-2 max-w-4xl font-title text-4xl leading-none font-extrabold tracking-tighter text-balance sm:text-6xl">
+      {objective || name}
+    </h1>
     {isCreator && (
-      <div className="flex gap-2">
-        <button
-          onClick={onEditTarget}
-          className="bg-white/10 hover:bg-white/20 px-4 py-2 rounded-lg transition text-sm font-medium backdrop-blur-sm"
-        >
-          Edit Target
-        </button>
-      </div>
+      <button
+        type="button"
+        onClick={onEditTarget}
+        className="mt-6 inline-flex min-h-11 items-center rounded-control bg-white px-5 font-semibold text-accent hover:bg-accent-wash focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+      >
+        Edit group
+      </button>
     )}
-  </div>
+  </section>
 );
 
 // --- Hard Questions Pool ---
@@ -491,70 +469,62 @@ export default function AccountabilityHub({ group, members, commitments: initial
   }, [commitments]);
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-page">
       <ToastContainer />
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+      <div className="max-w-6xl mx-auto px-2 sm:px-8 py-2 sm:py-6">
 
         {/* 1. THE VISUAL DASHBOARD (TARGET VIEW) */}
         <TargetView
-          objective={group.target_objective || group.name}
+          name={group.name}
+          objective={group.target_objective}
           onEditTarget={() => setShowEditTargetModal(true)}
           isCreator={group.created_by === currentUserId}
         />
 
         {/* Group Settings */}
-        <div className="flex justify-between items-center mb-8">
-          <div className="flex gap-1 bg-gray-200 p-1 rounded-xl w-fit">
-            {['dashboard', 'rhythm', 'debrief'].map((tab) => (
-              <button
-                key={tab}
-                onClick={() => setActiveTab(tab)}
-                className={`px-6 py-2 rounded-lg text-sm font-medium transition-all ${activeTab === tab
-                  ? 'bg-white shadow-sm text-blue-600'
-                  : 'text-gray-600 hover:text-gray-900'
-                  }`}
-              >
-                {tab.charAt(0).toUpperCase() + tab.slice(1)}
-              </button>
-            ))}
-          </div>
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <SegmentedControl
+            label="Section"
+            value={activeTab}
+            onChange={setActiveTab}
+            options={[
+              { value: 'dashboard', label: 'This week' },
+              { value: 'rhythm', label: 'Meetings' },
+              { value: 'debrief', label: 'Reflect' },
+            ]}
+          />
 
-          <div className="flex gap-3 items-center">
-            <button
-              onClick={() => setShowMemberModal(true)}
-              className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-200 rounded-lg hover:bg-gray-50 transition text-sm font-medium"
-            >
-              <Users className="w-4 h-4" />
-              Manage Members ({members.length})
-            </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button variant="secondary" onClick={() => setShowMemberModal(true)}>
+              Members ({members.length})
+            </Button>
 
             <form action={async () => void await leaveGroup(group.id)}>
               <button
                 type="submit"
-                className="text-sm text-red-600 hover:text-red-700 font-medium"
+                className="min-h-11 px-3 font-semibold text-ink-muted underline underline-offset-4 hover:text-ink"
                 onClick={(e) => {
                   if (!confirm('Are you sure you want to leave this group?')) {
                     e.preventDefault();
                   }
                 }}
               >
-                Leave Group
+                Leave group
               </button>
             </form>
           </div>
         </div>
 
         {activeTab === 'dashboard' && (
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
 
             {/* 2. COMMITMENT MAP (THE SPACE) */}
             <div className="lg:col-span-2 space-y-6">
               <Card
-                title="Collective Commitment Map"
-                icon={Zap}
+                title="Commitments"
                 action={
-                  <span className="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded-full font-bold">
-                    {activeCommitments.length} Active
+                  <span className="text-ink-muted">
+                    {activeCommitments.length} to do
                   </span>
                 }
               >
@@ -563,69 +533,69 @@ export default function AccountabilityHub({ group, members, commitments: initial
                   <div className="flex gap-2">
                     <input
                       type="text"
-                      placeholder="What is your commitment for this week?"
-                      className="flex-1 bg-gray-100 border-none rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500 outline-none"
+                      placeholder="What will you do this week?"
+                      aria-label="New commitment"
+                      className="flex-1 min-w-0 rounded-control border border-rule-strong bg-surface px-4 py-2 focus-visible:outline-2 focus-visible:outline-accent"
                       value={newCommitment}
                       onChange={(e) => setNewCommitment(e.target.value)}
                       disabled={isSubmitting}
                     />
-                    <button
-                      type="submit"
-                      className="bg-blue-600 hover:bg-blue-700 text-white p-2 rounded-lg transition disabled:opacity-50"
-                      disabled={isSubmitting}
-                    >
-                      <Plus className="w-5 h-5" />
-                    </button>
+                    <Button type="submit" disabled={isSubmitting}>
+                      Add
+                    </Button>
                   </div>
                   <div className="flex items-center gap-2">
-                    <label className="text-xs text-gray-600 font-medium">Due Date (optional):</label>
+                    <label htmlFor="new-due-date" className="text-sm text-ink-muted">Due date (optional)</label>
                     <input
+                      id="new-due-date"
                       type="date"
                       value={newCommitmentDueDate}
                       onChange={(e) => setNewCommitmentDueDate(e.target.value)}
-                      className="text-xs bg-gray-100 border-none rounded px-2 py-1 focus:ring-2 focus:ring-blue-500 outline-none"
+                      className="text-sm rounded-control border border-rule-strong bg-surface px-2 py-1 focus-visible:outline-2 focus-visible:outline-accent"
                       disabled={isSubmitting}
                     />
                   </div>
                 </form>
 
-                <div className="space-y-3">
+                <div className="divide-y divide-rule border-y border-rule">
                   {commitments.length === 0 ? (
-                    <p className="text-center text-gray-400 py-8">No commitments yet. Add your first one above!</p>
+                    <p className="text-center text-ink-muted py-8">No commitments yet. Add your first one above.</p>
                   ) : (
                     commitments.map((c) => {
-                      const userName = c.user_id === currentUserId ? 'Me' : (c.user?.full_name || 'Unknown');
+                      const userName = c.user_id === currentUserId ? 'You' : (c.user?.full_name || 'Unknown');
                       const isEditing = editingCommitment === c.id;
 
                       return (
-                        <div key={c.id} className="p-3 rounded-lg border border-gray-200 hover:bg-gray-50 transition">
+                        <div key={c.id} className="py-3">
                           {isEditing ? (
                             <div className="space-y-2">
                               <input
                                 type="text"
+                                aria-label="Commitment"
                                 value={editText}
                                 onChange={(e) => setEditText(e.target.value)}
-                                className="w-full bg-gray-100 border-none rounded px-3 py-2 focus:ring-2 focus:ring-blue-500 outline-none text-sm"
+                                className="w-full rounded-control border border-rule-strong bg-surface px-3 py-2 focus-visible:outline-2 focus-visible:outline-accent text-sm"
                               />
                               <div className="flex items-center gap-2">
-                                <label className="text-xs text-gray-600">Due Date:</label>
+                                <label htmlFor={`due-${c.id}`} className="text-sm text-ink-muted">Due date</label>
                                 <input
+                                  id={`due-${c.id}`}
                                   type="date"
                                   value={editDueDate}
                                   onChange={(e) => setEditDueDate(e.target.value)}
-                                  className="text-xs bg-gray-100 border-none rounded px-2 py-1 focus:ring-2 focus:ring-blue-500 outline-none"
+                                  className="text-sm rounded-control border border-rule-strong bg-surface px-2 py-1 focus-visible:outline-2 focus-visible:outline-accent"
                                 />
                               </div>
                               <div className="flex gap-2">
                                 <button
                                   onClick={() => saveEditCommitment(c.id)}
-                                  className="text-xs px-3 py-1.5 bg-blue-600 text-white rounded hover:bg-blue-700"
+                                  className="text-xs px-3 py-1.5 bg-accent text-white rounded-control hover:bg-accent-hover"
                                 >
                                   Save
                                 </button>
                                 <button
                                   onClick={cancelEditingCommitment}
-                                  className="text-xs px-3 py-1.5 bg-gray-200 text-gray-700 rounded hover:bg-gray-300"
+                                  className="text-xs px-3 py-1.5 bg-rule text-ink rounded-control hover:bg-rule"
                                 >
                                   Cancel
                                 </button>
@@ -636,42 +606,38 @@ export default function AccountabilityHub({ group, members, commitments: initial
                               <div className="flex items-center gap-3 flex-1">
                                 {c.user_id === currentUserId ? (
                                   <button
+                                    type="button"
                                     onClick={() => toggleCommitmentStatus(c.id, c.status)}
-                                    className={`w-5 h-5 rounded-full border-2 flex items-center justify-center transition ${c.status === 'completed' ? 'bg-green-500 border-green-500' : 'border-gray-300 hover:border-blue-500'
+                                    aria-pressed={c.status === 'completed'}
+                                    aria-label={`Done: ${c.commitment_text}`}
+                                    className={`w-8 h-8 shrink-0 rounded-[10px] border-2 flex items-center justify-center transition ${c.status === 'completed' ? 'bg-accent border-accent' : 'border-rule-strong hover:border-accent'
                                       }`}
                                   >
-                                    {c.status === 'completed' && <CheckCircle2 className="w-3 h-3 text-white" />}
+                                    {c.status === 'completed' && <Check aria-hidden="true" className="w-5 h-5 text-white" />}
                                   </button>
                                 ) : (
                                   <div
-                                    className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${c.status === 'completed' ? 'bg-green-500 border-green-500' : 'border-gray-300'
+                                    className={`w-8 h-8 shrink-0 rounded-[10px] border-2 flex items-center justify-center ${c.status === 'completed' ? 'bg-accent border-accent' : 'border-rule-strong'
                                       }`}
                                   >
-                                    {c.status === 'completed' && <CheckCircle2 className="w-3 h-3 text-white" />}
+                                    {c.status === 'completed' && <Check aria-hidden="true" className="w-5 h-5 text-white" />}
                                   </div>
                                 )}
                                 <div className="flex-1">
-                                  <p className={`text-sm font-medium ${c.status === 'completed' ? 'line-through text-gray-400' : ''}`}>
+                                  <p className={`text-lg leading-snug font-semibold ${c.status === 'completed' ? 'line-through text-ink-muted' : ''}`}>
                                     {c.commitment_text}
                                   </p>
-                                  <div className="flex gap-2 items-center mt-1">
-                                    <span className="text-[10px] uppercase font-bold text-blue-500">{userName}</span>
-                                    {c.due_date && (
-                                      <>
-                                        <span className="text-[10px] text-gray-400">•</span>
-                                        <span className="text-[10px] text-gray-500">
-                                          Due: {new Date(c.due_date).toLocaleDateString()}
-                                        </span>
-                                      </>
-                                    )}
-                                    <span className="text-[10px] text-gray-400">• {new Date(c.created_at).toLocaleDateString()}</span>
-                                  </div>
+                                  <p className="mt-0.5 text-sm text-ink-muted">
+                                    {userName}
+                                    {c.due_date && `, due ${formatDate(c.due_date)}`}
+                                    {c.status === 'completed' && ', done'}
+                                  </p>
                                 </div>
                               </div>
                               {c.user_id === currentUserId && (
                                 <button
                                   onClick={() => startEditingCommitment(c)}
-                                  className="text-xs text-blue-600 hover:text-blue-700 font-medium ml-2"
+                                  className="ml-2 rounded-control px-3 py-2 font-semibold text-accent hover:bg-accent-wash"
                                 >
                                   Edit
                                 </button>
@@ -687,15 +653,12 @@ export default function AccountabilityHub({ group, members, commitments: initial
             </div>
 
             {/* Sidebar Stats / Logistics Quick-View */}
-            <div className="space-y-6">
-              <Card title="Meeting Rhythm" icon={CalendarDays}>
+            <div className="space-y-4">
+              <Card title="When you meet">
                 {group.rhythm_config ? (
-                  <div className="text-center py-4">
-                    <div className="bg-gray-100 w-12 h-12 rounded-xl flex items-center justify-center mx-auto mb-3">
-                      <Clock className="w-6 h-6 text-blue-600" />
-                    </div>
-                    <h4 className="font-bold text-lg capitalize">{group.rhythm_config.frequency}</h4>
-                    <p className="text-sm text-gray-500">
+                  <div>
+                    <p className="text-lg font-bold">{group.rhythm_config.frequency === 'biweekly' ? 'Twice a week' : 'Every week'}</p>
+                    <p className="text-ink-muted">
                       {(() => {
                         const fmt = (t: string) => {
                           const [h, m] = t.split(':');
@@ -704,56 +667,42 @@ export default function AccountabilityHub({ group, members, commitments: initial
                         };
                         const rc = group.rhythm_config!;
                         if (rc.day2) {
-                          return `${rc.day}s @ ${fmt(rc.time)} · ${rc.day2}s @ ${fmt(rc.time2 || rc.time)}`;
+                          return `${rc.day}s at ${fmt(rc.time)} and ${rc.day2}s at ${fmt(rc.time2 || rc.time)}`;
                         }
-                        return `${rc.day}s @ ${fmt(rc.time)}`;
+                        return `${rc.day}s at ${fmt(rc.time)}`;
                       })()}
                     </p>
-                    <button
-                      onClick={() => setActiveTab('rhythm')}
-                      className="mt-4 inline-block w-full border border-blue-200 text-blue-600 py-2 rounded-lg hover:bg-blue-50 transition font-medium text-sm"
-                    >
-                      Edit Rhythm
-                    </button>
+                    <Button variant="secondary" size="sm" className="mt-4" onClick={() => setActiveTab('rhythm')}>
+                      Change
+                    </Button>
                   </div>
                 ) : (
-                  <div className="text-center py-4">
-                    <p className="text-sm text-gray-400">No rhythm configured</p>
-                    <p className="text-xs text-gray-400 mt-2">Set one up in the Rhythm tab</p>
+                  <div>
+                    <p className="text-sm text-ink-muted">No meeting time yet</p>
+                    <p className="text-xs text-ink-muted mt-2">Set one under Meetings.</p>
                   </div>
                 )}
               </Card>
 
-              <Card title="Group Progress" icon={Users}>
+              <Card title="Progress">
                 <div className="space-y-4">
                   <div>
-                    <div className="flex justify-between text-xs mb-1">
-                      <span>Collective Momentum</span>
+                    <div className="mb-1.5 flex justify-between">
+                      <span>Commitments done</span>
                       <span>{completionRate}%</span>
                     </div>
-                    <div className="w-full bg-gray-100 h-2 rounded-full overflow-hidden">
-                      <div className="bg-blue-600 h-full transition-all" style={{ width: `${completionRate}%` }} />
+                    <div className="w-full bg-accent-wash h-3 rounded-full overflow-hidden">
+                      <div className="bg-accent h-full transition-all" style={{ width: `${completionRate}%` }} />
                     </div>
                   </div>
                   <div className="flex -space-x-2">
                     {members.slice(0, 5).map((member) => (
-                      member.avatar_url ? (
-                        <Image
-                          key={member.user_id}
-                          src={member.avatar_url}
-                          alt={member.full_name || 'Member'}
-                          width={32}
-                          height={32}
-                          className="w-8 h-8 rounded-full border-2 border-white"
-                        />
-                      ) : (
-                        <div key={member.user_id} className="w-8 h-8 rounded-full border-2 border-white bg-gray-300 flex items-center justify-center text-[10px] font-bold">
-                          {member.full_name?.charAt(0) || '?'}
-                        </div>
-                      )
+                      <span key={member.user_id} className="rounded-full border-2 border-white">
+                        <Avatar name={member.full_name || '?'} src={member.avatar_url} size={36} />
+                      </span>
                     ))}
                     {members.length > 5 && (
-                      <div className="w-8 h-8 rounded-full border-2 border-white bg-blue-600 flex items-center justify-center text-white text-[10px] font-bold">
+                      <div className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-white bg-accent text-xs font-bold text-white">
                         +{members.length - 5}
                       </div>
                     )}
@@ -767,53 +716,57 @@ export default function AccountabilityHub({ group, members, commitments: initial
 
         {
           activeTab === 'rhythm' && (
-            <div className="max-w-2xl mx-auto py-10">
-              <h2 className="text-2xl font-bold mb-6">Meeting Rhythm</h2>
-              <Card title="Automated Scheduling" icon={Calendar}>
-                <p className="text-gray-500 text-sm mb-6">Establish a non-negotiable cadence for your innovation team.</p>
+            <div className="max-w-2xl">
+              <Card title="When you meet">
+                <p className="text-ink-muted text-sm mb-6">Pick a time your group can keep.</p>
 
                 <form onSubmit={saveRhythm} className="space-y-6">
                   <div className="grid grid-cols-2 gap-4">
-                    <div
+                    <button
+                      type="button"
+                      aria-pressed={rhythmFrequency === 'weekly'}
                       onClick={() => setRhythmFrequency('weekly')}
-                      className={`p-4 rounded-xl border-2 cursor-pointer transition ${rhythmFrequency === 'weekly'
-                        ? 'border-blue-600 bg-blue-50'
-                        : 'border-gray-200 hover:border-blue-300'
+                      className={`p-4 text-left rounded-control border-2 cursor-pointer transition ${rhythmFrequency === 'weekly'
+                        ? 'border-accent bg-accent-wash'
+                        : 'border-rule hover:border-rule'
                         }`}
                     >
                       <div className="flex justify-between items-start mb-2">
-                        <h4 className={`font-bold ${rhythmFrequency === 'weekly' ? 'text-blue-600' : ''}`}>Weekly</h4>
-                        {rhythmFrequency === 'weekly' && <CheckCircle2 className="w-5 h-5 text-blue-600" />}
+                        <h4 className={`font-bold ${rhythmFrequency === 'weekly' ? 'text-accent' : ''}`}>Weekly</h4>
+                        {rhythmFrequency === 'weekly' && <CheckCircle2 className="w-5 h-5 text-accent" />}
                       </div>
-                      <p className="text-xs text-gray-500">Best for high-execution phases.</p>
-                    </div>
-                    <div
+                      <p className="text-sm text-ink-muted">One day each week.</p>
+                    </button>
+                    <button
+                      type="button"
+                      aria-pressed={rhythmFrequency === 'biweekly'}
                       onClick={() => setRhythmFrequency('biweekly')}
-                      className={`p-4 rounded-xl border-2 cursor-pointer transition ${rhythmFrequency === 'biweekly'
-                        ? 'border-blue-600 bg-blue-50'
-                        : 'border-gray-200 hover:border-blue-300'
+                      className={`p-4 text-left rounded-control border-2 cursor-pointer transition ${rhythmFrequency === 'biweekly'
+                        ? 'border-accent bg-accent-wash'
+                        : 'border-rule hover:border-rule'
                         }`}
                     >
                       <div className="flex justify-between items-start mb-2">
-                        <h4 className={`font-bold ${rhythmFrequency === 'biweekly' ? 'text-blue-600' : ''}`}>Bi-Weekly</h4>
-                        {rhythmFrequency === 'biweekly' && <CheckCircle2 className="w-5 h-5 text-blue-600" />}
+                        <h4 className={`font-bold ${rhythmFrequency === 'biweekly' ? 'text-accent' : ''}`}>Twice a week</h4>
+                        {rhythmFrequency === 'biweekly' && <CheckCircle2 className="w-5 h-5 text-accent" />}
                       </div>
-                      <p className="text-xs text-gray-500">Best for steady-state projects.</p>
-                    </div>
+                      <p className="text-sm text-ink-muted">Two days each week.</p>
+                    </button>
                   </div>
 
                   <div className="space-y-4">
-                    <label className="text-sm font-bold block">
-                      {rhythmFrequency === 'biweekly' ? 'Select Days & Time' : 'Select Day & Time'}
-                    </label>
+                    <p className="font-semibold">
+                      {rhythmFrequency === 'biweekly' ? 'Days and times' : 'Day and time'}
+                    </p>
                     <div className="flex gap-2">
                       <select
+                        aria-label="Day"
                         value={rhythmDay}
                         onChange={(e) => {
                           setRhythmDay(e.target.value);
                           if (rhythmDay2 === e.target.value) setRhythmDay2('');
                         }}
-                        className="flex-1 bg-gray-100 p-2 rounded-lg text-sm border-none"
+                        className="flex-1 min-w-0 rounded-control border border-rule-strong bg-surface px-3 min-h-11"
                       >
                         {['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'].map(d => (
                           <option key={d}>{d}</option>
@@ -821,31 +774,34 @@ export default function AccountabilityHub({ group, members, commitments: initial
                       </select>
                       <input
                         type="time"
+                        aria-label="Time"
                         value={rhythmTime}
                         onChange={(e) => setRhythmTime(e.target.value)}
-                        className="flex-1 bg-gray-100 p-2 rounded-lg text-sm border-none"
+                        className="flex-1 min-w-0 rounded-control border border-rule-strong bg-surface px-3 min-h-11"
                       />
                     </div>
                     {rhythmFrequency === 'biweekly' && (
                       <div>
-                        <label className="text-xs text-gray-500 block mb-1">Second Day</label>
+                        <p className="mb-1 text-sm text-ink-muted">Second day</p>
                         <div className="flex gap-2">
                           <select
+                            aria-label="Second day"
                             value={rhythmDay2}
                             onChange={(e) => setRhythmDay2(e.target.value)}
-                            className="flex-1 bg-gray-100 p-2 rounded-lg text-sm border-none"
+                            className="flex-1 min-w-0 rounded-control border border-rule-strong bg-surface px-3 min-h-11"
                           >
-                            <option value="">— select day —</option>
+                            <option value="">Choose a day</option>
                             {['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday']
                               .filter(d => d !== rhythmDay)
                               .map(d => <option key={d}>{d}</option>)}
                           </select>
                           <input
                             type="time"
+                            aria-label="Time on the second day"
                             value={rhythmTime2}
                             onChange={(e) => setRhythmTime2(e.target.value)}
                             disabled={!rhythmDay2}
-                            className="flex-1 bg-gray-100 p-2 rounded-lg text-sm border-none disabled:opacity-40"
+                            className="flex-1 min-w-0 rounded-control border border-rule-strong bg-surface px-3 min-h-11 disabled:opacity-40"
                           />
                         </div>
                       </div>
@@ -855,30 +811,30 @@ export default function AccountabilityHub({ group, members, commitments: initial
                   <button
                     type="submit"
                     disabled={isSubmitting || group.created_by !== currentUserId}
-                    className="w-full bg-blue-600 text-white py-3 rounded-xl font-bold hover:bg-blue-700 transition flex items-center justify-center gap-2 shadow-lg shadow-blue-200 disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="w-full bg-accent text-white py-3 rounded-control font-semibold hover:bg-accent-hover transition flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
                   >
-                    {isSubmitting ? 'Saving...' : 'Establish Rhythm in 1 Click'}
+                    {isSubmitting ? 'Saving...' : 'Save meeting time'}
                   </button>
                   {group.created_by !== currentUserId && (
-                    <p className="text-xs text-gray-500 text-center">Only the group creator can change the rhythm</p>
+                    <p className="text-xs text-ink-muted text-center">Only the group creator can change the rhythm</p>
                   )}
                 </form>
 
                 {/* Calendar Integration */}
                 {group.rhythm_config && (
                   <div className="mt-4 space-y-3">
-                    <p className="text-xs text-gray-500 text-center">Add to your calendar:</p>
+                    <p className="text-xs text-ink-muted text-center">Add to your calendar:</p>
                     <div className="grid grid-cols-2 gap-3">
                       <button
                         onClick={handleAddToGoogleCalendar}
-                        className="flex items-center justify-center gap-2 px-4 py-2.5 border border-gray-200 rounded-lg hover:bg-gray-50 transition text-sm font-medium text-gray-700"
+                        className="flex items-center justify-center gap-2 px-4 py-2.5 border border-rule rounded-control hover:bg-accent-wash transition text-sm font-medium text-ink"
                       >
                         <Calendar className="w-4 h-4" />
                         Google Calendar
                       </button>
                       <button
                         onClick={handleDownloadICS}
-                        className="flex items-center justify-center gap-2 px-4 py-2.5 border border-gray-200 rounded-lg hover:bg-gray-50 transition text-sm font-medium text-gray-700"
+                        className="flex items-center justify-center gap-2 px-4 py-2.5 border border-rule rounded-control hover:bg-accent-wash transition text-sm font-medium text-ink"
                       >
                         <Download className="w-4 h-4" />
                         Download .ics
@@ -894,67 +850,59 @@ export default function AccountabilityHub({ group, members, commitments: initial
         {
           activeTab === 'debrief' && (
             <>
-              <div className="max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-8 py-10">
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <div>
-                  <h2 className="text-2xl font-bold mb-6">Guided Execution</h2>
-                  <div className="bg-white border border-gray-200 p-6 rounded-2xl shadow-sm space-y-4">
+                  <div className="space-y-4 rounded-panel bg-pray p-6 sm:p-8">
                     <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2 text-blue-600">
-                        <MessageSquare className="w-5 h-5" />
-                        <span className="text-xs font-bold uppercase tracking-widest">The Hard Question</span>
-                      </div>
+                      <p className="font-semibold">A hard question</p>
                       <button
                         type="button"
                         onClick={() => setCurrentQuestion(HARD_QUESTIONS[Math.floor(Math.random() * HARD_QUESTIONS.length)])}
-                        className="text-xs text-blue-600 hover:text-blue-700 font-medium hover:bg-blue-50 px-2 py-1 rounded transition"
+                        className="rounded-control px-3 py-2 font-semibold underline underline-offset-4"
                       >
-                        New Question
+                        Ask me another
                       </button>
                     </div>
-                    <h3 className="text-xl font-medium italic text-gray-900">&ldquo;{currentQuestion}&rdquo;</h3>
+                    <h2 className="text-3xl leading-tight font-bold tracking-tight text-balance">{currentQuestion}</h2>
 
-                    <form onSubmit={saveDebriefReflection} className="pt-4 border-t border-gray-100 space-y-4">
+                    <form onSubmit={saveDebriefReflection} className="space-y-3">
                       <textarea
                         value={reflectionNotes}
                         onChange={(e) => setReflectionNotes(e.target.value)}
-                        placeholder="Type your reflection here..."
-                        className="w-full bg-gray-50 text-gray-900 placeholder-gray-400 border border-gray-200 rounded-lg p-3 min-h-[120px] focus:ring-2 focus:ring-blue-500 outline-none resize-none"
+                        aria-label="Your reflection"
+                        className="w-full rounded-control border border-rule-strong bg-surface p-3 min-h-[120px] focus-visible:outline-2 focus-visible:outline-accent resize-none"
                         disabled={isSavingReflection}
                       />
                       <div className="flex items-center justify-between">
                         <button
                           type="submit"
                           disabled={isSavingReflection || !reflectionNotes.trim()}
-                          className="flex items-center gap-2 text-sm bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg transition disabled:opacity-50 disabled:cursor-not-allowed"
+                          className="flex items-center gap-2 text-sm bg-accent hover:bg-accent-hover text-white px-4 py-2 rounded-control transition disabled:opacity-50 disabled:cursor-not-allowed"
                         >
                           {isSavingReflection ? 'Saving...' : 'Save Reflection'}
                         </button>
-                        <span className="text-[10px] text-gray-400 italic">Notes are private to the group</span>
+                        <span className="text-sm">Only your group sees this</span>
                       </div>
                     </form>
                   </div>
                 </div>
 
-                <div className="space-y-4">
-                  <h3 className="font-bold flex items-center gap-2">
-                    <ArrowRight className="w-4 h-4 text-blue-600" />
-                    Outstanding Commitments
-                  </h3>
-                  <p className="text-xs text-gray-500 mb-4">Items auto-populated from your last session.</p>
+                <div className="rounded-panel bg-surface p-6 sm:p-8">
+                  <h2 className="mb-4 text-2xl font-bold tracking-tight">Still to do</h2>
 
                   {activeCommitments.length === 0 ? (
-                    <p className="text-center text-gray-400 py-8">All commitments complete! 🎉</p>
+                    <p className="text-center text-ink-muted py-8">Every commitment is done.</p>
                   ) : (
                     activeCommitments.map(c => (
-                      <div key={c.id} className="p-4 bg-white border border-gray-200 rounded-xl flex items-center justify-between shadow-sm">
-                        <span className="text-sm font-medium">{c.commitment_text}</span>
+                      <div key={c.id} className="flex items-center justify-between gap-3 border-t border-rule py-3">
+                        <span className="text-lg font-semibold">{c.commitment_text}</span>
                         {c.user_id === currentUserId && (
                           <div className="flex gap-2">
                             <button
                               onClick={() => toggleCommitmentStatus(c.id, c.status)}
-                              className="text-xs font-bold text-green-500 hover:bg-green-50 px-2 py-1 rounded transition"
+                              className="rounded-control px-3 py-2 font-semibold text-accent hover:bg-accent-wash"
                             >
-                              Mark Complete
+                              Mark as done
                             </button>
                           </div>
                         )}
@@ -965,44 +913,29 @@ export default function AccountabilityHub({ group, members, commitments: initial
               </div>
 
               {/* Past Reflections */}
-              <div className="max-w-4xl mx-auto mt-10">
-                <h3 className="text-lg font-bold mb-4 flex items-center gap-2">
-                  <MessageSquare className="w-5 h-5 text-blue-600" />
-                  Group Reflections
-                </h3>
+              <div className="mt-4 rounded-panel bg-surface p-6 sm:p-8">
+                <h2 className="mb-2 text-2xl font-bold tracking-tight">Reflections</h2>
                 {reflections.length === 0 ? (
-                  <p className="text-center text-gray-400 py-8 bg-white border border-gray-200 rounded-xl">No reflections yet. Be the first to share above!</p>
+                  <p className="text-ink-muted">No reflections yet. Yours can be the first.</p>
                 ) : (
-                  <div className="space-y-4">
+                  <div className="divide-y divide-rule">
                     {reflections.map((r) => (
-                      <div key={r.id} className="bg-white border border-gray-200 rounded-xl p-5 shadow-sm">
+                      <div key={r.id} className="py-5">
                         <div className="flex items-center gap-3 mb-3">
-                          {r.user.avatar_url ? (
-                            <Image
-                              src={r.user.avatar_url}
-                              alt={r.user.full_name || 'Member'}
-                              width={32}
-                              height={32}
-                              className="w-8 h-8 rounded-full"
-                            />
-                          ) : (
-                            <div className="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center text-white text-xs font-bold">
-                              {r.user.full_name?.charAt(0) || '?'}
-                            </div>
-                          )}
+                          <Avatar name={r.user.full_name || '?'} src={r.user.avatar_url} size={36} />
                           <div>
-                            <p className="text-sm font-semibold text-gray-900">
+                            <p className="text-sm font-semibold text-ink">
                               {r.facilitator_id === currentUserId ? 'You' : (r.user.full_name || 'Unknown')}
                             </p>
-                            <p className="text-[10px] text-gray-400">
-                              {new Date(r.session_date).toLocaleDateString(undefined, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
+                            <p className="text-sm text-ink-muted">
+                              {formatDate(r.session_date)}
                             </p>
                           </div>
                         </div>
                         {r.hard_question_response && (
-                          <p className="text-xs text-blue-600 italic mb-2">&ldquo;{r.hard_question_response}&rdquo;</p>
+                          <p className="mb-1 text-ink-muted">{r.hard_question_response}</p>
                         )}
-                        <p className="text-sm text-gray-700 whitespace-pre-wrap">{r.reflection_notes}</p>
+                        <p className="text-lg whitespace-pre-wrap">{r.reflection_notes}</p>
                       </div>
                     ))}
                   </div>
@@ -1017,16 +950,16 @@ export default function AccountabilityHub({ group, members, commitments: initial
       {/* Member Management Modal */}
       {
         showMemberModal && (
-          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-            <div className="bg-white rounded-2xl max-w-2xl w-full max-h-[80vh] overflow-hidden flex flex-col">
-              <div className="p-6 border-b border-gray-200 flex justify-between items-center">
-                <h2 className="text-2xl font-bold flex items-center gap-2">
-                  <Users className="w-6 h-6 text-blue-600" />
-                  Group Members
+          <div className="fixed inset-0 bg-ink/60 flex items-center justify-center z-50 p-4">
+            <div className="bg-surface rounded-panel max-w-2xl w-full max-h-[80vh] overflow-hidden flex flex-col">
+              <div className="p-6 border-b border-rule flex justify-between items-center">
+                <h2 className="text-2xl tracking-tight font-bold">
+                  Members
                 </h2>
                 <button
                   onClick={() => { setShowMemberModal(false); setInviteSearch(''); }}
-                  className="p-2 hover:bg-gray-100 rounded-lg transition"
+                  aria-label="Close"
+                  className="p-2 hover:bg-accent-wash rounded-control transition"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -1035,30 +968,13 @@ export default function AccountabilityHub({ group, members, commitments: initial
               <div className="flex-1 overflow-y-auto p-6">
                 <div className="space-y-3">
                   {members.map((member) => (
-                    <div key={member.user_id} className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                    <div key={member.user_id} className="flex items-center justify-between p-4 bg-page rounded-control">
                       <div className="flex items-center gap-3">
-                        {member.avatar_url ? (
-                          <Image
-                            src={member.avatar_url}
-                            alt={member.full_name || 'Member'}
-                            width={48}
-                            height={48}
-                            className="w-12 h-12 rounded-full"
-                          />
-                        ) : (
-                          <div className="w-12 h-12 rounded-full bg-blue-600 flex items-center justify-center text-white font-bold text-lg">
-                            {member.full_name?.charAt(0) || '?'}
-                          </div>
-                        )}
+                        <Avatar name={member.full_name || '?'} src={member.avatar_url} size={48} />
                         <div>
                           <p className="font-semibold">{member.full_name || 'Unknown'}</p>
-                          <p className="text-xs text-gray-500">
-                            {member.user_id === group.created_by && (
-                              <span className="inline-flex items-center gap-1 text-yellow-600">
-                                <Crown className="w-3 h-3" />
-                                Group Creator
-                              </span>
-                            )}
+                          <p className="text-xs text-ink-muted">
+                            {member.user_id === group.created_by && 'Started this group'}
                             {member.user_id === currentUserId && ' (You)'}
                           </p>
                         </div>
@@ -1068,16 +984,14 @@ export default function AccountabilityHub({ group, members, commitments: initial
                         <div className="flex gap-2">
                           <button
                             onClick={() => handleTransferOwnership(member.user_id)}
-                            className="text-xs px-3 py-1.5 border border-yellow-500 text-yellow-600 rounded-lg hover:bg-yellow-50 transition flex items-center gap-1"
+                            className="rounded-control px-3 py-2 text-sm font-semibold text-accent hover:bg-accent-wash"
                           >
-                            <Crown className="w-3 h-3" />
                             Make Owner
                           </button>
                           <button
                             onClick={() => handleRemoveMember(member.user_id)}
-                            className="text-xs px-3 py-1.5 border border-red-500 text-red-600 rounded-lg hover:bg-red-50 transition flex items-center gap-1"
+                            className="rounded-control px-3 py-2 text-sm font-semibold text-accent hover:bg-accent-wash"
                           >
-                            <UserMinus className="w-3 h-3" />
                             Remove
                           </button>
                         </div>
@@ -1087,77 +1001,55 @@ export default function AccountabilityHub({ group, members, commitments: initial
                 </div>
               </div>
 
-              <div className="p-6 border-t border-gray-200">
+              <div className="space-y-4 border-t border-rule p-4 sm:p-6">
                 {group.created_by === currentUserId && (
-                  <div className="mb-4">
-                    <label htmlFor="invite-search" className="block text-sm font-medium text-gray-700 mb-2">
+                  <div>
+                    <label htmlFor="invite-search" className="mb-1.5 block text-sm font-semibold">
                       Invite Members
                     </label>
-                    <div className="relative">
-                      <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                      <input
-                        id="invite-search"
-                        type="text"
-                        value={inviteSearch}
-                        onChange={(e) => setInviteSearch(e.target.value)}
-                        placeholder="Search members by name..."
-                        className="w-full pl-9 pr-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
-                      />
-                    </div>
+                    <input
+                      id="invite-search"
+                      type="search"
+                      value={inviteSearch}
+                      onChange={(e) => setInviteSearch(e.target.value)}
+                      placeholder="Search members by name..."
+                      autoComplete="off"
+                      className="min-h-11 w-full rounded-control border border-rule-strong bg-surface px-3 text-base placeholder:text-ink-muted focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent"
+                    />
                     {inviteSearch.trim() && (
-                      <div className="mt-2 max-h-48 overflow-y-auto space-y-2">
-                        {inviteResults.length === 0 ? (
-                          <p className="text-sm text-gray-500 py-2">No matching members found.</p>
-                        ) : (
-                          inviteResults.map((candidate) => {
-                            const isPending = pendingInviteUserIds.includes(candidate.user_id) || sentInviteUserIds.has(candidate.user_id);
-                            const isInviting = invitingUserId === candidate.user_id;
-                            return (
-                              <div key={candidate.user_id} className="flex items-center justify-between p-2 bg-gray-50 rounded-lg">
-                                <div className="flex items-center gap-3">
-                                  {candidate.avatar_url ? (
-                                    <Image
-                                      src={candidate.avatar_url}
-                                      alt={candidate.full_name || 'Member'}
-                                      width={32}
-                                      height={32}
-                                      className="w-8 h-8 rounded-full"
-                                    />
-                                  ) : (
-                                    <div className="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center text-white font-bold text-sm">
-                                      {candidate.full_name?.charAt(0) || '?'}
-                                    </div>
-                                  )}
-                                  <span className="text-sm font-medium">{candidate.full_name}</span>
-                                </div>
-                                {isPending ? (
-                                  <span className="text-xs px-3 py-1.5 text-gray-500 flex items-center gap-1">
-                                    <Clock className="w-3 h-3" />
-                                    Invited
-                                  </span>
-                                ) : (
-                                  <button
-                                    onClick={() => handleInviteUser(candidate)}
-                                    disabled={invitingUserId !== null}
-                                    className="text-xs px-3 py-1.5 border border-blue-500 text-blue-600 rounded-lg hover:bg-blue-50 transition flex items-center gap-1 disabled:opacity-50"
-                                  >
-                                    {isInviting ? <Loader2 className="w-3 h-3 animate-spin" /> : <UserPlus className="w-3 h-3" />}
-                                    Invite
-                                  </button>
-                                )}
-                              </div>
-                            );
-                          })
-                        )}
-                      </div>
+                      inviteResults.length === 0 ? (
+                        <p role="status" className="py-3 text-ink-muted">No matching members found.</p>
+                      ) : (
+                        <ul className="mt-2 max-h-48 divide-y divide-rule overflow-y-auto">
+                          {inviteResults.map((candidate) => (
+                            <li key={candidate.user_id} className="flex items-center gap-3 py-2">
+                              <Avatar name={candidate.full_name || 'Member'} src={candidate.avatar_url} size={36} />
+                              <span className="min-w-0 flex-1 font-semibold break-words">{candidate.full_name || 'Member'}</span>
+                              {pendingInviteUserIds.includes(candidate.user_id) || sentInviteUserIds.has(candidate.user_id) ? (
+                                <span className="px-3 text-ink-muted">Invited</span>
+                              ) : (
+                                <Button
+                                  size="sm"
+                                  variant="secondary"
+                                  aria-label={`Invite ${candidate.full_name || 'member'}`}
+                                  onClick={() => handleInviteUser(candidate)}
+                                  disabled={invitingUserId !== null}
+                                  pendingLabel={invitingUserId === candidate.user_id && 'Inviting'}
+                                >
+                                  Invite
+                                </Button>
+                              )}
+                            </li>
+                          ))}
+                        </ul>
+                      )
                     )}
                   </div>
                 )}
                 <a
                   href="/directory"
-                  className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition font-medium"
+                  className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-accent text-white rounded-control hover:bg-accent-hover transition font-semibold"
                 >
-                  <UserPlus className="w-4 h-4" />
                   Invite Members from Directory
                 </a>
               </div>
@@ -1169,16 +1061,16 @@ export default function AccountabilityHub({ group, members, commitments: initial
       {/* Edit Target Modal */}
       {
         showEditTargetModal && (
-          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-            <div className="bg-white rounded-2xl max-w-lg w-full overflow-hidden">
-              <div className="p-6 border-b border-gray-200 flex justify-between items-center">
-                <h2 className="text-xl font-bold flex items-center gap-2">
-                  <Target className="w-5 h-5 text-blue-600" />
-                  Edit Group
+          <div className="fixed inset-0 bg-ink/60 flex items-center justify-center z-50 p-4">
+            <div className="bg-surface rounded-panel max-w-lg w-full overflow-hidden">
+              <div className="p-6 border-b border-rule flex justify-between items-center">
+                <h2 className="text-2xl tracking-tight font-bold">
+                  Edit group
                 </h2>
                 <button
                   onClick={() => setShowEditTargetModal(false)}
-                  className="p-2 hover:bg-gray-100 rounded-lg transition"
+                  aria-label="Close"
+                  className="p-2 hover:bg-accent-wash rounded-control transition"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -1209,14 +1101,14 @@ export default function AccountabilityHub({ group, members, commitments: initial
                 className="p-6 space-y-4"
               >
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                  <label className="block text-sm font-medium text-ink mb-1">
                     Group Name
                   </label>
                   <input
                     type="text"
                     value={editGroupName}
                     onChange={(e) => setEditGroupName(e.target.value)}
-                    className="w-full bg-gray-100 border-none rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-blue-500 outline-none"
+                    className="w-full rounded-control border border-rule-strong bg-surface px-4 py-2.5 focus-visible:outline-2 focus-visible:outline-accent"
                     placeholder="Group name"
                     required
                     disabled={isSavingTarget}
@@ -1224,13 +1116,13 @@ export default function AccountabilityHub({ group, members, commitments: initial
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                  <label className="block text-sm font-medium text-ink mb-1">
                     Primary Objective
                   </label>
                   <textarea
                     value={editTargetObjective}
                     onChange={(e) => setEditTargetObjective(e.target.value)}
-                    className="w-full bg-gray-100 border-none rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-blue-500 outline-none resize-none min-h-[100px]"
+                    className="w-full rounded-control border border-rule-strong bg-surface px-4 py-2.5 focus-visible:outline-2 focus-visible:outline-accent resize-none min-h-[100px]"
                     placeholder="What is your group working towards?"
                     required
                     disabled={isSavingTarget}
@@ -1241,7 +1133,7 @@ export default function AccountabilityHub({ group, members, commitments: initial
                   <button
                     type="submit"
                     disabled={isSavingTarget}
-                    className="flex-1 bg-blue-600 text-white py-2.5 rounded-lg font-medium hover:bg-blue-700 transition disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="flex-1 bg-accent text-white py-2.5 rounded-control font-semibold hover:bg-accent-hover transition disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     {isSavingTarget ? 'Saving...' : 'Save Changes'}
                   </button>
@@ -1249,7 +1141,7 @@ export default function AccountabilityHub({ group, members, commitments: initial
                     type="button"
                     onClick={() => setShowEditTargetModal(false)}
                     disabled={isSavingTarget}
-                    className="px-4 py-2.5 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition font-medium disabled:opacity-50"
+                    className="px-4 py-2.5 bg-rule text-ink rounded-control hover:bg-rule transition font-medium disabled:opacity-50"
                   >
                     Cancel
                   </button>

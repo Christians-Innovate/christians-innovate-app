@@ -84,7 +84,7 @@ const DynamicInput = React.forwardRef<
   DynamicInputProps
 >(({ label, name, value, placeholder, error, onChange, disabled, ...rest }, ref) => {
   const commonClasses =
-    'w-full px-4 py-2 border rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm';
+    'w-full px-4 py-2 border rounded-control focus:ring-accent focus:border-accent sm:text-sm';
 
   const renderInputContent = (layoutProps: InjectedInputProps) => {
     const finalClassName = `${commonClasses} ${layoutProps.errorClassName}`;

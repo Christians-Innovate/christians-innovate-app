@@ -99,7 +99,7 @@ export function ResourceUploadForm() {
     return (
       <button
         onClick={() => setIsOpen(true)}
-        className="inline-flex items-center gap-2 px-4 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium transition-colors"
+        className="inline-flex items-center gap-2 px-4 py-3 bg-accent text-white rounded-control hover:bg-accent-hover font-semibold transition-colors"
       >
         <Plus className="h-5 w-5" />
         Share a Resource
@@ -108,12 +108,12 @@ export function ResourceUploadForm() {
   }
 
   return (
-    <div className="bg-white border border-gray-200 rounded-lg p-6 shadow-sm">
+    <div className="bg-surface rounded-panel p-6">
       <div className="flex items-center justify-between mb-6">
-        <h3 className="text-lg font-semibold text-gray-900">Share a Resource</h3>
+        <h3 className="text-lg font-semibold text-ink">Share a Resource</h3>
         <button
           onClick={resetForm}
-          className="text-gray-400 hover:text-gray-600"
+          className="text-ink-muted hover:text-ink-muted"
         >
           <X className="h-5 w-5" />
         </button>
@@ -122,43 +122,43 @@ export function ResourceUploadForm() {
       <form ref={formRef} onSubmit={handleSubmit} className="space-y-5">
         {/* Resource Type Toggle */}
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">
+          <label className="block text-sm font-medium text-ink mb-2">
             Resource Type
           </label>
           <div className="grid grid-cols-2 gap-3">
             <button
               type="button"
               onClick={() => setResourceType('file')}
-              className={`p-4 rounded-lg border-2 transition-all flex items-center gap-3 ${
+              className={`p-4 rounded-control border-2 transition-all flex items-center gap-3 ${
                 resourceType === 'file'
-                  ? 'border-blue-500 bg-blue-50'
-                  : 'border-gray-200 hover:border-gray-300'
+                  ? 'border-accent bg-accent-wash'
+                  : 'border-rule hover:border-rule-strong'
               }`}
             >
-              <FileText className={`h-6 w-6 ${resourceType === 'file' ? 'text-blue-600' : 'text-gray-400'}`} />
+              <FileText className={`h-6 w-6 ${resourceType === 'file' ? 'text-accent' : 'text-ink-muted'}`} />
               <div className="text-left">
-                <p className={`font-medium ${resourceType === 'file' ? 'text-gray-900' : 'text-gray-600'}`}>
+                <p className={`font-medium ${resourceType === 'file' ? 'text-ink' : 'text-ink-muted'}`}>
                   Upload File
                 </p>
-                <p className="text-xs text-gray-500">PDF, DOC, images, etc.</p>
+                <p className="text-xs text-ink-muted">PDF, DOC, images, etc.</p>
               </div>
             </button>
 
             <button
               type="button"
               onClick={() => setResourceType('link')}
-              className={`p-4 rounded-lg border-2 transition-all flex items-center gap-3 ${
+              className={`p-4 rounded-control border-2 transition-all flex items-center gap-3 ${
                 resourceType === 'link'
-                  ? 'border-green-500 bg-green-50'
-                  : 'border-gray-200 hover:border-gray-300'
+                  ? 'border-success bg-success-wash'
+                  : 'border-rule hover:border-rule-strong'
               }`}
             >
-              <LinkIcon className={`h-6 w-6 ${resourceType === 'link' ? 'text-green-600' : 'text-gray-400'}`} />
+              <LinkIcon className={`h-6 w-6 ${resourceType === 'link' ? 'text-success' : 'text-ink-muted'}`} />
               <div className="text-left">
-                <p className={`font-medium ${resourceType === 'link' ? 'text-gray-900' : 'text-gray-600'}`}>
+                <p className={`font-medium ${resourceType === 'link' ? 'text-ink' : 'text-ink-muted'}`}>
                   External Link
                 </p>
-                <p className="text-xs text-gray-500">Website, article, video</p>
+                <p className="text-xs text-ink-muted">Website, article, video</p>
               </div>
             </button>
           </div>
@@ -166,7 +166,7 @@ export function ResourceUploadForm() {
 
         {/* Title */}
         <div>
-          <label htmlFor="title" className="block text-sm font-medium text-gray-700 mb-2">
+          <label htmlFor="title" className="block text-sm font-medium text-ink mb-2">
             Title
           </label>
           <input
@@ -175,14 +175,14 @@ export function ResourceUploadForm() {
             name="title"
             required
             maxLength={200}
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="w-full px-3 py-2 border border-rule-strong rounded-control focus-visible:outline-2 focus-visible:outline-accent"
             placeholder="Give your resource a clear title"
           />
         </div>
 
         {/* Category */}
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">
+          <label className="block text-sm font-medium text-ink mb-2">
             Category
           </label>
           <div className="flex flex-wrap gap-2">
@@ -193,8 +193,8 @@ export function ResourceUploadForm() {
                 onClick={() => setSelectedCategory(category)}
                 className={`px-3 py-1.5 rounded-full text-sm font-medium transition-all ${
                   selectedCategory === category
-                    ? 'bg-blue-600 text-white'
-                    : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                    ? 'bg-accent text-white'
+                    : 'bg-accent-wash text-ink-muted hover:bg-rule'
                 }`}
               >
                 {category}
@@ -206,7 +206,7 @@ export function ResourceUploadForm() {
         {/* File Upload or URL Input */}
         {resourceType === 'file' ? (
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+            <label className="block text-sm font-medium text-ink mb-2">
               File Upload
             </label>
             <input
@@ -218,9 +218,9 @@ export function ResourceUploadForm() {
             />
             
             {uploadedFileUrl ? (
-              <div className="flex items-center gap-3 p-3 bg-green-50 border border-green-200 rounded-lg">
-                <FileText className="h-5 w-5 text-green-600" />
-                <span className="flex-1 text-sm text-green-800 truncate">{fileName}</span>
+              <div className="flex items-center gap-3 p-3 bg-success-wash border border-success/40 rounded-control">
+                <FileText className="h-5 w-5 text-success" />
+                <span className="flex-1 text-sm text-success truncate">{fileName}</span>
                 <button
                   type="button"
                   onClick={() => {
@@ -228,7 +228,7 @@ export function ResourceUploadForm() {
                     setFileName(null)
                     if (fileInputRef.current) fileInputRef.current.value = ''
                   }}
-                  className="text-green-600 hover:text-green-800"
+                  className="text-success hover:text-success"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -238,18 +238,18 @@ export function ResourceUploadForm() {
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
                 disabled={uploading}
-                className="w-full p-6 border-2 border-dashed border-gray-300 rounded-lg hover:border-blue-400 transition-colors flex flex-col items-center gap-2 disabled:opacity-50"
+                className="w-full p-6 border-2 border-dashed border-rule-strong rounded-control hover:border-accent transition-colors flex flex-col items-center gap-2 disabled:opacity-50"
               >
                 {uploading ? (
                   <>
-                    <Loader2 className="h-8 w-8 text-blue-600 animate-spin" />
-                    <span className="text-sm text-gray-600">Uploading...</span>
+                    <Loader2 className="h-8 w-8 text-accent animate-spin" />
+                    <span className="text-sm text-ink-muted">Uploading...</span>
                   </>
                 ) : (
                   <>
-                    <Upload className="h-8 w-8 text-gray-400" />
-                    <span className="text-sm text-gray-600">Click to upload or drag and drop</span>
-                    <span className="text-xs text-gray-400">PDF, DOC, XLS, PPT, images, ZIP (max 50MB)</span>
+                    <Upload className="h-8 w-8 text-ink-muted" />
+                    <span className="text-sm text-ink-muted">Click to upload or drag and drop</span>
+                    <span className="text-xs text-ink-muted">PDF, DOC, XLS, PPT, images, ZIP (max 50MB)</span>
                   </>
                 )}
               </button>
@@ -257,7 +257,7 @@ export function ResourceUploadForm() {
           </div>
         ) : (
           <div>
-            <label htmlFor="external_url" className="block text-sm font-medium text-gray-700 mb-2">
+            <label htmlFor="external_url" className="block text-sm font-medium text-ink mb-2">
               External URL
             </label>
             <input
@@ -265,7 +265,7 @@ export function ResourceUploadForm() {
               id="external_url"
               name="external_url"
               required={resourceType === 'link'}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="w-full px-3 py-2 border border-rule-strong rounded-control focus-visible:outline-2 focus-visible:outline-accent"
               placeholder="https://example.com/resource"
             />
           </div>
@@ -273,22 +273,22 @@ export function ResourceUploadForm() {
 
         {/* Description */}
         <div>
-          <label htmlFor="description" className="block text-sm font-medium text-gray-700 mb-2">
-            Description <span className="text-gray-400">(optional, supports Markdown)</span>
+          <label htmlFor="description" className="block text-sm font-medium text-ink mb-2">
+            Description <span className="text-ink-muted">(optional, supports Markdown)</span>
           </label>
           <textarea
             id="description"
             name="description"
             rows={4}
             maxLength={2000}
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"
+            className="w-full px-3 py-2 border border-rule-strong rounded-control focus-visible:outline-2 focus-visible:outline-accent resize-none"
             placeholder="Describe what this resource is about and how it can help others..."
           />
         </div>
 
         {error && (
-          <div className="p-3 bg-red-50 border border-red-200 rounded-lg">
-            <p className="text-sm text-red-600">{error}</p>
+          <div className="p-3 bg-danger-wash border border-danger/40 rounded-control">
+            <p className="text-sm text-danger">{error}</p>
           </div>
         )}
 
@@ -297,14 +297,14 @@ export function ResourceUploadForm() {
           <button
             type="button"
             onClick={resetForm}
-            className="flex-1 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 font-medium"
+            className="flex-1 px-4 py-2 border border-rule-strong text-ink rounded-control hover:bg-accent-wash font-medium"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={loading || uploading || (resourceType === 'file' && !uploadedFileUrl)}
-            className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium disabled:opacity-50 flex items-center justify-center gap-2"
+            className="flex-1 px-4 py-2 bg-accent text-white rounded-control hover:bg-accent-hover font-semibold disabled:opacity-50 flex items-center justify-center gap-2"
           >
             {loading && <Loader2 className="h-4 w-4 animate-spin" />}
             Share Resource

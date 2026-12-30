@@ -80,7 +80,7 @@ const PhotoInput: React.FC<PhotoInputProps> = ({ label, name, onChange, error })
       renderInput={(layoutProps) => (
         <div className="flex flex-col gap-4">
           {isSafeBlobUrl(previewUrl) && (
-            <div className="relative w-32 h-32 border rounded-md overflow-hidden bg-gray-50">
+            <div className="relative w-32 h-32 border rounded-control overflow-hidden bg-page">
               <Image
                 src={previewUrl}
                 alt="Preview"
@@ -97,7 +97,7 @@ const PhotoInput: React.FC<PhotoInputProps> = ({ label, name, onChange, error })
             accept="image/*"
             onChange={handleFileChange}
             ref={fileInputRef}
-            className={`block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 ${layoutProps.errorClassName}`}
+            className={`block w-full text-sm text-ink-muted file:mr-4 file:py-2 file:px-4 file:rounded-control file:border-0 file:text-sm file:font-semibold file:bg-accent-wash file:text-accent hover:file:bg-accent-wash ${layoutProps.errorClassName}`}
           />
         </div>
       )}

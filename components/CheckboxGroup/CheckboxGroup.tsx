@@ -48,15 +48,15 @@ const CheckboxGroup: React.FC<CheckboxGroupProps> = ({ label, options, value, on
                     checked={isChecked}
                     onChange={() => handleToggle(option.value)}
                     aria-describedby={option.description ? descriptionId : undefined}
-                    className="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                    className="h-4 w-4 rounded border-rule-strong text-accent focus:ring-accent cursor-pointer"
                   />
                 </div>
                 <div className="text-sm leading-5">
-                  <label htmlFor={option.value} className="font-medium text-gray-700 cursor-pointer">
+                  <label htmlFor={option.value} className="font-medium text-ink cursor-pointer">
                     {option.label}
                   </label>
                   {option.description && (
-                    <p id={descriptionId} className="text-gray-500 text-xs">
+                    <p id={descriptionId} className="text-ink-muted text-xs">
                       {option.description}
                     </p>
                   )}

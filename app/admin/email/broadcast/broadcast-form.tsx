@@ -21,7 +21,7 @@ function SubmitButton({ recipientCount }: { recipientCount: number }) {
     <button
       type="submit"
       disabled={pending || recipientCount === 0}
-      className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 text-lg font-medium"
+      className="px-6 py-3 bg-accent text-white rounded-control hover:bg-accent-hover transition disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 text-lg font-semibold"
     >
       {pending ? (
         <>
@@ -115,37 +115,37 @@ export function BroadcastForm({ templates, senderAddresses }: BroadcastFormProps
   return (
     <form action={handleSubmit} className="space-y-8">
       {error && (
-        <div className="p-4 bg-red-50 border border-red-200 rounded-lg text-red-800">
+        <div className="p-4 bg-danger-wash border border-danger/40 rounded-control text-danger">
           {error}
         </div>
       )}
 
       {success && (
-        <div className="p-4 bg-green-50 border border-green-200 rounded-lg">
-          <div className="text-green-900 font-semibold mb-2">
-            ✓ Broadcast sent successfully!
+        <div className="p-4 bg-success-wash border border-success/40 rounded-control">
+          <div className="text-success font-semibold mb-2">
+            Broadcast sent successfully!
           </div>
-          <div className="text-green-800 text-sm">
+          <div className="text-success text-sm">
             Sent: {success.sent} | Failed: {success.failed} | Total:{' '}
             {success.total}
           </div>
           {success.warning && (
-            <div className="text-amber-700 text-sm mt-2 border-t border-green-200 pt-2">
-              ⚠ {success.warning}
+            <div className="text-danger text-sm mt-2 border-t border-success/40 pt-2">
+              {success.warning}
             </div>
           )}
         </div>
       )}
 
       {/* Recipient Selection */}
-      <div className="bg-white border border-gray-200 rounded-lg p-6">
+      <div className="bg-surface rounded-panel p-6">
         <div className="flex items-center gap-2 mb-4">
-          <Users className="w-5 h-5 text-gray-600" />
-          <h2 className="text-lg font-semibold text-gray-900">Recipients</h2>
+          <Users className="w-5 h-5 text-ink-muted" />
+          <h2 className="text-lg font-semibold text-ink">Recipients</h2>
         </div>
 
         <div className="space-y-3">
-          <label className="flex items-start gap-3 p-4 border-2 border-gray-200 rounded-lg cursor-pointer hover:border-blue-500 transition">
+          <label className="flex items-start gap-3 p-4 border-2 border-rule rounded-control cursor-pointer hover:border-accent transition">
             <input
               type="radio"
               name="recipient_filter"
@@ -155,14 +155,14 @@ export function BroadcastForm({ templates, senderAddresses }: BroadcastFormProps
               className="mt-1"
             />
             <div className="flex-1">
-              <div className="font-medium text-gray-900">All Members</div>
-              <div className="text-sm text-gray-600">
+              <div className="font-medium text-ink">All Members</div>
+              <div className="text-sm text-ink-muted">
                 Send to every member in the community
               </div>
             </div>
           </label>
 
-          <label className="flex items-start gap-3 p-4 border-2 border-gray-200 rounded-lg cursor-pointer hover:border-blue-500 transition">
+          <label className="flex items-start gap-3 p-4 border-2 border-rule rounded-control cursor-pointer hover:border-accent transition">
             <input
               type="radio"
               name="recipient_filter"
@@ -172,16 +172,16 @@ export function BroadcastForm({ templates, senderAddresses }: BroadcastFormProps
               className="mt-1"
             />
             <div className="flex-1">
-              <div className="font-medium text-gray-900">
+              <div className="font-medium text-ink">
                 Email Notifications Enabled (Recommended)
               </div>
-              <div className="text-sm text-gray-600">
+              <div className="text-sm text-ink-muted">
                 Only send to members who have email notifications enabled
               </div>
             </div>
           </label>
 
-          <label className="flex items-start gap-3 p-4 border-2 border-gray-200 rounded-lg cursor-pointer hover:border-blue-500 transition">
+          <label className="flex items-start gap-3 p-4 border-2 border-rule rounded-control cursor-pointer hover:border-accent transition">
             <input
               type="radio"
               name="recipient_filter"
@@ -191,16 +191,16 @@ export function BroadcastForm({ templates, senderAddresses }: BroadcastFormProps
               className="mt-1"
             />
             <div className="flex-1">
-              <div className="font-medium text-gray-900">
+              <div className="font-medium text-ink">
                 CI Updates Subscribers
               </div>
-              <div className="text-sm text-gray-600">
+              <div className="text-sm text-ink-muted">
                 Members who opted in for Christians Innovate community updates
               </div>
             </div>
           </label>
 
-          <label className="flex items-start gap-3 p-4 border-2 border-gray-200 rounded-lg cursor-pointer hover:border-blue-500 transition">
+          <label className="flex items-start gap-3 p-4 border-2 border-rule rounded-control cursor-pointer hover:border-accent transition">
             <input
               type="radio"
               name="recipient_filter"
@@ -210,16 +210,16 @@ export function BroadcastForm({ templates, senderAddresses }: BroadcastFormProps
               className="mt-1"
             />
             <div className="flex-1">
-              <div className="font-medium text-gray-900">
+              <div className="font-medium text-ink">
                 Bible in a Year Subscribers
               </div>
-              <div className="text-sm text-gray-600">
+              <div className="text-sm text-ink-muted">
                 Members interested in Bible reading plan reminders
               </div>
             </div>
           </label>
 
-          <label className="flex items-start gap-3 p-4 border-2 border-gray-200 rounded-lg cursor-pointer hover:border-blue-500 transition">
+          <label className="flex items-start gap-3 p-4 border-2 border-rule rounded-control cursor-pointer hover:border-accent transition">
             <input
               type="radio"
               name="recipient_filter"
@@ -229,18 +229,18 @@ export function BroadcastForm({ templates, senderAddresses }: BroadcastFormProps
               className="mt-1"
             />
             <div className="flex-1">
-              <div className="font-medium text-gray-900">
+              <div className="font-medium text-ink">
                 Skill Share Subscribers
               </div>
-              <div className="text-sm text-gray-600">
+              <div className="text-sm text-ink-muted">
                 Members interested in skill-sharing opportunities and workshops
               </div>
             </div>
           </label>
         </div>
 
-        <div className="mt-4 p-3 bg-blue-50 rounded-lg">
-          <div className="text-sm text-blue-900">
+        <div className="mt-4 p-3 bg-accent-wash rounded-control">
+          <div className="text-sm text-accent-hover">
             <strong>{recipientCount}</strong> {recipientCount === 1 ? 'member' : 'members'} will receive
             this email
           </div>
@@ -248,16 +248,17 @@ export function BroadcastForm({ templates, senderAddresses }: BroadcastFormProps
       </div>
 
       {/* Sender Address */}
-      <div className="bg-white border border-gray-200 rounded-lg p-6">
+      <div className="bg-surface rounded-panel p-6">
         <div className="flex items-center gap-2 mb-4">
-          <Mail className="w-5 h-5 text-gray-600" />
-          <h2 className="text-lg font-semibold text-gray-900">From Address</h2>
+          <Mail className="w-5 h-5 text-ink-muted" />
+          <h2 className="text-lg font-semibold text-ink">From Address</h2>
         </div>
         <select
+          aria-label="From address"
           name="from_email"
           value={selectedFrom}
           onChange={(e) => setSelectedFrom(e.target.value)}
-          className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+          className="w-full px-4 py-2 border border-rule-strong rounded-control focus-visible:outline-2 focus-visible:outline-accent"
         >
           {senderAddresses.map((addr) => (
             <option key={addr.id} value={addr.email_address}>
@@ -268,17 +269,17 @@ export function BroadcastForm({ templates, senderAddresses }: BroadcastFormProps
       </div>
 
       {/* Email Content */}
-      <div className="bg-white border border-gray-200 rounded-lg p-6">
+      <div className="bg-surface rounded-panel p-6">
         <div className="flex items-center gap-2 mb-4">
-          <Mail className="w-5 h-5 text-gray-600" />
-          <h2 className="text-lg font-semibold text-gray-900">Email Content</h2>
+          <Mail className="w-5 h-5 text-ink-muted" />
+          <h2 className="text-lg font-semibold text-ink">Email Content</h2>
         </div>
 
         {/* Template Selection */}
         <div className="mb-6">
           <label
             htmlFor="template_id"
-            className="block text-sm font-medium text-gray-700 mb-2"
+            className="block text-sm font-medium text-ink mb-2"
           >
             Email Template
           </label>
@@ -287,7 +288,7 @@ export function BroadcastForm({ templates, senderAddresses }: BroadcastFormProps
             name="template_id"
             value={selectedTemplate}
             onChange={(e) => setSelectedTemplate(e.target.value)}
-            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="w-full px-4 py-2 border border-rule-strong rounded-control focus-visible:outline-2 focus-visible:outline-accent"
           >
             <option value="custom">Custom Email (Compose Below)</option>
             {templates.map((template) => (
@@ -305,7 +306,7 @@ export function BroadcastForm({ templates, senderAddresses }: BroadcastFormProps
               <div className="flex items-center justify-between mb-2">
                 <label
                   htmlFor="custom_subject"
-                  className="block text-sm font-medium text-gray-700"
+                  className="block text-sm font-medium text-ink"
                 >
                   Subject Line *
                 </label>
@@ -323,14 +324,14 @@ export function BroadcastForm({ templates, senderAddresses }: BroadcastFormProps
                 value={customSubject}
                 onChange={(e) => setCustomSubject(e.target.value)}
                 placeholder="e.g., Important Update from Christians Innovate"
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="w-full px-4 py-2 border border-rule-strong rounded-control focus-visible:outline-2 focus-visible:outline-accent"
               />
             </div>
 
             {/* Custom Body */}
             <div>
               <div className="flex items-center justify-between mb-2">
-                <label className="block text-sm font-medium text-gray-700">
+                <label className="block text-sm font-medium text-ink">
                   Email Body *
                 </label>
                 <VariablePicker
@@ -345,20 +346,20 @@ export function BroadcastForm({ templates, senderAddresses }: BroadcastFormProps
         ) : selectedTemplateData ? (
           <>
             {/* Template Preview */}
-            <div className="bg-gray-50 border border-gray-200 rounded-lg p-4">
-              <h3 className="text-sm font-medium text-gray-700 mb-2">
+            <div className="bg-page border border-rule rounded-control p-4">
+              <h3 className="text-sm font-medium text-ink mb-2">
                 Template Preview
               </h3>
               <div className="mb-3">
-                <strong className="text-sm text-gray-600">Subject:</strong>
-                <div className="text-gray-900 mt-1">
+                <strong className="text-sm text-ink-muted">Subject:</strong>
+                <div className="text-ink mt-1">
                   {selectedTemplateData.subject}
                 </div>
               </div>
               <div>
-                <strong className="text-sm text-gray-600">Body:</strong>
+                <strong className="text-sm text-ink-muted">Body:</strong>
                 <div
-                  className="prose prose-sm max-w-none mt-2 bg-white p-4 rounded border border-gray-200"
+                  className="rich-text mt-2 bg-surface p-4 rounded-panel"
                   dangerouslySetInnerHTML={{ __html: selectedTemplateData.body_html }}
                 />
               </div>
@@ -368,7 +369,7 @@ export function BroadcastForm({ templates, senderAddresses }: BroadcastFormProps
             <div className="mt-4">
               <label
                 htmlFor="custom_subject"
-                className="block text-sm font-medium text-gray-700 mb-2"
+                className="block text-sm font-medium text-ink mb-2"
               >
                 Override Subject Line (Optional)
               </label>
@@ -379,7 +380,7 @@ export function BroadcastForm({ templates, senderAddresses }: BroadcastFormProps
                 value={customSubject}
                 onChange={(e) => setCustomSubject(e.target.value)}
                 placeholder="Leave blank to use template subject"
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="w-full px-4 py-2 border border-rule-strong rounded-control focus-visible:outline-2 focus-visible:outline-accent"
               />
             </div>
           </>
@@ -387,12 +388,12 @@ export function BroadcastForm({ templates, senderAddresses }: BroadcastFormProps
       </div>
 
       {/* Test Send */}
-      <div className="bg-white border border-gray-200 rounded-lg p-6">
+      <div className="bg-surface rounded-panel p-6">
         <div className="flex items-center gap-2 mb-1">
-          <FlaskConical className="w-5 h-5 text-gray-600" />
-          <h2 className="text-lg font-semibold text-gray-900">Send Test</h2>
+          <FlaskConical className="w-5 h-5 text-ink-muted" />
+          <h2 className="text-lg font-semibold text-ink">Send Test</h2>
         </div>
-        <p className="text-sm text-gray-500 mb-4">
+        <p className="text-sm text-ink-muted mb-4">
           Send this email to a single address before broadcasting to the full list.
         </p>
 
@@ -402,13 +403,13 @@ export function BroadcastForm({ templates, senderAddresses }: BroadcastFormProps
             value={testEmail}
             onChange={(e) => { setTestEmail(e.target.value); setTestResult(null) }}
             placeholder="test@example.com"
-            className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent text-sm"
+            className="flex-1 px-4 py-2 border border-rule-strong rounded-control focus:ring-2 focus:ring-danger focus:border-transparent text-sm"
           />
           <button
             type="button"
             onClick={handleTestSend}
             disabled={testSending || !testEmail}
-            className="px-4 py-2 bg-amber-500 text-white rounded-lg hover:bg-amber-600 transition disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 text-sm font-medium whitespace-nowrap"
+            className="px-4 py-2 border border-rule-strong bg-surface rounded-control hover:bg-accent-wash transition disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 text-sm font-medium whitespace-nowrap"
           >
             {testSending ? (
               <>
@@ -425,8 +426,8 @@ export function BroadcastForm({ templates, senderAddresses }: BroadcastFormProps
         </div>
 
         {testResult && (
-          <div className={`mt-3 text-sm px-3 py-2 rounded-lg ${testResult.success ? 'bg-green-50 text-green-800' : 'bg-red-50 text-red-800'}`}>
-            {testResult.success ? `✓ Test email sent to ${testEmail}` : `✗ ${testResult.error}`}
+          <div className={`mt-3 text-sm px-3 py-2 rounded-control ${testResult.success ? 'bg-success-wash text-success' : 'bg-danger-wash text-danger'}`}>
+            {testResult.success ? `Test email sent to ${testEmail}` : `${testResult.error}`}
           </div>
         )}
       </div>

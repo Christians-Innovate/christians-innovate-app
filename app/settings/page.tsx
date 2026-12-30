@@ -21,12 +21,12 @@ export default async function SettingsPage() {
     .single()
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+    <div className="min-h-screen bg-page">
+      <div className="max-w-4xl mx-auto px-4 sm:px-8 py-6 sm:py-8">
         {/* Back button */}
         <Link
           href="/dashboard"
-          className="inline-flex items-center gap-2 text-blue-600 hover:text-blue-800 mb-6 font-medium"
+          className="inline-flex items-center gap-2 text-accent hover:text-accent-hover mb-6 font-medium"
         >
           <ArrowLeft className="h-4 w-4" />
           Back to Dashboard
@@ -34,8 +34,8 @@ export default async function SettingsPage() {
 
         {/* Header */}
         <div className="mb-8">
-          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">Settings</h1>
-          <p className="text-gray-600 mt-2">Manage your profile and preferences</p>
+          <h1 className="font-title text-4xl tracking-tighter font-extrabold text-ink">Settings</h1>
+          <p className="text-ink-muted mt-2">Manage your profile and preferences</p>
         </div>
 
         {/* Settings Form */}

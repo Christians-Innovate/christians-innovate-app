@@ -127,7 +127,7 @@ export default function OnboardingPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-gray-50 p-4">
+    <div className="min-h-screen flex flex-col items-center justify-center bg-page p-4">
       <div className="max-w-2xl w-full space-y-6">
         <ProgressBar 
           value={progress} 
@@ -139,7 +139,7 @@ export default function OnboardingPage() {
             <div className="space-y-6">
               {renderStep()}
               
-              {error && <p className="text-sm text-red-600 font-medium" role="alert">{error}</p>}
+              {error && <p className="text-sm text-danger font-medium" role="alert">{error}</p>}
 
               {/* Hide global button on Welcome Step (Step 0) as it has its own 'Get Started' button */}
               {currentStep !== 0 && (
@@ -150,7 +150,7 @@ export default function OnboardingPage() {
                       type="button"
                       onClick={prevStep}
                       disabled={isLoading}
-                      className="flex-1 py-3 px-4 border border-gray-300 text-gray-700 rounded-lg font-semibold hover:bg-gray-50 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+                      className="flex-1 py-3 px-4 border border-rule-strong text-ink rounded-control font-semibold hover:bg-accent-wash transition-colors focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-2"
                     >
                       Back
                     </button>
@@ -158,7 +158,7 @@ export default function OnboardingPage() {
                   <button 
                     onClick={isLastStep ? submitOnboarding : nextStep}
                     disabled={isLoading}
-                    className="flex-1 py-3 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 transition-colors disabled:opacity-50 flex items-center justify-center gap-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+                    className="flex-1 py-3 bg-accent text-white rounded-control font-semibold hover:bg-accent-hover transition-colors disabled:opacity-50 flex items-center justify-center gap-2 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-2"
                   >
                     {isLoading && <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />}
                     {isLastStep ? 'Complete Profile' : 'Next'}

@@ -1,8 +1,10 @@
 'use client'
 
+import Link from 'next/link'
+import Button, { buttonClasses } from '@/components/Button/Button'
 import { deletePlan, setDefaultPlan } from './actions'
 import { useState } from 'react'
-import { Trash2, Calendar, FileText, Star } from 'lucide-react'
+import { Star } from 'lucide-react'
 
 type Plan = {
   id: string
@@ -44,32 +46,32 @@ export function PlanList({ plans }: { plans: Plan[] }) {
 
   if (plans.length === 0) {
     return (
-      <div className="bg-white border border-gray-200 rounded-lg p-12 text-center">
-        <Calendar className="mx-auto h-12 w-12 text-gray-400 mb-4" />
-        <h3 className="text-lg font-medium text-gray-900 mb-2">No reading plans yet</h3>
-        <p className="text-gray-600">Create your first reading plan to get started.</p>
+      <div className="bg-surface rounded-panel p-12 text-center">
+        <h3 className="text-lg font-medium text-ink mb-2">No reading plans yet</h3>
+        <p className="text-ink-muted">Create your first reading plan to get started.</p>
       </div>
     )
   }
 
   return (
-    <div className="bg-white border border-gray-200 rounded-lg overflow-hidden">
-      <div className="px-4 sm:px-6 py-3 sm:py-4 border-b border-gray-200 bg-gray-50">
-        <h3 className="text-base sm:text-lg font-semibold text-gray-900">All Reading Plans</h3>
+    <div className="bg-surface rounded-panel overflow-hidden">
+      <div className="px-4 pt-6 pb-3 sm:px-8">
+        <h3 className="text-2xl font-bold tracking-tight">All Reading Plans</h3>
       </div>
 
-      <div className="divide-y divide-gray-200">
+      <div className="divide-y divide-rule">
         {plans.map((plan) => (
-          <div key={plan.id} className="px-4 sm:px-6 py-4 hover:bg-gray-50 transition">
+          <div key={plan.id} className="px-4 sm:px-8 py-4">
             <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 sm:gap-4">
               <div className="flex-1 min-w-0">
                 <div className='flex items-center gap-2'>
                   <button
                     onClick={ () => handleSetDefault(plan.id)}
                     disabled={updatingID === plan.id}
-                    className={`transition-colors p-1 rounded-full hover:bg-gray-200 ${
-                      plan.is_default ? 'text-yellow-500' : 'text-gray-300'
+                    className={`transition-colors p-1 rounded-full hover:bg-rule ${
+                      plan.is_default ? 'text-accent' : 'text-rule-strong'
                     }`}
+                    aria-label={plan.is_default ? "This is the default plan" : `Make ${plan.title} the default`}
                     title={plan.is_default ? "This is the default plan" : "Make default"}
                   >
                     <Star className={`h-5 w-5 ${plan.is_default ? 'fill-current' : ''}`} />
@@ -78,39 +80,33 @@ export function PlanList({ plans }: { plans: Plan[] }) {
                   href={`/admin/plans/${plan.id}`}
                   className="block group"
                 >
-                  <h4 className="text-base sm:text-lg font-semibold text-gray-900 group-hover:text-blue-600 transition">
+                  <h4 className="text-base sm:text-lg font-semibold text-ink group-hover:text-accent-hover transition">
                     {plan.title}
                   </h4>
                 </a>  
                 </div>
 
                   {plan.description && (
-                    <p className="text-sm sm:text-base text-gray-600 mt-1">{plan.description}</p>
+                    <p className="text-sm sm:text-base text-ink-muted mt-1">{plan.description}</p>
                   )}
-                  <p className="text-xs sm:text-sm text-gray-500 mt-2">
-                    Created {new Date(plan.created_at).toLocaleDateString()}
+                  <p className="text-xs sm:text-sm text-ink-muted mt-2">
+                    {plan.is_default && 'Default plan. '}Created {new Date(plan.created_at).toLocaleDateString()}
                   </p>
                 
               </div>
 
               <div className="flex items-center gap-2">
-                <a
-                  href={`/admin/plans/${plan.id}`}
-                  className="inline-flex items-center gap-2 px-3 sm:px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition font-medium text-sm"
-                >
-                  <FileText className="h-4 w-4" />
-                  <span className="hidden sm:inline">Manage Days</span>
-                  <span className="sm:hidden">Days</span>
-                </a>
-
-                <button
+                <Link href={`/admin/plans/${plan.id}`} className={buttonClasses('secondary', 'sm')}>
+                  Manage days
+                </Link>
+                <Button
+                  variant="quiet"
+                  size="sm"
+                  pendingLabel={deletingId === plan.id && 'Deleting'}
                   onClick={() => handleDelete(plan.id, plan.title)}
-                  disabled={deletingId === plan.id}
-                  className="inline-flex items-center gap-2 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed transition font-medium"
                 >
-                  <Trash2 className="h-4 w-4" />
-                  {deletingId === plan.id ? 'Deleting...' : 'Delete'}
-                </button>
+                  Delete
+                </Button>
               </div>
             </div>
           </div>

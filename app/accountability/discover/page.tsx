@@ -1,7 +1,8 @@
+import Avatar from '@/components/Avatar/Avatar'
 import { createClient } from '@/utils/supabase/server'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
-import { Search, Users, Target, ArrowLeft } from 'lucide-react'
+import { ArrowLeft } from 'lucide-react'
 import { JoinRequestButton } from '@/components/join-request-button'
 
 export default async function DiscoverGroupsPage() {
@@ -48,26 +49,24 @@ export default async function DiscoverGroupsPage() {
   )
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+    <div className="min-h-screen bg-page">
+      <div className="max-w-4xl mx-auto px-4 sm:px-8 py-6 sm:py-8">
         <div className="flex items-center gap-3 mb-2">
-          <Link href="/accountability" className="text-gray-500 hover:text-gray-700 transition">
+          <Link href="/accountability" aria-label="Back to accountability" className="text-ink-muted hover:text-ink transition">
             <ArrowLeft className="h-5 w-5" />
           </Link>
-          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 flex items-center gap-2">
-            <Search className="h-7 w-7 text-blue-600" />
-            Discover Groups
+          <h1 className="font-title text-5xl sm:text-6xl tracking-tighter font-extrabold text-ink">
+            Find a group
           </h1>
         </div>
-        <p className="text-gray-600 mb-8 ml-8">Find and join accountability groups that align with your goals.</p>
+        <p className="text-ink-muted mb-8">Ask to join a group whose goal you share.</p>
 
         {(!groups || groups.length === 0) ? (
-          <div className="bg-white border border-gray-200 rounded-xl p-12 text-center">
-            <Users className="h-12 w-12 text-gray-300 mx-auto mb-3" />
-            <p className="text-gray-500">No groups yet. Be the first to create one!</p>
+          <div className="bg-surface rounded-panel p-12 text-center">
+            <p className="text-ink-muted">No groups yet. You can start the first one.</p>
             <Link
               href="/accountability/create"
-              className="inline-block mt-4 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium text-sm"
+              className="inline-block mt-4 px-4 py-2 bg-accent text-white rounded-control hover:bg-accent-hover font-semibold text-sm"
             >
               Create a Group
             </Link>
@@ -83,40 +82,27 @@ export default async function DiscoverGroupsPage() {
               const existingRequest = requestByGroupId.get(group.id)
 
               return (
-                <div key={group.id} className="bg-white border border-gray-200 rounded-xl p-5 shadow-sm hover:shadow-md transition">
+                <div key={group.id} className="bg-surface rounded-panel p-5 transition">
                   <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 mb-1">
-                        <h2 className="text-lg font-semibold text-gray-900">{group.name}</h2>
+                        <h2 className="text-2xl font-bold tracking-tight">{group.name}</h2>
                         {isMember && (
-                          <span className="px-2 py-0.5 bg-green-100 text-green-700 text-xs font-medium rounded-full">Member</span>
+                          <span className="px-2 py-0.5 bg-success-wash text-success text-xs font-medium rounded-full">Member</span>
                         )}
                       </div>
-                      <div className="flex items-start gap-1.5 text-sm text-gray-600 mb-3">
-                        <Target className="h-4 w-4 text-blue-500 flex-shrink-0 mt-0.5" />
+                      <div className="flex items-start gap-1.5 text-lg mb-3">
                         <span className="line-clamp-2">{group.target_objective}</span>
                       </div>
                       <div className="flex items-center gap-3">
                         <div className="flex -space-x-2">
                           {previewAvatars.slice(0, 4).map((avatarUrl, i) => (
-                            avatarUrl ? (
-                              <img
-                                key={i}
-                                src={avatarUrl}
-                                alt={previewNames[i] || ''}
-                                className="w-7 h-7 rounded-full border-2 border-white object-cover"
-                              />
-                            ) : (
-                              <div
-                                key={i}
-                                className="w-7 h-7 rounded-full border-2 border-white bg-blue-500 flex items-center justify-center text-white text-[10px] font-semibold"
-                              >
-                                {(previewNames[i] || '?').charAt(0).toUpperCase()}
-                              </div>
-                            )
+                            <span key={i} className="rounded-full border-2 border-white">
+                              <Avatar name={previewNames[i] || '?'} src={avatarUrl} size={32} />
+                            </span>
                           ))}
                         </div>
-                        <span className="text-sm text-gray-500">
+                        <span className="text-sm text-ink-muted">
                           {memberCount} {memberCount === 1 ? 'member' : 'members'}
                         </span>
                       </div>
@@ -126,7 +112,7 @@ export default async function DiscoverGroupsPage() {
                       {isMember ? (
                         <Link
                           href={`/accountability?group=${group.id}`}
-                          className="inline-block px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 font-medium text-sm transition"
+                          className="inline-block px-4 py-2 bg-accent-wash text-ink rounded-control hover:bg-rule font-medium text-sm transition"
                         >
                           View Group
                         </Link>

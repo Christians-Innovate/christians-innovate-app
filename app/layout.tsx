@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import { fontVariables } from "./fonts";
 import { headers } from 'next/headers'
 import { NavigationBar } from './navigation'
 import { createClient } from '@/utils/supabase/server'
@@ -9,16 +9,6 @@ import { NoticeHandler } from '@/components/ui/NoticeHandler'
 import { FeedbackButton } from '@/components/feedback-button'
 
 const CHROME_HIDDEN_ROUTES = ['/reset-password', '/onboarding']
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
 
 export const metadata: Metadata = {
   title: "Christians Innovate",
@@ -72,7 +62,7 @@ export default async function RootLayout({
   return (
     <html lang="en">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+        className={`${fontVariables} bg-page font-ui text-ink antialiased`}
       >
         <NoticeHandler />
         <NavigationBar />

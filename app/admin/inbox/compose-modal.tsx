@@ -84,15 +84,15 @@ export default function ComposeModal({
   if (!isOpen) return null
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
-      <div className="bg-white rounded-lg shadow-xl max-w-3xl w-full max-h-[90vh] overflow-y-auto">
-        <div className="sticky top-0 bg-white border-b border-gray-200 p-4 flex items-center justify-between">
-          <h2 className="text-xl font-semibold text-gray-900">
+    <div className="fixed inset-0 bg-ink/60 flex items-center justify-center p-4 z-50">
+      <div className="bg-surface rounded-control shadow-xl max-w-3xl w-full max-h-[90vh] overflow-y-auto">
+        <div className="sticky top-0 bg-surface border-b border-rule p-4 flex items-center justify-between">
+          <h2 className="text-xl font-semibold text-ink">
             {replyTo ? 'Reply to Email' : 'Compose Email'}
           </h2>
           <button
             onClick={onClose}
-            className="text-gray-500 hover:text-gray-700"
+            className="text-ink-muted hover:text-ink"
           >
             <X className="w-5 h-5" />
           </button>
@@ -100,19 +100,19 @@ export default function ComposeModal({
 
         <form onSubmit={handleSubmit} className="p-6 space-y-6">
           {error && (
-            <div className="p-4 bg-red-50 border border-red-200 rounded-lg text-red-900 text-sm">
+            <div className="p-4 bg-danger-wash border border-danger/40 rounded-control text-danger text-sm">
               {error}
             </div>
           )}
 
           {success && (
-            <div className="p-4 bg-green-50 border border-green-200 rounded-lg text-green-900 text-sm">
-              ✓ Email sent successfully!
+            <div className="p-4 bg-success-wash border border-success/40 rounded-control text-success text-sm">
+              Email sent successfully!
             </div>
           )}
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+            <label className="block text-sm font-medium text-ink mb-2">
               From *
             </label>
             
@@ -122,9 +122,9 @@ export default function ComposeModal({
                   type="checkbox"
                   checked={sendAsMyself}
                   onChange={(e) => setSendAsMyself(e.target.checked)}
-                  className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                  className="w-4 h-4 text-accent border-rule-strong rounded focus:ring-accent"
                 />
-                <span className="text-sm text-gray-700">
+                <span className="text-sm text-ink">
                   Send with custom email address
                 </span>
               </label>
@@ -133,7 +133,7 @@ export default function ComposeModal({
             {sendAsMyself ? (
               <div className="space-y-3">
                 <div>
-                  <label className="block text-xs font-medium text-gray-600 mb-1">
+                  <label className="block text-xs font-medium text-ink-muted mb-1">
                     Email Address *
                   </label>
                   <div className="flex items-center gap-2">
@@ -142,22 +142,22 @@ export default function ComposeModal({
                       value={emailPrefix}
                       onChange={(e) => setEmailPrefix(e.target.value.toLowerCase().replace(/[^a-z0-9._-]/g, ''))}
                       required
-                      className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                      className="flex-1 px-4 py-2 border border-rule-strong rounded-control focus-visible:outline-2 focus-visible:outline-accent"
                       placeholder="your-name"
                     />
-                    <span className="text-gray-600">@{domain}</span>
+                    <span className="text-ink-muted">@{domain}</span>
                   </div>
-                  <p className="text-xs text-gray-500 mt-1">
+                  <p className="text-xs text-ink-muted mt-1">
                     Choose a custom email prefix (e.g., victor, support, john)
                   </p>
                   {customEmail && (
-                    <p className="text-xs text-blue-600 mt-1">
+                    <p className="text-xs text-accent mt-1">
                       Will send from: {customEmail}
                     </p>
                   )}
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-gray-600 mb-1">
+                  <label className="block text-xs font-medium text-ink-muted mb-1">
                     Display Name *
                   </label>
                   <input
@@ -165,10 +165,10 @@ export default function ComposeModal({
                     value={fromName}
                     onChange={(e) => setFromName(e.target.value)}
                     required
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="w-full px-4 py-2 border border-rule-strong rounded-control focus-visible:outline-2 focus-visible:outline-accent"
                     placeholder="Your Name"
                   />
-                  <p className="text-xs text-gray-500 mt-1">
+                  <p className="text-xs text-ink-muted mt-1">
                     This name will appear in the recipient&apos;s inbox
                   </p>
                 </div>
@@ -179,7 +179,7 @@ export default function ComposeModal({
                   value={fromEmail}
                   onChange={(e) => setFromEmail(e.target.value)}
                   required
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="w-full px-4 py-2 border border-rule-strong rounded-control focus-visible:outline-2 focus-visible:outline-accent"
                 >
                   {senderAddresses.map((address) => (
                     <option key={address.id} value={address.email_address}>
@@ -187,7 +187,7 @@ export default function ComposeModal({
                     </option>
                   ))}
                 </select>
-                <p className="text-xs text-gray-500 mt-1">
+                <p className="text-xs text-ink-muted mt-1">
                   Choose which sender address to use
                 </p>
               </>
@@ -195,7 +195,7 @@ export default function ComposeModal({
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+            <label className="block text-sm font-medium text-ink mb-2">
               To *
             </label>
             <input
@@ -203,13 +203,13 @@ export default function ComposeModal({
               value={toEmail}
               onChange={(e) => setToEmail(e.target.value)}
               required
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="w-full px-4 py-2 border border-rule-strong rounded-control focus-visible:outline-2 focus-visible:outline-accent"
               placeholder="recipient@example.com"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+            <label className="block text-sm font-medium text-ink mb-2">
               Subject *
             </label>
             <input
@@ -217,13 +217,13 @@ export default function ComposeModal({
               value={subject}
               onChange={(e) => setSubject(e.target.value)}
               required
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="w-full px-4 py-2 border border-rule-strong rounded-control focus-visible:outline-2 focus-visible:outline-accent"
               placeholder="Email subject"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+            <label className="block text-sm font-medium text-ink mb-2">
               Message *
             </label>
             <textarea
@@ -231,19 +231,19 @@ export default function ComposeModal({
               onChange={(e) => setBody(e.target.value)}
               required
               rows={12}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent font-mono text-sm"
+              className="w-full px-4 py-2 border border-rule-strong rounded-control focus-visible:outline-2 focus-visible:outline-accent font-mono text-sm"
               placeholder="Write your message here..."
             />
-            <p className="text-xs text-gray-500 mt-1">
+            <p className="text-xs text-ink-muted mt-1">
               Line breaks will be converted to HTML &lt;br&gt; tags
             </p>
           </div>
 
-          <div className="flex gap-3 justify-end pt-4 border-t border-gray-200">
+          <div className="flex gap-3 justify-end pt-4 border-t border-rule">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-lg transition"
+              className="px-4 py-2 text-ink hover:bg-accent-wash rounded-control transition"
               disabled={loading}
             >
               Cancel
@@ -251,7 +251,7 @@ export default function ComposeModal({
             <button
               type="submit"
               disabled={loading}
-              className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition disabled:bg-gray-400"
+              className="px-6 py-2 bg-accent text-white rounded-control hover:bg-accent-hover transition disabled:bg-rule-strong"
             >
               {loading ? 'Sending...' : 'Send Email'}
             </button>

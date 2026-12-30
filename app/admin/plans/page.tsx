@@ -12,7 +12,7 @@ export default async function PlansPage() {
 
   if (error) {
     return (
-      <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded">
+      <div className="bg-danger-wash border border-danger/40 text-danger px-4 py-3 rounded">
         Error loading plans: {error.message}
       </div>
     )
@@ -21,8 +21,8 @@ export default async function PlansPage() {
   return (
     <div className="space-y-6 sm:space-y-8">
       <div>
-        <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-2">Reading Plans</h2>
-        <p className="text-sm sm:text-base text-gray-600">Manage your reading plans and daily content</p>
+        <h2 className="text-2xl sm:text-3xl tracking-tight font-bold text-ink mb-2">Reading Plans</h2>
+        <p className="text-sm sm:text-base text-ink-muted">Manage your reading plans and daily content</p>
       </div>
 
       <CreatePlanForm />

@@ -67,15 +67,15 @@ export default async function MeetingsPage() {
   }) || []
 
   return (
-    <div className="min-h-screen bg-gray-50 py-8">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-page py-8">
+      <div className="max-w-6xl mx-auto px-4 sm:px-8">
         {/* Header */}
         <div className="mb-8">
           <div className="flex items-center gap-3 mb-2">
-            <Calendar className="h-8 w-8 text-blue-600" />
-            <h1 className="text-3xl font-bold text-gray-900">Meetings Management</h1>
+            <Calendar className="h-8 w-8 text-accent" />
+            <h1 className="font-title text-4xl tracking-tighter font-extrabold text-ink">Meetings Management</h1>
           </div>
-          <p className="text-gray-600">
+          <p className="text-ink-muted">
             Create and manage meeting announcements. Active meetings will appear in the announcement bar.
           </p>
         </div>
@@ -85,7 +85,7 @@ export default async function MeetingsPage() {
 
         {/* Meetings List */}
         <div>
-          <h2 className="text-xl font-semibold text-gray-900 mb-4">All Meetings</h2>
+          <h2 className="text-xl font-semibold text-ink mb-4">All Meetings</h2>
           <MeetingList meetings={meetingsWithCounts} />
         </div>
       </div>

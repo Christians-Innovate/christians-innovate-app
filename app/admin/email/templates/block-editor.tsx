@@ -322,9 +322,9 @@ export function BlockEditor({ initialContent, onChange }: BlockEditorProps) {
     return (
       <div className="p-6">
         <div className="mb-6 text-center">
-          <Sparkles className="w-8 h-8 text-blue-500 mx-auto mb-2" />
-          <h3 className="text-lg font-bold text-gray-900">Quick Start</h3>
-          <p className="text-sm text-gray-500">
+          <Sparkles className="w-8 h-8 text-accent mx-auto mb-2" />
+          <h3 className="text-lg font-bold text-ink">Quick Start</h3>
+          <p className="text-sm text-ink-muted">
             Choose a preset to start with pre-built blocks, or start from scratch.
           </p>
         </div>
@@ -334,14 +334,14 @@ export function BlockEditor({ initialContent, onChange }: BlockEditorProps) {
               key={preset.name}
               type="button"
               onClick={() => loadPreset(preset)}
-              className="p-4 text-left border border-gray-200 rounded-xl hover:border-blue-300 hover:bg-blue-50 transition"
+              className="p-4 text-left border border-rule rounded-panel hover:border-rule hover:bg-accent-wash transition"
             >
-              <p className="text-sm font-semibold text-gray-900">
+              <p className="text-sm font-semibold text-ink">
                 {preset.name}
               </p>
-              <p className="text-xs text-gray-500 mt-1">{preset.description}</p>
+              <p className="text-xs text-ink-muted mt-1">{preset.description}</p>
               {preset.blocks.length > 0 && (
-                <p className="text-xs text-blue-500 mt-2">
+                <p className="text-xs text-accent mt-2">
                   {preset.blocks.length} block{preset.blocks.length !== 1 ? 's' : ''}
                 </p>
               )}
@@ -351,7 +351,7 @@ export function BlockEditor({ initialContent, onChange }: BlockEditorProps) {
         <button
           type="button"
           onClick={() => setShowPresets(false)}
-          className="mt-4 w-full text-sm text-gray-400 hover:text-gray-600 py-2"
+          className="mt-4 w-full text-sm text-ink-muted hover:text-ink-muted py-2"
         >
           or build from scratch
         </button>
@@ -362,26 +362,26 @@ export function BlockEditor({ initialContent, onChange }: BlockEditorProps) {
   // ── Main editor UI ────────────────────────────────────────────────────────
 
   return (
-    <div className="flex h-[600px]">
+    <div className="flex flex-col md:h-[600px] md:flex-row">
       {/* Left: Canvas */}
-      <div className="flex-1 flex flex-col border-r border-gray-200 overflow-hidden">
+      <div className="flex min-h-80 flex-1 flex-col overflow-hidden border-b border-rule md:border-r md:border-b-0">
         {/* Canvas toolbar */}
-        <div className="flex items-center justify-between px-4 py-2 bg-gray-50 border-b border-gray-200">
-          <span className="text-xs font-medium text-gray-500">
+        <div className="flex items-center justify-between px-4 py-2 bg-page border-b border-rule">
+          <span className="text-xs font-medium text-ink-muted">
             {blocks.length} block{blocks.length !== 1 ? 's' : ''}
           </span>
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={() => setShowPresets(true)}
-              className="text-xs text-gray-500 hover:text-gray-700 px-2 py-1 rounded hover:bg-gray-100 transition"
+              className="text-xs text-ink-muted hover:text-ink px-2 py-1 rounded-control hover:bg-accent-wash transition"
             >
               Presets
             </button>
             <button
               type="button"
               onClick={() => setShowPalette(true)}
-              className="flex items-center gap-1 text-xs font-medium text-blue-600 hover:text-blue-700 px-2 py-1 rounded hover:bg-blue-50 transition"
+              className="flex items-center gap-1 text-xs font-medium text-accent hover:text-accent-hover px-2 py-1 rounded-control hover:bg-accent-wash transition"
             >
               <Plus className="w-3.5 h-3.5" />
               Add Block
@@ -393,11 +393,11 @@ export function BlockEditor({ initialContent, onChange }: BlockEditorProps) {
         <div className="flex-1 overflow-y-auto p-3 space-y-2">
           {blocks.length === 0 ? (
             <div className="flex flex-col items-center justify-center h-full text-center">
-              <p className="text-sm text-gray-400 mb-3">No blocks yet</p>
+              <p className="text-sm text-ink-muted mb-3">No blocks yet</p>
               <button
                 type="button"
                 onClick={() => setShowPalette(true)}
-                className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-blue-600 border border-blue-200 rounded-lg hover:bg-blue-50 transition"
+                className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-accent border border-rule rounded-control hover:bg-accent-wash transition"
               >
                 <Plus className="w-4 h-4" />
                 Add your first block
@@ -413,20 +413,20 @@ export function BlockEditor({ initialContent, onChange }: BlockEditorProps) {
                 <div
                   key={`${block.type}-${idx}`}
                   onClick={() => setSelectedIndex(idx)}
-                  className={`flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition ${isSelected
-                      ? 'border-blue-400 bg-blue-50 shadow-sm'
-                      : 'border-gray-200 bg-white hover:border-gray-300 hover:shadow-sm'
+                  className={`flex items-center gap-3 p-3 rounded-panel border cursor-pointer transition ${isSelected
+                      ? 'border-accent bg-accent-wash '
+                      : 'border-rule bg-surface hover:border-rule-strong hover:shadow-sm'
                     }`}
                 >
                   {/* Grip / type icon */}
                   <div className="flex items-center gap-1.5">
-                    <GripVertical className="w-4 h-4 text-gray-300" />
+                    <GripVertical className="w-4 h-4 text-rule-strong" />
                     <div
-                      className={`w-8 h-8 rounded-lg flex items-center justify-center ${isSelected ? 'bg-blue-100' : 'bg-gray-100'
+                      className={`w-8 h-8 rounded-control flex items-center justify-center ${isSelected ? 'bg-accent-wash' : 'bg-accent-wash'
                         }`}
                     >
                       <Icon
-                        className={`w-4 h-4 ${isSelected ? 'text-blue-600' : 'text-gray-500'
+                        className={`w-4 h-4 ${isSelected ? 'text-accent' : 'text-ink-muted'
                           }`}
                       />
                     </div>
@@ -434,10 +434,10 @@ export function BlockEditor({ initialContent, onChange }: BlockEditorProps) {
 
                   {/* Name + summary */}
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-semibold text-gray-900 truncate">
+                    <p className="text-sm font-semibold text-ink truncate">
                       {entry?.name || block.type}
                     </p>
-                    <p className="text-xs text-gray-500 truncate">
+                    <p className="text-xs text-ink-muted truncate">
                       {blockSummary(block)}
                     </p>
                   </div>
@@ -451,7 +451,7 @@ export function BlockEditor({ initialContent, onChange }: BlockEditorProps) {
                       type="button"
                       onClick={() => moveBlock(idx, 'up')}
                       disabled={idx === 0}
-                      className="p-1 text-gray-400 hover:text-gray-600 disabled:opacity-30 rounded transition"
+                      className="p-1 text-ink-muted hover:text-ink-muted disabled:opacity-30 rounded-control transition"
                     >
                       <ChevronUp className="w-4 h-4" />
                     </button>
@@ -459,14 +459,14 @@ export function BlockEditor({ initialContent, onChange }: BlockEditorProps) {
                       type="button"
                       onClick={() => moveBlock(idx, 'down')}
                       disabled={idx === blocks.length - 1}
-                      className="p-1 text-gray-400 hover:text-gray-600 disabled:opacity-30 rounded transition"
+                      className="p-1 text-ink-muted hover:text-ink-muted disabled:opacity-30 rounded-control transition"
                     >
                       <ChevronDown className="w-4 h-4" />
                     </button>
                     <button
                       type="button"
                       onClick={() => removeBlock(idx)}
-                      className="p-1 text-red-400 hover:text-red-600 rounded transition"
+                      className="p-1 text-danger hover:text-danger rounded-control transition"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
@@ -479,11 +479,11 @@ export function BlockEditor({ initialContent, onChange }: BlockEditorProps) {
 
         {/* Bottom add button */}
         {blocks.length > 0 && (
-          <div className="p-3 border-t border-gray-200">
+          <div className="p-3 border-t border-rule">
             <button
               type="button"
               onClick={() => setShowPalette(true)}
-              className="w-full flex items-center justify-center gap-2 py-2.5 text-sm font-medium text-gray-500 border border-dashed border-gray-300 rounded-xl hover:border-blue-300 hover:text-blue-600 hover:bg-blue-50 transition"
+              className="w-full flex items-center justify-center gap-2 py-2.5 text-sm font-medium text-ink-muted border border-dashed border-rule-strong rounded-panel hover:border-rule hover:text-accent-hover hover:bg-accent-wash transition"
             >
               <Plus className="w-4 h-4" />
               Add Block
@@ -493,14 +493,14 @@ export function BlockEditor({ initialContent, onChange }: BlockEditorProps) {
       </div>
 
       {/* Right: Config panel */}
-      <div className="w-80 flex flex-col overflow-hidden">
+      <div className="flex h-[32rem] w-full flex-col overflow-hidden md:h-auto md:w-80">
         {selectedBlock ? (
           <>
-            <div className="px-4 py-3 bg-gray-50 border-b border-gray-200">
-              <p className="text-sm font-bold text-gray-900">
+            <div className="px-4 py-3 bg-page border-b border-rule">
+              <p className="text-sm font-bold text-ink">
                 {blockRegistryEntry(selectedBlock.type)?.name || selectedBlock.type}
               </p>
-              <p className="text-xs text-gray-500">
+              <p className="text-xs text-ink-muted">
                 {blockRegistryEntry(selectedBlock.type)?.description}
               </p>
             </div>
@@ -517,18 +517,18 @@ export function BlockEditor({ initialContent, onChange }: BlockEditorProps) {
           </>
         ) : (
           <div className="flex flex-col items-center justify-center h-full text-center p-6">
-            <p className="text-sm text-gray-400">
+            <p className="text-sm text-ink-muted">
               Select a block to edit its properties
             </p>
           </div>
         )}
 
         {/* Live mini preview */}
-        <div className="border-t border-gray-200">
-          <div className="px-4 py-2 bg-gray-50">
-            <p className="text-xs font-medium text-gray-500">Live Preview</p>
+        <div className="border-t border-rule">
+          <div className="px-4 py-2 bg-page">
+            <p className="text-xs font-medium text-ink-muted">Live Preview</p>
           </div>
-          <div className="h-48 overflow-hidden bg-gray-100">
+          <div className="h-48 overflow-hidden bg-accent-wash">
             <iframe
               ref={previewRef}
               srcDoc={composeEmail(blocks)}
@@ -557,9 +557,9 @@ export function BlockEditor({ initialContent, onChange }: BlockEditorProps) {
       {/* Presets overlay (when user clicks "Presets" from toolbar) */}
       {showPresets && blocks.length > 0 && (
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center p-4 z-50">
-          <div className="bg-white rounded-2xl w-full max-w-md shadow-2xl p-6">
-            <h3 className="text-lg font-bold text-gray-900 mb-1">Load Preset</h3>
-            <p className="text-sm text-gray-500 mb-4">
+          <div className="bg-surface rounded-panel w-full max-w-md shadow-2xl p-6">
+            <h3 className="text-lg font-bold text-ink mb-1">Load Preset</h3>
+            <p className="text-sm text-ink-muted mb-4">
               This will replace your current blocks. Are you sure?
             </p>
             <div className="grid grid-cols-2 gap-3 mb-4">
@@ -568,12 +568,12 @@ export function BlockEditor({ initialContent, onChange }: BlockEditorProps) {
                   key={preset.name}
                   type="button"
                   onClick={() => loadPreset(preset)}
-                  className="p-3 text-left border border-gray-200 rounded-xl hover:border-blue-300 hover:bg-blue-50 transition"
+                  className="p-3 text-left border border-rule rounded-panel hover:border-rule hover:bg-accent-wash transition"
                 >
-                  <p className="text-sm font-semibold text-gray-900">
+                  <p className="text-sm font-semibold text-ink">
                     {preset.name}
                   </p>
-                  <p className="text-xs text-gray-500 mt-0.5">
+                  <p className="text-xs text-ink-muted mt-0.5">
                     {preset.description}
                   </p>
                 </button>
@@ -582,7 +582,7 @@ export function BlockEditor({ initialContent, onChange }: BlockEditorProps) {
             <button
               type="button"
               onClick={() => setShowPresets(false)}
-              className="w-full py-2 text-sm text-gray-500 hover:text-gray-700"
+              className="w-full py-2 text-sm text-ink-muted hover:text-ink"
             >
               Cancel
             </button>

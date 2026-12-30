@@ -41,19 +41,19 @@ export default async function BroadcastPage() {
     .order('email_address')
 
   return (
-    <div className="max-w-4xl mx-auto px-4 py-8">
+    <div className="max-w-4xl">
       {/* Breadcrumb */}
       <Link
         href="/admin/email"
-        className="inline-flex items-center gap-2 text-sm text-gray-600 hover:text-blue-600 transition mb-4"
+        className="inline-flex items-center gap-2 text-sm text-ink-muted hover:text-accent-hover transition mb-4"
       >
         <ChevronLeft className="w-4 h-4" />
         Back to Email Dashboard
       </Link>
 
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-gray-900">Send Broadcast Email</h1>
-        <p className="mt-2 text-gray-600">
+        <h1 className="font-title text-4xl tracking-tighter font-extrabold text-ink">Send Broadcast Email</h1>
+        <p className="mt-2 text-ink-muted">
           Send an email to members using a template or compose a custom message
         </p>
       </div>

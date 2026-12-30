@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { CheckCircle, XCircle, Clock, Eye, Filter, Mail } from 'lucide-react'
+import { CheckCircle, XCircle, Clock, Eye, Mail } from 'lucide-react'
 import type { EmailLog } from '@/utils/email/types'
 import { EmailViewerModal } from './email-viewer-modal'
 
@@ -47,66 +47,58 @@ export function EmailLogsList({ logs: initialLogs }: EmailLogsListProps) {
   function getStatusIcon(status: string) {
     switch (status) {
       case 'sent':
-        return <CheckCircle className="w-5 h-5 text-green-600" />
+        return <CheckCircle className="w-5 h-5 text-success" />
       case 'failed':
-        return <XCircle className="w-5 h-5 text-red-600" />
+        return <XCircle className="w-5 h-5 text-danger" />
       case 'pending':
-        return <Clock className="w-5 h-5 text-yellow-600" />
+        return <Clock className="w-5 h-5 text-danger" />
       default:
-        return <Mail className="w-5 h-5 text-gray-600" />
+        return <Mail className="w-5 h-5 text-ink-muted" />
     }
   }
 
   function getStatusBadge(status: string) {
     switch (status) {
       case 'sent':
-        return 'bg-green-100 text-green-800'
+        return 'bg-success-wash text-success'
       case 'failed':
-        return 'bg-red-100 text-red-800'
+        return 'bg-danger-wash text-danger'
       case 'pending':
-        return 'bg-yellow-100 text-yellow-800'
+        return 'bg-caution-wash text-danger'
       default:
-        return 'bg-gray-100 text-gray-800'
+        return 'bg-accent-wash text-ink'
     }
   }
 
   return (
     <div className="space-y-6">
       {/* Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <div className="bg-white border border-gray-200 rounded-lg p-4">
-          <div className="text-sm text-gray-600 mb-1">Total Emails</div>
-          <div className="text-2xl font-bold text-gray-900">{stats.total}</div>
-        </div>
-        <div className="bg-white border border-green-200 rounded-lg p-4">
-          <div className="text-sm text-green-600 mb-1">Sent</div>
-          <div className="text-2xl font-bold text-green-700">{stats.sent}</div>
-        </div>
-        <div className="bg-white border border-red-200 rounded-lg p-4">
-          <div className="text-sm text-red-600 mb-1">Failed</div>
-          <div className="text-2xl font-bold text-red-700">{stats.failed}</div>
-        </div>
-        <div className="bg-white border border-yellow-200 rounded-lg p-4">
-          <div className="text-sm text-yellow-600 mb-1">Pending</div>
-          <div className="text-2xl font-bold text-yellow-700">{stats.pending}</div>
-        </div>
-      </div>
+      <dl className="grid grid-cols-2 gap-6 rounded-panel bg-surface p-6 sm:grid-cols-4 sm:px-8">
+        {[
+          ['Emails', stats.total],
+          ['Sent', stats.sent],
+          ['Failed', stats.failed],
+          ['Pending', stats.pending],
+        ].map(([label, value]) => (
+          <div key={label} className="flex flex-col-reverse justify-end">
+            <dt className="text-ink-muted">{label}</dt>
+            <dd className="text-4xl font-bold tracking-tight tabular-nums">{value}</dd>
+          </div>
+        ))}
+      </dl>
 
       {/* Filters */}
-      <div className="bg-white border border-gray-200 rounded-lg p-4">
-        <div className="flex items-center gap-2 mb-3">
-          <Filter className="w-4 h-4 text-gray-600" />
-          <h3 className="font-medium text-gray-900">Filters</h3>
-        </div>
+      <div className="bg-surface rounded-panel p-4">
         <div className="flex flex-wrap gap-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label htmlFor="filter-status" className="block text-sm font-medium text-ink mb-1">
               Status
             </label>
             <select
+              id="filter-status"
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="px-3 py-2 border border-rule-strong rounded-control focus-visible:outline-2 focus-visible:outline-accent"
             >
               <option value="all">All Statuses</option>
               <option value="sent">Sent</option>
@@ -116,13 +108,14 @@ export function EmailLogsList({ logs: initialLogs }: EmailLogsListProps) {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label htmlFor="filter-template" className="block text-sm font-medium text-ink mb-1">
               Template
             </label>
             <select
+              id="filter-template"
               value={templateFilter}
               onChange={(e) => setTemplateFilter(e.target.value)}
-              className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="px-3 py-2 border border-rule-strong rounded-control focus-visible:outline-2 focus-visible:outline-accent"
             >
               <option value="all">All Templates</option>
               {templateKeys.map((key) => (
@@ -140,7 +133,7 @@ export function EmailLogsList({ logs: initialLogs }: EmailLogsListProps) {
                   setStatusFilter('all')
                   setTemplateFilter('all')
                 }}
-                className="px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 rounded-lg transition"
+                className="px-4 py-2 text-sm text-ink hover:bg-accent-wash rounded-control transition"
               >
                 Clear Filters
               </button>
@@ -150,39 +143,39 @@ export function EmailLogsList({ logs: initialLogs }: EmailLogsListProps) {
       </div>
 
       {/* Logs Table */}
-      <div className="bg-white border border-gray-200 rounded-lg overflow-hidden">
+      <div className="bg-surface rounded-panel overflow-hidden">
         {filteredLogs.length === 0 ? (
-          <div className="text-center py-12 text-gray-600">
+          <div className="text-center py-12 text-ink-muted">
             No email logs found
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full">
-              <thead className="bg-gray-50 border-b border-gray-200">
+              <thead className="bg-page border-b border-rule">
                 <tr>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-600 uppercase">
+                  <th className="px-4 py-3 text-left text-xs font-medium text-ink-muted uppercase">
                     Status
                   </th>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-600 uppercase">
+                  <th className="px-4 py-3 text-left text-xs font-medium text-ink-muted uppercase">
                     Recipient
                   </th>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-600 uppercase">
+                  <th className="px-4 py-3 text-left text-xs font-medium text-ink-muted uppercase">
                     Subject
                   </th>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-600 uppercase">
+                  <th className="px-4 py-3 text-left text-xs font-medium text-ink-muted uppercase">
                     Template
                   </th>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-600 uppercase">
+                  <th className="px-4 py-3 text-left text-xs font-medium text-ink-muted uppercase">
                     Sent At
                   </th>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-600 uppercase">
+                  <th className="px-4 py-3 text-left text-xs font-medium text-ink-muted uppercase">
                     Actions
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-200">
+              <tbody className="divide-y divide-rule">
                 {filteredLogs.map((log) => (
-                  <tr key={log.id} className="hover:bg-gray-50">
+                  <tr key={log.id} className="hover:bg-accent-wash">
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-2">
                         {getStatusIcon(log.status)}
@@ -193,28 +186,28 @@ export function EmailLogsList({ logs: initialLogs }: EmailLogsListProps) {
                         </span>
                       </div>
                     </td>
-                    <td className="px-4 py-3 text-sm text-gray-900">
+                    <td className="px-4 py-3 text-sm text-ink">
                       {log.recipient_email}
                     </td>
-                    <td className="px-4 py-3 text-sm text-gray-900 max-w-xs truncate">
+                    <td className="px-4 py-3 text-sm text-ink max-w-xs truncate">
                       {log.subject}
                     </td>
                     <td className="px-4 py-3">
                       {log.template_key ? (
-                        <span className="px-2 py-1 bg-blue-50 text-blue-700 text-xs font-mono rounded">
+                        <span className="px-2 py-1 bg-accent-wash text-accent text-xs font-mono rounded">
                           {log.template_key}
                         </span>
                       ) : (
-                        <span className="text-xs text-gray-500">N/A</span>
+                        <span className="text-xs text-ink-muted">N/A</span>
                       )}
                     </td>
-                    <td className="px-4 py-3 text-sm text-gray-600">
+                    <td className="px-4 py-3 text-sm text-ink-muted">
                       {formatDate(log.sent_at)}
                     </td>
                     <td className="px-4 py-3">
                       <button
                         onClick={() => setSelectedLog(log)}
-                        className="text-blue-600 hover:text-blue-700 flex items-center gap-1"
+                        className="text-accent hover:text-accent-hover flex items-center gap-1"
                       >
                         <Eye className="w-4 h-4" />
                         <span className="text-sm">View</span>

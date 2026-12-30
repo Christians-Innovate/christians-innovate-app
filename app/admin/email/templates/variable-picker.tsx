@@ -72,7 +72,7 @@ export function VariablePicker({ onInsert }: VariablePickerProps) {
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center gap-2 px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition"
+        className="flex items-center gap-2 px-4 py-2 bg-accent-wash text-ink rounded-control hover:bg-rule transition"
       >
         Insert Variable
         <ChevronDown
@@ -89,27 +89,27 @@ export function VariablePicker({ onInsert }: VariablePickerProps) {
           />
 
           {/* Dropdown */}
-          <div className="absolute top-full left-0 mt-2 w-96 bg-white border border-gray-200 rounded-lg shadow-xl z-20 max-h-96 overflow-y-auto">
+          <div className="absolute top-full left-0 mt-2 w-96 bg-surface border border-rule rounded-control shadow-xl z-20 max-h-96 overflow-y-auto">
             {AVAILABLE_VARIABLES.map((category) => (
-              <div key={category.category} className="border-b border-gray-200 last:border-b-0">
-                <div className="px-4 py-2 bg-gray-50 font-medium text-sm text-gray-900">
+              <div key={category.category} className="border-b border-rule last:border-b-0">
+                <div className="px-4 py-2 bg-page font-medium text-sm text-ink">
                   {category.category}
                 </div>
-                <div className="divide-y divide-gray-100">
+                <div className="divide-y divide-rule">
                   {category.variables.map((variable) => (
                     <div
                       key={variable.key}
-                      className="px-4 py-3 hover:bg-gray-50 cursor-pointer group"
+                      className="px-4 py-3 hover:bg-accent-wash cursor-pointer group"
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div className="flex-1 min-w-0">
                           <div
-                            className="font-mono text-sm text-blue-600 truncate"
+                            className="font-mono text-sm text-accent truncate"
                             onClick={() => handleInsert(variable.key)}
                           >
                             {variable.key}
                           </div>
-                          <div className="text-xs text-gray-500 mt-1">
+                          <div className="text-xs text-ink-muted mt-1">
                             {variable.description}
                           </div>
                         </div>
@@ -119,13 +119,13 @@ export function VariablePicker({ onInsert }: VariablePickerProps) {
                             e.stopPropagation()
                             handleCopy(variable.key)
                           }}
-                          className="flex-shrink-0 p-1 rounded hover:bg-gray-200 opacity-0 group-hover:opacity-100 transition-opacity"
+                          className="flex-shrink-0 p-1 rounded-control hover:bg-rule opacity-0 group-hover:opacity-100 transition-opacity"
                           title="Copy variable"
                         >
                           {copiedVariable === variable.key ? (
-                            <Check className="w-4 h-4 text-green-600" />
+                            <Check className="w-4 h-4 text-success" />
                           ) : (
-                            <Copy className="w-4 h-4 text-gray-600" />
+                            <Copy className="w-4 h-4 text-ink-muted" />
                           )}
                         </button>
                       </div>

@@ -4,7 +4,6 @@ import AccountabilityHub from '@/components/accountability-hub'
 import { PendingInvitations } from '@/components/pending-invitations'
 import { PendingJoinRequests } from '@/components/pending-join-requests'
 import Link from 'next/link'
-import { Target } from 'lucide-react'
 
 export default async function AccountabilityPage({
   searchParams,
@@ -99,45 +98,44 @@ export default async function AccountabilityPage({
     }))
 
     return (
-      <div className="min-h-screen bg-gray-50">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+      <div className="min-h-screen bg-page">
+        <div className="max-w-4xl mx-auto px-4 sm:px-8 py-6 sm:py-8">
           <header className="mb-8">
-            <h1 className="text-3xl font-bold text-gray-900 flex items-center gap-2">
-              <Target className="h-8 w-8 text-blue-600" />
-              Accountability Hub
+            <h1 className="font-title text-5xl sm:text-6xl tracking-tighter font-extrabold text-ink">
+              Accountability
             </h1>
-            <p className="text-gray-600 mt-2">Join or create an accountability group to stay on track together</p>
+            <p className="text-ink-muted mt-2">Set goals with a few other believers who will pray for you and ask how it is going.</p>
           </header>
 
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            <div className="bg-white border border-gray-200 rounded-lg p-6 shadow-sm">
-              <h2 className="text-xl font-semibold text-gray-900 mb-3">Create a Group</h2>
-              <p className="text-gray-600 mb-4 line-clamp-2">Start your own accountability group and invite others to join</p>
+          <div className="grid gap-2 sm:gap-4 md:grid-cols-3">
+            <div className="bg-surface rounded-panel p-6">
+              <h2 className="text-xl font-semibold text-ink mb-3">Create a Group</h2>
+              <p className="text-ink-muted mb-4">Start your own accountability group and invite others to join</p>
               <Link
                 href="/accountability/create"
-                className="inline-block px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium"
+                className="inline-block px-4 py-2 bg-accent text-white rounded-control hover:bg-accent-hover font-semibold"
               >
                 Create Group
               </Link>
             </div>
 
-            <div className="bg-white border border-gray-200 rounded-lg p-6 shadow-sm">
-              <h2 className="text-xl font-semibold text-gray-900 mb-3">Find Partners</h2>
-              <p className="text-gray-600 mb-4 line-clamp-2">Browse the directory to find accountability partners</p>
+            <div className="bg-surface rounded-panel p-6">
+              <h2 className="text-xl font-semibold text-ink mb-3">Find Partners</h2>
+              <p className="text-ink-muted mb-4">Browse the directory to find accountability partners</p>
               <Link
                 href="/directory"
-                className="inline-block px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 font-medium"
+                className="inline-block px-4 py-2 bg-accent text-white rounded-control hover:bg-accent-hover font-semibold"
               >
                 Browse Directory
               </Link>
             </div>
 
-            <div className="bg-white border border-gray-200 rounded-lg p-6 shadow-sm">
-              <h2 className="text-xl font-semibold text-gray-900 mb-3">Discover Groups</h2>
-              <p className="text-gray-600 mb-4 line-clamp-2">Browse existing groups and request to join one that fits your goals</p>
+            <div className="bg-surface rounded-panel p-6">
+              <h2 className="text-xl font-semibold text-ink mb-3">Discover Groups</h2>
+              <p className="text-ink-muted mb-4">Browse existing groups and request to join one that fits your goals</p>
               <Link
                 href="/accountability/discover"
-                className="inline-block px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 font-medium"
+                className="inline-block px-4 py-2 bg-accent text-white rounded-control hover:bg-accent-hover font-semibold"
               >
                 Browse Groups
               </Link>
@@ -146,25 +144,12 @@ export default async function AccountabilityPage({
 
           <PendingInvitations invitations={invitations} />
 
-          <div className="mt-8 bg-white border border-gray-200 rounded-lg p-6">
-            <h3 className="text-lg font-semibold text-gray-900 mb-3">What is an Accountability Group?</h3>
-            <ul className="space-y-2 text-gray-600">
-              <li className="flex gap-2">
-                <span>✓</span>
-                <span>Make and track commitments with your group members</span>
-              </li>
-              <li className="flex gap-2">
-                <span>✓</span>
-                <span>Schedule regular check-in meetings</span>
-              </li>
-              <li className="flex gap-2">
-                <span>✓</span>
-                <span>Reflect on progress and support each other</span>
-              </li>
-              <li className="flex gap-2">
-                <span>✓</span>
-                <span>Build momentum toward shared goals</span>
-              </li>
+          <div className="mt-8 bg-surface rounded-panel p-6">
+            <h3 className="text-lg font-semibold text-ink mb-3">What groups do</h3>
+            <ul className="list-disc space-y-1 pl-5 text-lg">
+              <li>Make commitments and see how each other is doing</li>
+              <li>Meet at a regular time</li>
+              <li>Reflect on hard questions together</li>
             </ul>
           </div>
         </div>
@@ -252,19 +237,19 @@ export default async function AccountabilityPage({
   }))
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-page">
       {/* Group switcher — always shown so users can navigate between groups or create a new one */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+      <div className="max-w-6xl mx-auto px-4 sm:px-8 pt-4">
         <div className="flex items-center gap-2 flex-wrap">
-          <span className="text-sm text-gray-500 font-medium mr-1">My Groups:</span>
+          <span className="text-sm text-ink-muted font-medium mr-1">Your groups</span>
           {userGroups.map(g => (
             <Link
               key={g.id}
               href={`/accountability?group=${g.id}`}
-              className={`px-3 py-1.5 rounded-lg text-sm font-medium transition ${
+              className={`px-4 py-2 rounded-control font-semibold transition ${
                 g.id === activeGroup.id
-                  ? 'bg-blue-600 text-white'
-                  : 'bg-white border border-gray-200 text-gray-700 hover:bg-gray-50'
+                  ? 'bg-accent text-white'
+                  : 'bg-surface border border-rule text-ink hover:bg-accent-wash'
               }`}
             >
               {g.name}
@@ -272,22 +257,22 @@ export default async function AccountabilityPage({
           ))}
           <Link
             href="/accountability/create"
-            className="px-3 py-1.5 rounded-lg text-sm font-medium bg-white border border-dashed border-gray-300 text-gray-500 hover:bg-gray-50 transition"
+            className="px-4 py-2 rounded-control font-semibold bg-surface border border-rule-strong text-ink-muted hover:bg-accent-wash transition"
           >
-            + New Group
+            New group
           </Link>
           <Link
             href="/accountability/discover"
-            className="px-3 py-1.5 rounded-lg text-sm font-medium bg-white border border-gray-200 text-blue-600 hover:bg-blue-50 transition ml-auto"
+            className="px-4 py-2 rounded-control font-semibold bg-surface border border-rule text-accent hover:bg-accent-wash transition ml-auto"
           >
-            Discover Groups
+            Find a group
           </Link>
         </div>
       </div>
 
       {/* Pending join requests for group creators */}
       {joinRequestsForActiveGroup.length > 0 && (
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-2">
+        <div className="max-w-6xl mx-auto px-4 sm:px-8 pb-2">
           <PendingJoinRequests
             requests={joinRequestsForActiveGroup}
             groupName={activeGroup.name}

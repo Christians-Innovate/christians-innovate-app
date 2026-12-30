@@ -57,13 +57,13 @@ export function EditMeetingModal({ meeting, onClose }: EditMeetingModalProps) {
   }
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
-      <div className="bg-white rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
-        <div className="sticky top-0 bg-white border-b border-gray-200 p-6 flex items-center justify-between">
-          <h3 className="text-xl font-semibold text-gray-900">Edit Meeting</h3>
+    <div className="fixed inset-0 bg-ink/60 z-50 flex items-center justify-center p-4">
+      <div className="bg-surface rounded-control max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+        <div className="sticky top-0 bg-surface border-b border-rule p-6 flex items-center justify-between">
+          <h3 className="text-xl font-semibold text-ink">Edit Meeting</h3>
           <button
             onClick={onClose}
-            className="p-1 hover:bg-gray-100 rounded"
+            className="p-1 hover:bg-accent-wash rounded-control"
           >
             <X className="h-5 w-5" />
           </button>
@@ -71,7 +71,7 @@ export function EditMeetingModal({ meeting, onClose }: EditMeetingModalProps) {
 
         <form onSubmit={handleSubmit} className="p-6 space-y-4">
           <div>
-            <label htmlFor="edit-title" className="block text-sm font-medium text-gray-700 mb-1">
+            <label htmlFor="edit-title" className="block text-sm font-medium text-ink mb-1">
               Meeting Title *
             </label>
             <input
@@ -81,12 +81,12 @@ export function EditMeetingModal({ meeting, onClose }: EditMeetingModalProps) {
               required
               defaultValue={meeting.title}
               placeholder="Thursday Night Meeting"
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="w-full px-4 py-2 border border-rule-strong rounded-control focus-visible:outline-2 focus-visible:outline-accent"
             />
           </div>
 
           <div>
-            <label htmlFor="edit-description" className="block text-sm font-medium text-gray-700 mb-1">
+            <label htmlFor="edit-description" className="block text-sm font-medium text-ink mb-1">
               Description
             </label>
             <textarea
@@ -95,12 +95,12 @@ export function EditMeetingModal({ meeting, onClose }: EditMeetingModalProps) {
               rows={2}
               defaultValue={meeting.description || ''}
               placeholder="Weekly fellowship and prayer meeting"
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"
+              className="w-full px-4 py-2 border border-rule-strong rounded-control focus-visible:outline-2 focus-visible:outline-accent resize-none"
             />
           </div>
 
           <div>
-            <label htmlFor="edit-zoom_link" className="block text-sm font-medium text-gray-700 mb-1">
+            <label htmlFor="edit-zoom_link" className="block text-sm font-medium text-ink mb-1">
               Zoom Link *
             </label>
             <input
@@ -110,12 +110,12 @@ export function EditMeetingModal({ meeting, onClose }: EditMeetingModalProps) {
               required
               defaultValue={meeting.zoom_link}
               placeholder="https://zoom.us/j/..."
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="w-full px-4 py-2 border border-rule-strong rounded-control focus-visible:outline-2 focus-visible:outline-accent"
             />
           </div>
 
           <div>
-            <label htmlFor="edit-meeting_date" className="block text-sm font-medium text-gray-700 mb-1">
+            <label htmlFor="edit-meeting_date" className="block text-sm font-medium text-ink mb-1">
               Meeting Date & Time *
             </label>
             <input
@@ -124,7 +124,7 @@ export function EditMeetingModal({ meeting, onClose }: EditMeetingModalProps) {
               type="datetime-local"
               required
               defaultValue={formatDateForInput(meeting.meeting_date)}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="w-full px-4 py-2 border border-rule-strong rounded-control focus-visible:outline-2 focus-visible:outline-accent"
             />
           </div>
 
@@ -135,15 +135,15 @@ export function EditMeetingModal({ meeting, onClose }: EditMeetingModalProps) {
               type="checkbox"
               defaultChecked={meeting.is_active}
               value="true"
-              className="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+              className="h-4 w-4 text-accent border-rule-strong rounded focus:ring-accent"
             />
-            <label htmlFor="edit-is_active" className="text-sm font-medium text-gray-700">
+            <label htmlFor="edit-is_active" className="text-sm font-medium text-ink">
               Show in announcement bar
             </label>
           </div>
 
           {error && (
-            <div className="p-3 bg-red-50 text-red-800 rounded-lg text-sm">
+            <div className="p-3 bg-danger-wash text-danger rounded-control text-sm">
               {error}
             </div>
           )}
@@ -152,7 +152,7 @@ export function EditMeetingModal({ meeting, onClose }: EditMeetingModalProps) {
             <button
               type="submit"
               disabled={loading}
-              className="inline-flex items-center gap-2 px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 font-medium"
+              className="inline-flex items-center gap-2 px-6 py-2 bg-accent text-white rounded-control hover:bg-accent-hover disabled:opacity-50 font-semibold"
             >
               {loading ? (
                 <>
@@ -169,7 +169,7 @@ export function EditMeetingModal({ meeting, onClose }: EditMeetingModalProps) {
             <button
               type="button"
               onClick={onClose}
-              className="px-6 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 font-medium"
+              className="px-6 py-2 bg-accent-wash text-ink rounded-control hover:bg-rule font-medium"
             >
               Cancel
             </button>

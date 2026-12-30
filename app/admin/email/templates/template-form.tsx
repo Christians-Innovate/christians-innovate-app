@@ -21,7 +21,7 @@ function SubmitButton() {
     <button
       type="submit"
       disabled={pending}
-      className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+      className="px-4 py-2 bg-accent text-white rounded-control hover:bg-accent-hover transition disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
     >
       {pending ? (
         <>
@@ -86,7 +86,7 @@ export function TemplateForm({ template, action }: TemplateFormProps) {
       {template && <input type="hidden" name="id" value={template.id} />}
 
       {error && (
-        <div className="p-4 bg-red-50 border border-red-200 rounded-lg text-red-800">
+        <div className="p-4 bg-danger-wash border border-danger/40 rounded-control text-danger">
           {error}
         </div>
       )}
@@ -96,7 +96,7 @@ export function TemplateForm({ template, action }: TemplateFormProps) {
         <div>
           <label
             htmlFor="template_key"
-            className="block text-sm font-medium text-gray-700 mb-2"
+            className="block text-sm font-medium text-ink mb-2"
           >
             Template Key *
           </label>
@@ -106,9 +106,9 @@ export function TemplateForm({ template, action }: TemplateFormProps) {
             name="template_key"
             required
             placeholder="e.g., daily-reminder, welcome, meeting-reminder"
-            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="w-full px-4 py-2 border border-rule-strong rounded-control focus-visible:outline-2 focus-visible:outline-accent"
           />
-          <p className="mt-1 text-sm text-gray-500">
+          <p className="mt-1 text-sm text-ink-muted">
             Unique identifier for this template (cannot be changed later)
           </p>
         </div>
@@ -118,7 +118,7 @@ export function TemplateForm({ template, action }: TemplateFormProps) {
       <div>
         <label
           htmlFor="name"
-          className="block text-sm font-medium text-gray-700 mb-2"
+          className="block text-sm font-medium text-ink mb-2"
         >
           Template Name *
         </label>
@@ -129,7 +129,7 @@ export function TemplateForm({ template, action }: TemplateFormProps) {
           required
           defaultValue={template?.name}
           placeholder="e.g., Daily Reading Reminder"
-          className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+          className="w-full px-4 py-2 border border-rule-strong rounded-control focus-visible:outline-2 focus-visible:outline-accent"
         />
       </div>
 
@@ -137,7 +137,7 @@ export function TemplateForm({ template, action }: TemplateFormProps) {
       <div>
         <label
           htmlFor="description"
-          className="block text-sm font-medium text-gray-700 mb-2"
+          className="block text-sm font-medium text-ink mb-2"
         >
           Description
         </label>
@@ -147,7 +147,7 @@ export function TemplateForm({ template, action }: TemplateFormProps) {
           rows={2}
           defaultValue={template?.description || ''}
           placeholder="Brief description of when this template is used"
-          className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+          className="w-full px-4 py-2 border border-rule-strong rounded-control focus-visible:outline-2 focus-visible:outline-accent"
         />
       </div>
 
@@ -156,7 +156,7 @@ export function TemplateForm({ template, action }: TemplateFormProps) {
         <div className="flex items-center justify-between mb-2">
           <label
             htmlFor="subject"
-            className="block text-sm font-medium text-gray-700"
+            className="block text-sm font-medium text-ink"
           >
             Subject Line *
           </label>
@@ -171,14 +171,14 @@ export function TemplateForm({ template, action }: TemplateFormProps) {
           value={subject}
           onChange={(e) => setSubject(e.target.value)}
           placeholder="e.g., Today's Reading: {{day.scripture}}"
-          className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent font-mono text-sm"
+          className="w-full px-4 py-2 border border-rule-strong rounded-control focus-visible:outline-2 focus-visible:outline-accent font-mono text-sm"
         />
       </div>
 
       {/* Email Body */}
       <div>
         <div className="flex items-center justify-between mb-2">
-          <label className="block text-sm font-medium text-gray-700">
+          <label className="block text-sm font-medium text-ink">
             Email Body *
           </label>
           <VariablePicker onInsert={handleInsertVariable} />
@@ -190,7 +190,7 @@ export function TemplateForm({ template, action }: TemplateFormProps) {
       <div>
         <label
           htmlFor="body_text"
-          className="block text-sm font-medium text-gray-700 mb-2"
+          className="block text-sm font-medium text-ink mb-2"
         >
           Plain Text Version (Optional)
         </label>
@@ -200,7 +200,7 @@ export function TemplateForm({ template, action }: TemplateFormProps) {
           rows={6}
           defaultValue={template?.body_text || ''}
           placeholder="Plain text version for email clients that don't support HTML"
-          className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent font-mono text-sm"
+          className="w-full px-4 py-2 border border-rule-strong rounded-control focus-visible:outline-2 focus-visible:outline-accent font-mono text-sm"
         />
       </div>
 
@@ -212,9 +212,9 @@ export function TemplateForm({ template, action }: TemplateFormProps) {
           name="is_active"
           value="true"
           defaultChecked={template?.is_active !== false}
-          className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-2 focus:ring-blue-500"
+          className="w-4 h-4 text-accent border-rule-strong rounded focus:ring-2 focus:ring-accent"
         />
-        <label htmlFor="is_active" className="text-sm font-medium text-gray-700">
+        <label htmlFor="is_active" className="text-sm font-medium text-ink">
           Template is active
         </label>
       </div>
@@ -223,7 +223,7 @@ export function TemplateForm({ template, action }: TemplateFormProps) {
       <div className="flex justify-end gap-3">
         <Link
           href="/admin/email/templates"
-          className="px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-lg transition"
+          className="px-4 py-2 text-ink hover:bg-accent-wash rounded-control transition"
         >
           Cancel
         </Link>

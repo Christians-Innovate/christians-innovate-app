@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen, fireEvent, cleanup } from '@testing-library/react';
+import { render, screen, fireEvent, cleanup, within } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import TagInput from './TagInput';
 import { TAG_LABELS } from './TagInputConstants';
@@ -39,7 +39,7 @@ describe('TagInput Component', () => {
     expect(inputElement).toHaveAttribute('role', 'combobox');
 
     // Check selected tags
-    expect(screen.getByRole('option', { name: 'React' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: TAG_LABELS.REMOVE_TAG('React') })).toBeInTheDocument();
 
     // Check available tags (Next.js and TypeScript should be visible as options)
     expect(screen.getByRole('option', { name: TAG_LABELS.SELECT_TAG('Next.js') })).toBeInTheDocument();
@@ -190,9 +190,9 @@ describe('TagInput Component', () => {
         variant="blue"
       />
     );
-    const selectedTag = screen.getByRole('option', { name: 'React' });
+    const selectedTag = screen.getByText('React');
     // Check for blue background class
-    expect(selectedTag).toHaveClass('bg-blue-600');
+    expect(selectedTag).toHaveClass('bg-accent');
   });
 
   it('applies green color classes when variant is "green"', () => {
@@ -204,9 +204,9 @@ describe('TagInput Component', () => {
         variant="green"
       />
     );
-    const selectedTag = screen.getByRole('option', { name: 'React' });
+    const selectedTag = screen.getByText('React');
     // Check for green background class
-    expect(selectedTag).toHaveClass('bg-green-600');
+    expect(selectedTag).toHaveClass('bg-success');
   });
 
   it('allows removing selected tags with Backspace/Delete key', () => {
@@ -218,7 +218,7 @@ describe('TagInput Component', () => {
       />
     );
 
-    const reactTag = screen.getByRole('option', { name: 'React' });
+    const reactTag = screen.getByRole('button', { name: TAG_LABELS.REMOVE_TAG('React') });
     fireEvent.focus(reactTag);
     fireEvent.keyDown(reactTag, { key: 'Backspace', code: 'Backspace' });
 
@@ -235,8 +235,9 @@ describe('TagInput Component', () => {
     );
 
     const nextjsTag = screen.getByRole('option', { name: TAG_LABELS.SELECT_TAG('Next.js') });
-    fireEvent.focus(nextjsTag);
-    fireEvent.keyDown(nextjsTag, { key: 'Enter', code: 'Enter' });
+    // A real button turns Enter and Space into a click, which jsdom does not imitate
+    expect(nextjsTag).toBeInstanceOf(HTMLButtonElement);
+    fireEvent.click(nextjsTag);
     expect(mockOnChange).toHaveBeenCalledWith(['React', 'Next.js']);
   });
 
@@ -248,10 +249,9 @@ describe('TagInput Component', () => {
         onChange={mockOnChange}
       />
     );
-    const selectedTag = screen.getByRole('option', { name: 'React' });
-    expect(selectedTag).toHaveAttribute('role', 'option');
-    expect(selectedTag).toHaveAttribute('aria-selected', 'true');
-    expect(selectedTag).toHaveAttribute('tabIndex', '0');
+    const selected = within(screen.getByRole('group', { name: TAG_LABELS.SELECTED_GROUP }));
+    expect(selected.getByText('React')).toBeInTheDocument();
+    expect(selected.getByRole('button', { name: TAG_LABELS.REMOVE_TAG('React') })).toHaveProperty('tabIndex', 0);
   });
 
   it('has correct ARIA attributes for available tags', () => {
@@ -265,7 +265,7 @@ describe('TagInput Component', () => {
     const availableTag = screen.getByRole('option', { name: TAG_LABELS.SELECT_TAG('Next.js') });
     expect(availableTag).toHaveAttribute('role', 'option');
     expect(availableTag).toHaveAttribute('aria-selected', 'false');
-    expect(availableTag).toHaveAttribute('tabIndex', '0');
+    expect(availableTag).toHaveProperty('tabIndex', 0);
   });
 
   it('input field has appropriate ARIA attributes', () => {

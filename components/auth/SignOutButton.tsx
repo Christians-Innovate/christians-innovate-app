@@ -17,7 +17,6 @@ export function SignOutButton() {
     setIsPending(true);
     try {
       // 1. Clear LocalStorage and IndexedDB (Browser side)
-      console.log('Initiating sign out: Clearing local session data...');
       await clearLocalSessionData();
       
       // 2. Trigger Server Action for session invalidation and redirect
@@ -32,15 +31,14 @@ export function SignOutButton() {
     <button
       onClick={handleSignOut}
       disabled={isPending}
-      className="flex items-center gap-2 text-gray-600 hover:text-gray-900 font-medium transition disabled:opacity-50 disabled:cursor-not-allowed"
-      aria-label="Sign Out"
+      className="flex min-h-11 w-full items-center gap-2 rounded-control px-3.5 font-medium hover:bg-accent-wash focus-visible:outline-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-50"
     >
       {isPending ? (
-        <Loader2 className="h-4 w-4 animate-spin" />
+        <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" />
       ) : (
-        <LogOut className="h-4 w-4" />
+        <LogOut aria-hidden="true" className="h-4 w-4" />
       )}
-      {isPending ? 'Signing out...' : 'Sign Out'}
+      {isPending ? 'Signing out' : 'Sign out'}
     </button>
   );
 }

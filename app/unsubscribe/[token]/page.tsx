@@ -14,11 +14,11 @@ export default async function UnsubscribePage({ params }: UnsubscribePageProps) 
 
   if (!payload) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4">
-        <div className="max-w-md w-full bg-white rounded-lg border border-red-200 p-8 text-center">
-          <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
+      <div className="min-h-screen flex items-center justify-center bg-page px-4">
+        <div className="max-w-md w-full bg-surface rounded-panel border-danger/40 p-8 text-center">
+          <div className="w-16 h-16 bg-danger-wash rounded-full flex items-center justify-center mx-auto mb-4">
             <svg
-              className="w-8 h-8 text-red-600"
+              className="w-8 h-8 text-danger"
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
@@ -31,13 +31,13 @@ export default async function UnsubscribePage({ params }: UnsubscribePageProps) 
               />
             </svg>
           </div>
-          <h1 className="text-2xl font-bold text-gray-900 mb-2">Invalid Link</h1>
-          <p className="text-gray-600 mb-6">
+          <h1 className="font-title text-4xl tracking-tighter font-extrabold text-ink mb-2">Invalid Link</h1>
+          <p className="text-ink-muted mb-6">
             This unsubscribe link is invalid or has expired. Please use the most recent unsubscribe link from an email or update your preferences in your account settings.
           </p>
           <a
             href="/settings"
-            className="inline-block px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition font-medium"
+            className="inline-block px-6 py-3 bg-accent text-white rounded-control hover:bg-accent-hover transition font-semibold"
           >
             Go to Settings
           </a>
@@ -77,10 +77,10 @@ export default async function UnsubscribePage({ params }: UnsubscribePageProps) 
 
   if (!profile) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4">
-        <div className="max-w-md w-full bg-white rounded-lg border border-red-200 p-8 text-center">
-          <h1 className="text-2xl font-bold text-gray-900 mb-2">User Not Found</h1>
-          <p className="text-gray-600">
+      <div className="min-h-screen flex items-center justify-center bg-page px-4">
+        <div className="max-w-md w-full bg-surface rounded-panel border-danger/40 p-8 text-center">
+          <h1 className="font-title text-4xl tracking-tighter font-extrabold text-ink mb-2">User Not Found</h1>
+          <p className="text-ink-muted">
             We couldn&apos;t find a user account associated with this link.
           </p>
         </div>

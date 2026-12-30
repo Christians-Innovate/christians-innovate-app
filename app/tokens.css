@@ -1,0 +1,48 @@
+/*
+ * Design tokens. Every color, font and radius in the app comes from here.
+ * See the catalog with `npm run storybook`.
+ */
+@theme {
+  /* Neutrals */
+  --color-ink: #10163a;
+  --color-ink-muted: #525a7d;
+  --color-page: #edf2ff;
+  --color-surface: #ffffff;
+  --color-rule: #d5dcf0;
+  --color-rule-strong: #7a83a6;
+
+  /* Accent: buttons, links, focus and the main panel */
+  --color-accent: #1f45e0;
+  --color-accent-hover: #1735b3;
+  --color-accent-wash: #dfe9ff;
+
+  /* Community panels, taken from the stained glass */
+  --color-pray: #ffc4de;
+  --color-build: #ffb524;
+
+  /* Red letter: the words of Christ, and nothing else in the interface. */
+  --color-christ: #a8321f;
+
+  /* Status. Always paired with words. Danger is brown because red is reserved. */
+  --color-success: #1a6547;
+  --color-success-wash: #d9f0e4;
+  --color-danger: #7d4a00;
+  --color-danger-wash: #f8ead6;
+  --color-caution-wash: #ffefc7;
+
+  --radius-control: 14px;
+  --radius-panel: 28px;
+
+  --text-scripture: 1.375rem;
+  --text-scripture--line-height: 1.55;
+
+  /* About 65 characters of Newsreader at the scripture size */
+  --container-measure: 38rem;
+}
+
+/* Inline, because next/font defines these variables below :root. */
+@theme inline {
+  --font-ui: var(--font-bricolage), system-ui, sans-serif;
+  --font-title: var(--font-bricolage), system-ui, sans-serif;
+  --font-scripture: var(--font-newsreader), Georgia, serif;
+}

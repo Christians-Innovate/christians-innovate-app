@@ -28,7 +28,7 @@ export default function ForgotPasswordPage() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center p-4 sm:p-8 bg-gray-50">
+    <div className="flex min-h-screen flex-col items-center justify-center p-4 sm:p-8 bg-page">
       <div className="w-full max-w-md">
         {/* Logo */}
         <div className="flex justify-center mb-6 sm:mb-8">
@@ -41,20 +41,20 @@ export default function ForgotPasswordPage() {
           />
         </div>
 
-        <div className="bg-white border rounded-xl shadow-lg p-6 sm:p-8">
+        <div className="bg-surface rounded-panel p-6 sm:p-8">
           {submitted ? (
             /* Success state */
             <div className="text-center">
               <div className="flex justify-center mb-4">
-                <CheckCircle className="h-12 w-12 text-green-500" />
+                <CheckCircle className="h-12 w-12 text-success" />
               </div>
-              <h1 className="text-xl sm:text-2xl font-bold mb-3">Check your inbox</h1>
-              <p className="text-gray-600 text-sm mb-6">
+              <h1 className="font-title text-4xl tracking-tighter font-extrabold mb-3">Check your inbox</h1>
+              <p className="text-ink-muted text-sm mb-6">
                 If an account exists for that email address, you'll receive a password reset link shortly. Check your spam folder if you don't see it.
               </p>
               <Link
                 href="/login"
-                className="inline-flex items-center gap-2 text-blue-600 hover:text-blue-800 font-medium text-sm"
+                className="inline-flex items-center gap-2 text-accent hover:text-accent-hover font-medium text-sm"
               >
                 <ArrowLeft className="h-4 w-4" />
                 Back to login
@@ -64,30 +64,30 @@ export default function ForgotPasswordPage() {
             /* Form state */
             <>
               <div className="mb-6">
-                <h1 className="text-xl sm:text-2xl font-bold text-center mb-2">
+                <h1 className="font-title text-4xl tracking-tighter font-extrabold text-center mb-2">
                   Forgot your password?
                 </h1>
-                <p className="text-gray-600 text-sm text-center">
+                <p className="text-ink-muted text-sm text-center">
                   Enter your email address and we'll send you a link to reset your password.
                 </p>
               </div>
 
               {error && (
-                <div className="p-3 bg-red-50 border border-red-200 rounded-lg text-red-900 text-sm mb-4">
+                <div className="p-3 bg-danger-wash border border-danger/40 rounded-control text-danger text-sm mb-4">
                   {error}
                 </div>
               )}
 
               <form onSubmit={handleSubmit} className="flex flex-col gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                  <label className="block text-sm font-medium text-ink mb-1">
                     Email address
                   </label>
                   <input
                     name="email"
                     type="email"
                     placeholder="your@email.com"
-                    className="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="w-full p-3 border border-rule-strong rounded-control focus-visible:outline-2 focus-visible:outline-accent"
                     required
                     autoFocus
                   />
@@ -96,7 +96,7 @@ export default function ForgotPasswordPage() {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="bg-blue-600 text-white p-3 rounded-lg hover:bg-blue-700 font-medium disabled:opacity-50 flex items-center justify-center gap-2"
+                  className="bg-accent text-white p-3 rounded-control hover:bg-accent-hover font-semibold disabled:opacity-50 flex items-center justify-center gap-2"
                 >
                   {loading && <Loader2 className="h-4 w-4 animate-spin" />}
                   Send Reset Link
@@ -106,7 +106,7 @@ export default function ForgotPasswordPage() {
               <div className="mt-6 text-center">
                 <Link
                   href="/login"
-                  className="inline-flex items-center gap-2 text-sm text-gray-600 hover:text-gray-800"
+                  className="inline-flex items-center gap-2 text-sm text-ink-muted hover:text-ink"
                 >
                   <ArrowLeft className="h-4 w-4" />
                   Back to login

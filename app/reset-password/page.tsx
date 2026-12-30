@@ -39,7 +39,7 @@ export default function ResetPasswordPage() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center p-4 sm:p-8 bg-gray-50">
+    <div className="flex min-h-screen flex-col items-center justify-center p-4 sm:p-8 bg-page">
       <div className="w-full max-w-md">
         {/* Logo */}
         <div className="flex justify-center mb-6 sm:mb-8">
@@ -52,16 +52,16 @@ export default function ResetPasswordPage() {
           />
         </div>
 
-        <div className="bg-white border rounded-xl shadow-lg p-6 sm:p-8">
-          <h1 className="text-xl sm:text-2xl font-bold text-center mb-2">
+        <div className="bg-surface rounded-panel p-6 sm:p-8">
+          <h1 className="font-title text-4xl tracking-tighter font-extrabold text-center mb-2">
             Set a new password
           </h1>
-          <p className="text-gray-600 text-sm text-center mb-6">
+          <p className="text-ink-muted text-sm text-center mb-6">
             Choose a strong password for your Christians Innovate account.
           </p>
 
           {error && (
-            <div className="p-3 bg-red-50 border border-red-200 rounded-lg text-red-900 text-sm mb-4">
+            <div className="p-3 bg-danger-wash border border-danger/40 rounded-control text-danger text-sm mb-4">
               {error}
             </div>
           )}
@@ -69,7 +69,7 @@ export default function ResetPasswordPage() {
           <form onSubmit={handleSubmit} className="flex flex-col gap-4">
             {/* New password */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <label className="block text-sm font-medium text-ink mb-1">
                 New password
               </label>
               <div className="relative">
@@ -79,14 +79,14 @@ export default function ResetPasswordPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Create a strong password"
-                  className="w-full p-3 pr-12 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="w-full p-3 pr-12 border rounded-control focus-visible:outline-2 focus-visible:outline-accent"
                   required
                   autoFocus
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-muted hover:text-ink-muted"
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
                 >
                   {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
@@ -95,7 +95,7 @@ export default function ResetPasswordPage() {
 
               {/* Requirements checklist */}
               {password.length > 0 && (
-                <div className="mt-2 p-3 bg-gray-50 border border-gray-200 rounded-lg space-y-1">
+                <div className="mt-2 p-3 bg-page border border-rule rounded-control space-y-1">
                   {[
                     [rules.minLength, 'At least 8 characters'],
                     [rules.hasUppercase, 'One uppercase letter (A–Z)'],
@@ -105,7 +105,7 @@ export default function ResetPasswordPage() {
                   ].map(([met, label]) => (
                     <div
                       key={label as string}
-                      className={`flex items-center gap-2 text-xs ${met ? 'text-green-600' : 'text-gray-500'}`}
+                      className={`flex items-center gap-2 text-xs ${met ? 'text-success' : 'text-ink-muted'}`}
                     >
                       {met ? <Check className="h-3 w-3 shrink-0" /> : <X className="h-3 w-3 shrink-0" />}
                       {label as string}
@@ -117,7 +117,7 @@ export default function ResetPasswordPage() {
 
             {/* Confirm password */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <label className="block text-sm font-medium text-ink mb-1">
                 Confirm new password
               </label>
               <div className="relative">
@@ -127,33 +127,33 @@ export default function ResetPasswordPage() {
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   placeholder="Re-enter your new password"
-                  className={`w-full p-3 pr-12 border rounded-lg focus:ring-2 focus:border-transparent ${
+                  className={`w-full p-3 pr-12 border rounded-control focus:ring-2 focus:border-transparent ${
                     confirmPassword.length > 0
                       ? passwordsMatch
-                        ? 'border-green-400 focus:ring-green-500'
-                        : 'border-red-400 focus:ring-red-500'
-                      : 'focus:ring-blue-500'
+                        ? 'border-success/40 focus:ring-success'
+                        : 'border-danger/40 focus:ring-danger'
+                      : 'focus:ring-accent'
                   }`}
                   required
                 />
                 <button
                   type="button"
                   onClick={() => setShowConfirm(!showConfirm)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-muted hover:text-ink-muted"
                   aria-label={showConfirm ? 'Hide password' : 'Show password'}
                 >
                   {showConfirm ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
                 </button>
               </div>
               {confirmPassword.length > 0 && !passwordsMatch && (
-                <p className="text-xs text-red-600 mt-1">Passwords do not match.</p>
+                <p className="text-xs text-danger mt-1">Passwords do not match.</p>
               )}
             </div>
 
             <button
               type="submit"
               disabled={loading || !allRulesMet || !passwordsMatch}
-              className="bg-blue-600 text-white p-3 rounded-lg hover:bg-blue-700 font-medium mt-2 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+              className="bg-accent text-white p-3 rounded-control hover:bg-accent-hover font-semibold mt-2 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
             >
               {loading && <Loader2 className="h-4 w-4 animate-spin" />}
               Update Password

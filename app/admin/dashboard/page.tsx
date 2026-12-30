@@ -2,7 +2,7 @@ import { createClient } from '@/utils/supabase/server'
 import { redirect } from 'next/navigation'
 import { getPlanStatistics, getOverallStats } from './actions'
 import { PlanStatsCard, OverallStatsCards } from './stats-cards'
-import { BarChart3, RefreshCw, BookOpen } from 'lucide-react'
+import { RefreshCw } from 'lucide-react'
 
 export default async function AdminDashboardPage() {
   const supabase = await createClient()
@@ -29,7 +29,7 @@ export default async function AdminDashboardPage() {
 
   if (planStatsResult.error) {
     return (
-      <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded">
+      <div className="bg-danger-wash border border-danger/40 text-danger px-4 py-3 rounded">
         Error loading statistics: {planStatsResult.error}
       </div>
     )
@@ -42,17 +42,17 @@ export default async function AdminDashboardPage() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl sm:text-4xl font-bold text-gray-900 mb-2">
-            Admin dashboard
+          <h1 className="font-title text-4xl tracking-tighter font-extrabold text-ink mb-2">
+            Overview
           </h1>
-          <p className="text-sm sm:text-base text-gray-600">
-            Monitor subscriber engagement and reading progress
+          <p className="text-sm sm:text-base text-ink-muted">
+            How members are getting on with their reading plans.
           </p>
         </div>
         <form>
           <button
             type="submit"
-            className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition font-medium"
+            className="inline-flex items-center gap-2 px-4 py-2 bg-accent text-white rounded-control hover:bg-accent-hover transition font-semibold"
           >
             <RefreshCw className="h-4 w-4" />
             <span className="hidden sm:inline">Refresh</span>
@@ -70,18 +70,16 @@ export default async function AdminDashboardPage() {
       {/* Individual Plan Stats */}
       <div>
         <div className="flex items-center gap-2 mb-4">
-          <BarChart3 className="h-6 w-6 text-gray-700" />
-          <h2 className="text-2xl font-bold text-gray-900">Plan Statistics</h2>
+          <h2 className="text-2xl sm:text-3xl tracking-tight font-bold text-ink">By plan</h2>
         </div>
 
         {planStats.length === 0 ? (
-          <div className="bg-white border border-gray-200 rounded-lg p-12 text-center">
-            <BookOpen className="mx-auto h-12 w-12 text-gray-400 mb-4" />
-            <h3 className="text-lg font-medium text-gray-900 mb-2">No reading plans yet</h3>
-            <p className="text-gray-600 mb-4">Create your first reading plan to start tracking engagement.</p>
+          <div className="bg-surface rounded-panel p-12 text-center">
+            <h3 className="text-lg font-medium text-ink mb-2">No reading plans yet</h3>
+            <p className="text-ink-muted mb-4">Create your first reading plan to start tracking engagement.</p>
             <a
               href="/admin/plans"
-              className="inline-flex items-center px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition font-medium"
+              className="inline-flex items-center px-4 py-2 bg-accent text-white rounded-control hover:bg-accent-hover transition font-semibold"
             >
               Create Reading Plan
             </a>
@@ -95,36 +93,9 @@ export default async function AdminDashboardPage() {
         )}
       </div>
 
-      {/* Legend / Help Section */}
-      <div className="bg-blue-50 border border-blue-200 rounded-lg p-6">
-        <h3 className="text-lg font-semibold text-gray-900 mb-3">Understanding the Metrics</h3>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
-          <div>
-            <p className="font-medium text-gray-900 mb-1">📊 Subscribers</p>
-            <p className="text-gray-700">Total number of users subscribed to this plan</p>
-          </div>
-          <div>
-            <p className="font-medium text-gray-900 mb-1">📖 Total Days</p>
-            <p className="text-gray-700">Number of daily readings in this plan</p>
-          </div>
-          <div>
-            <p className="font-medium text-gray-900 mb-1">🔥 Active (7d)</p>
-            <p className="text-gray-700">Users who completed at least one day in the last week</p>
-          </div>
-          <div>
-            <p className="font-medium text-gray-900 mb-1">✅ Up to Date</p>
-            <p className="text-gray-700">Users who have completed ≥80% of available days</p>
-          </div>
-          <div>
-            <p className="font-medium text-gray-900 mb-1">🎯 Avg Progress</p>
-            <p className="text-gray-700">Average completion percentage across all subscribers</p>
-          </div>
-          <div>
-            <p className="font-medium text-gray-900 mb-1">📈 On Track</p>
-            <p className="text-gray-700">Percentage of subscribers who are up to date</p>
-          </div>
-        </div>
-      </div>
+      <p className="text-ink-muted">
+        A reader is up to date when they have finished at least 80% of the days so far.
+      </p>
     </div>
   )
 }

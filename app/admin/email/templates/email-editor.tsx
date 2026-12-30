@@ -69,15 +69,15 @@ export function EmailEditor({ content, onChange }: EmailEditorProps) {
   }
 
   const tabHint: Record<EditorMode, string> = {
-    blocks: 'Drag-and-drop block builder — compose emails visually',
+    blocks: 'Build the email from blocks',
     html: 'Write HTML with inline styles — this is what gets sent',
     preview: 'Exact render of what recipients will see',
   }
 
   return (
-    <div className="border border-gray-200 rounded-lg overflow-hidden">
+    <div className="border border-rule rounded-control overflow-hidden">
       {/* Tab bar */}
-      <div className="bg-gray-100 border-b border-gray-200 p-2 flex items-center gap-2">
+      <div className="bg-accent-wash border-b border-rule p-2 flex items-center gap-2">
         {([
           { id: 'blocks' as const, icon: LayoutGrid, label: 'Blocks' },
           { id: 'html' as const, icon: Code2, label: 'HTML' },
@@ -88,26 +88,26 @@ export function EmailEditor({ content, onChange }: EmailEditorProps) {
             type="button"
             onClick={() => switchMode(tab.id)}
             className={`px-3 py-1.5 text-xs font-medium rounded transition flex items-center gap-1.5 ${mode === tab.id
-              ? 'bg-blue-600 text-white'
-              : 'bg-white text-gray-700 hover:bg-gray-50'
+              ? 'bg-accent text-white'
+              : 'bg-surface text-ink hover:bg-accent-wash'
               }`}
           >
             <tab.icon className="w-3.5 h-3.5" />
             {tab.label}
           </button>
         ))}
-        <span className="text-xs text-gray-500 ml-2">{tabHint[mode]}</span>
+        <span className="text-xs text-ink-muted ml-2">{tabHint[mode]}</span>
       </div>
 
       {/* Warning dialog: switching from HTML to Blocks with non-block HTML */}
       {showHtmlWarning && (
-        <div className="bg-amber-50 border-b border-amber-200 p-4 flex items-start gap-3">
-          <AlertTriangle className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
+        <div className="bg-caution-wash border-b border-danger/40 p-4 flex items-start gap-3">
+          <AlertTriangle className="w-5 h-5 text-danger flex-shrink-0 mt-0.5" />
           <div className="flex-1">
-            <p className="text-sm font-medium text-amber-800">
+            <p className="text-sm font-medium text-danger">
               This HTML wasn&apos;t created with the block builder
             </p>
-            <p className="text-xs text-amber-700 mt-1">
+            <p className="text-xs text-danger mt-1">
               Switching to Blocks mode will start a fresh canvas. Your current
               HTML is preserved in the HTML tab.
             </p>
@@ -115,14 +115,14 @@ export function EmailEditor({ content, onChange }: EmailEditorProps) {
               <button
                 type="button"
                 onClick={confirmSwitchToBlocks}
-                className="px-3 py-1.5 text-xs font-medium bg-amber-600 text-white rounded hover:bg-amber-700 transition"
+                className="px-3 py-1.5 text-xs font-medium bg-danger text-white rounded-control hover:opacity-90 transition"
               >
                 Switch to Blocks anyway
               </button>
               <button
                 type="button"
                 onClick={() => setShowHtmlWarning(false)}
-                className="px-3 py-1.5 text-xs font-medium bg-white text-gray-700 rounded border border-gray-300 hover:bg-gray-50 transition"
+                className="px-3 py-1.5 text-xs font-medium bg-surface text-ink rounded-control border border-rule-strong hover:bg-accent-wash transition"
               >
                 Stay in HTML
               </button>
@@ -140,15 +140,15 @@ export function EmailEditor({ content, onChange }: EmailEditorProps) {
         <textarea
           value={rawHtml}
           onChange={(e) => handleChange(e.target.value)}
-          className="w-full min-h-[400px] p-4 font-mono text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 resize-y bg-white"
+          className="w-full min-h-[400px] p-4 font-mono text-sm focus:outline-none focus:ring-2 focus:ring-accent resize-y bg-surface"
           placeholder="Enter HTML with inline styles..."
           spellCheck={false}
         />
       )}
 
       {mode === 'preview' && (
-        <div className="bg-gray-50 p-4">
-          <div className="bg-white rounded border border-gray-200 overflow-hidden">
+        <div className="bg-page p-4">
+          <div className="bg-surface rounded-panel overflow-hidden">
             <iframe
               ref={iframeRef}
               srcDoc={rawHtml}

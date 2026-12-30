@@ -42,27 +42,27 @@ export default async function EditTemplatePage({ params }: EditTemplatePageProps
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 py-8">
+    <div className="max-w-7xl">
       <Link
         href="/admin/email/templates"
-        className="inline-flex items-center gap-2 text-sm text-gray-600 hover:text-blue-600 transition mb-4"
+        className="inline-flex items-center gap-2 text-sm text-ink-muted hover:text-accent-hover transition mb-4"
       >
         <ChevronLeft className="w-4 h-4" />
         Back to Templates
       </Link>
 
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-gray-900">
+        <h1 className="font-title text-4xl tracking-tighter font-extrabold text-ink">
           Edit: {template.name}
         </h1>
-        <p className="mt-2 text-gray-600">
-          <span className="font-mono text-sm bg-gray-100 px-2 py-0.5 rounded">
+        <p className="mt-2 text-ink-muted">
+          <span className="font-mono text-sm bg-accent-wash px-2 py-0.5 rounded">
             {template.template_key}
           </span>
         </p>
       </div>
 
-      <div className="bg-white border border-gray-200 rounded-lg p-6">
+      <div className="bg-surface rounded-panel p-6">
         <TemplateForm template={template} action={updateTemplate} />
       </div>
     </div>

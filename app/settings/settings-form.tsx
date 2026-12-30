@@ -277,8 +277,8 @@ export function SettingsForm({ user, profile }: SettingsFormProps) {
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
       {/* Avatar Section */}
-      <div className="bg-white border border-gray-200 rounded-lg p-6 sm:p-8 shadow-sm">
-        <h2 className="text-lg font-semibold text-gray-900 mb-4">Profile Picture</h2>
+      <div className="bg-surface rounded-panel p-6 sm:p-8">
+        <h2 className="text-lg font-semibold text-ink mb-4">Profile Picture</h2>
 
         <div className="flex items-center gap-6">
           {/* Avatar Display */}
@@ -289,10 +289,10 @@ export function SettingsForm({ user, profile }: SettingsFormProps) {
                 alt="Avatar"
                 width={96}
                 height={96}
-                className="w-24 h-24 rounded-full object-cover border-4 border-gray-100"
+                className="w-24 h-24 rounded-full object-cover border-4 border-rule"
               />
             ) : (
-              <div className="w-24 h-24 rounded-full bg-blue-500 flex items-center justify-center text-white text-2xl font-semibold border-4 border-gray-100">
+              <div className="w-24 h-24 rounded-full bg-accent flex items-center justify-center text-white text-2xl font-semibold border-4 border-rule">
                 {getInitials(fullName)}
               </div>
             )}
@@ -302,7 +302,7 @@ export function SettingsForm({ user, profile }: SettingsFormProps) {
           <div>
             <label
               htmlFor="avatar-upload"
-              className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 cursor-pointer font-medium disabled:opacity-50"
+              className="inline-flex items-center gap-2 px-4 py-2 bg-accent text-white rounded-control hover:bg-accent-hover cursor-pointer font-semibold disabled:opacity-50"
             >
               {uploading ? (
                 <>
@@ -324,18 +324,18 @@ export function SettingsForm({ user, profile }: SettingsFormProps) {
               disabled={uploading}
               className="hidden"
             />
-            <p className="text-xs text-gray-500 mt-2">JPG, PNG or GIF. Max 5MB.</p>
+            <p className="text-xs text-ink-muted mt-2">JPG, PNG or GIF. Max 5MB.</p>
           </div>
         </div>
       </div>
 
       {/* Profile Information */}
-      <div className="bg-white border border-gray-200 rounded-lg p-6 sm:p-8 shadow-sm">
-        <h2 className="text-lg font-semibold text-gray-900 mb-4">Profile Information</h2>
+      <div className="bg-surface rounded-panel p-6 sm:p-8">
+        <h2 className="text-lg font-semibold text-ink mb-4">Profile Information</h2>
 
         <div className="space-y-4">
           <div>
-            <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-1">
+            <label htmlFor="email" className="block text-sm font-medium text-ink mb-1">
               Email
             </label>
             <input
@@ -343,14 +343,14 @@ export function SettingsForm({ user, profile }: SettingsFormProps) {
               type="email"
               value={user.email || ''}
               disabled
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg bg-gray-50 text-gray-500 cursor-not-allowed"
+              className="w-full px-4 py-2 border border-rule-strong rounded-control bg-page text-ink-muted cursor-not-allowed"
             />
-            <p className="text-xs text-gray-500 mt-1">
+            <p className="text-xs text-ink-muted mt-1">
               To change your email address, use the{' '}
               <button
                 type="button"
                 onClick={() => document.getElementById('change-email-section')?.scrollIntoView({ behavior: 'smooth' })}
-                className="text-blue-600 hover:underline"
+                className="text-accent hover:underline"
               >
                 Email Address section
               </button>{' '}
@@ -359,7 +359,7 @@ export function SettingsForm({ user, profile }: SettingsFormProps) {
           </div>
 
           <div>
-            <label htmlFor="fullName" className="block text-sm font-medium text-gray-700 mb-1">
+            <label htmlFor="fullName" className="block text-sm font-medium text-ink mb-1">
               Full Name
             </label>
             <input
@@ -368,12 +368,12 @@ export function SettingsForm({ user, profile }: SettingsFormProps) {
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
               placeholder="Enter your full name"
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="w-full px-4 py-2 border border-rule-strong rounded-control focus-visible:outline-2 focus-visible:outline-accent"
             />
           </div>
 
           <div>
-            <label htmlFor="bio" className="block text-sm font-medium text-gray-700 mb-1">
+            <label htmlFor="bio" className="block text-sm font-medium text-ink mb-1">
               Bio
             </label>
             <textarea
@@ -382,19 +382,19 @@ export function SettingsForm({ user, profile }: SettingsFormProps) {
               onChange={(e) => setBio(e.target.value)}
               placeholder="Tell us about yourself..."
               rows={4}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"
+              className="w-full px-4 py-2 border border-rule-strong rounded-control focus-visible:outline-2 focus-visible:outline-accent resize-none"
             />
           </div>
         </div>
 
         {/* Skills & Interests */}
-        <div className="bg-white border border-gray-200 rounded-lg p-6 sm:p-8 shadow-sm">
-          <h2 className="text-lg font-semibold text-gray-900 mb-4">Skills & Interests</h2>
+        <div className="bg-surface rounded-panel p-6 sm:p-8">
+          <h2 className="text-lg font-semibold text-ink mb-4">Skills & Interests</h2>
 
           <div className="space-y-6">
             {/* Skills */}
             <div>
-              <label htmlFor="skills" className="block text-sm font-medium text-gray-700 mb-1">
+              <label htmlFor="skills" className="block text-sm font-medium text-ink mb-1">
                 Skills
               </label>
               <div className="flex gap-2 mb-2">
@@ -413,7 +413,7 @@ export function SettingsForm({ user, profile }: SettingsFormProps) {
                     }
                   }}
                   placeholder="Add a skill and press Enter"
-                  className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="flex-1 px-4 py-2 border border-rule-strong rounded-control focus-visible:outline-2 focus-visible:outline-accent"
                 />
                 <button
                   type="button"
@@ -423,7 +423,7 @@ export function SettingsForm({ user, profile }: SettingsFormProps) {
                       setSkillInput('')
                     }
                   }}
-                  className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium"
+                  className="px-4 py-2 bg-accent text-white rounded-control hover:bg-accent-hover font-semibold"
                 >
                   Add
                 </button>
@@ -432,13 +432,13 @@ export function SettingsForm({ user, profile }: SettingsFormProps) {
                 {skills.map((skill, index) => (
                   <span
                     key={index}
-                    className="inline-flex items-center gap-1 px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm"
+                    className="inline-flex items-center gap-1 px-3 py-1 bg-accent-wash text-accent-hover rounded-full text-sm"
                   >
                     {skill}
                     <button
                       type="button"
                       onClick={() => setSkills(skills.filter((_, i) => i !== index))}
-                      className="hover:text-blue-900"
+                      className="hover:text-accent-hover"
                     >
                       ×
                     </button>
@@ -449,7 +449,7 @@ export function SettingsForm({ user, profile }: SettingsFormProps) {
 
             {/* Interests */}
             <div>
-              <label htmlFor="interests" className="block text-sm font-medium text-gray-700 mb-1">
+              <label htmlFor="interests" className="block text-sm font-medium text-ink mb-1">
                 Interests
               </label>
               <div className="flex gap-2 mb-2">
@@ -468,7 +468,7 @@ export function SettingsForm({ user, profile }: SettingsFormProps) {
                     }
                   }}
                   placeholder="Add an interest and press Enter"
-                  className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="flex-1 px-4 py-2 border border-rule-strong rounded-control focus-visible:outline-2 focus-visible:outline-accent"
                 />
                 <button
                   type="button"
@@ -478,7 +478,7 @@ export function SettingsForm({ user, profile }: SettingsFormProps) {
                       setInterestInput('')
                     }
                   }}
-                  className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium"
+                  className="px-4 py-2 bg-accent text-white rounded-control hover:bg-accent-hover font-semibold"
                 >
                   Add
                 </button>
@@ -487,13 +487,13 @@ export function SettingsForm({ user, profile }: SettingsFormProps) {
                 {interests.map((interest, index) => (
                   <span
                     key={index}
-                    className="inline-flex items-center gap-1 px-3 py-1 bg-green-100 text-green-800 rounded-full text-sm"
+                    className="inline-flex items-center gap-1 px-3 py-1 bg-accent-wash text-accent rounded-full text-sm"
                   >
                     {interest}
                     <button
                       type="button"
                       onClick={() => setInterests(interests.filter((_, i) => i !== index))}
-                      className="hover:text-green-900"
+                      className="hover:text-success"
                     >
                       ×
                     </button>
@@ -505,9 +505,9 @@ export function SettingsForm({ user, profile }: SettingsFormProps) {
         </div>
 
         {/* Partnership Preferences */}
-        <div className="bg-white border border-gray-200 rounded-lg p-6 sm:p-8 shadow-sm">
-          <h2 className="text-lg font-semibold text-gray-900 mb-4">Looking For</h2>
-          <p className="text-sm text-gray-600 mb-4">Let others know what type of partnerships you're interested in</p>
+        <div className="bg-surface rounded-panel p-6 sm:p-8">
+          <h2 className="text-lg font-semibold text-ink mb-4">Looking For</h2>
+          <p className="text-sm text-ink-muted mb-4">Let others know what type of partnerships you're interested in</p>
 
           <div className="space-y-4">
             <label className="flex items-start gap-3 cursor-pointer group">
@@ -515,11 +515,11 @@ export function SettingsForm({ user, profile }: SettingsFormProps) {
                 type="checkbox"
                 checked={lookingForBusinessPartner}
                 onChange={(e) => setLookingForBusinessPartner(e.target.checked)}
-                className="mt-1 h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                className="mt-1 h-4 w-4 text-accent border-rule-strong rounded focus:ring-accent"
               />
               <div className="flex-1">
-                <p className="font-medium text-gray-900 group-hover:text-blue-600 transition">Business Partners</p>
-                <p className="text-sm text-gray-500">I'm open to business collaboration and partnership opportunities</p>
+                <p className="font-medium text-ink group-hover:text-accent-hover transition">Business Partners</p>
+                <p className="text-sm text-ink-muted">I'm open to business collaboration and partnership opportunities</p>
               </div>
             </label>
 
@@ -528,11 +528,11 @@ export function SettingsForm({ user, profile }: SettingsFormProps) {
                 type="checkbox"
                 checked={lookingForAccountabilityPartner}
                 onChange={(e) => setLookingForAccountabilityPartner(e.target.checked)}
-                className="mt-1 h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                className="mt-1 h-4 w-4 text-accent border-rule-strong rounded focus:ring-accent"
               />
               <div className="flex-1">
-                <p className="font-medium text-gray-900 group-hover:text-blue-600 transition">Accountability Partners</p>
-                <p className="text-sm text-gray-500">I'm looking for someone to help keep me accountable in my faith and goals</p>
+                <p className="font-medium text-ink group-hover:text-accent-hover transition">Accountability Partners</p>
+                <p className="text-sm text-ink-muted">I'm looking for someone to help keep me accountable in my faith and goals</p>
               </div>
             </label>
           </div>
@@ -540,13 +540,13 @@ export function SettingsForm({ user, profile }: SettingsFormProps) {
       </div>
 
       {/* Social Media & Website */}
-      <div className="bg-white border border-gray-200 rounded-lg p-6 sm:p-8 shadow-sm">
-        <h2 className="text-lg font-semibold text-gray-900 mb-4">Social Media & Website</h2>
-        <p className="text-sm text-gray-600 mb-4">Add your social media profiles and website</p>
+      <div className="bg-surface rounded-panel p-6 sm:p-8">
+        <h2 className="text-lg font-semibold text-ink mb-4">Social Media & Website</h2>
+        <p className="text-sm text-ink-muted mb-4">Add your social media profiles and website</p>
 
         <div className="space-y-4">
           <div>
-            <label htmlFor="linkedinUrl" className="block text-sm font-medium text-gray-700 mb-1">
+            <label htmlFor="linkedinUrl" className="block text-sm font-medium text-ink mb-1">
               LinkedIn URL
             </label>
             <input
@@ -555,12 +555,12 @@ export function SettingsForm({ user, profile }: SettingsFormProps) {
               value={linkedinUrl}
               onChange={(e) => setLinkedinUrl(e.target.value)}
               placeholder="https://linkedin.com/in/yourprofile"
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="w-full px-4 py-2 border border-rule-strong rounded-control focus-visible:outline-2 focus-visible:outline-accent"
             />
           </div>
 
           <div>
-            <label htmlFor="facebookUrl" className="block text-sm font-medium text-gray-700 mb-1">
+            <label htmlFor="facebookUrl" className="block text-sm font-medium text-ink mb-1">
               Facebook URL
             </label>
             <input
@@ -569,12 +569,12 @@ export function SettingsForm({ user, profile }: SettingsFormProps) {
               value={facebookUrl}
               onChange={(e) => setFacebookUrl(e.target.value)}
               placeholder="https://facebook.com/yourprofile"
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="w-full px-4 py-2 border border-rule-strong rounded-control focus-visible:outline-2 focus-visible:outline-accent"
             />
           </div>
 
           <div>
-            <label htmlFor="twitterUrl" className="block text-sm font-medium text-gray-700 mb-1">
+            <label htmlFor="twitterUrl" className="block text-sm font-medium text-ink mb-1">
               Twitter/X URL
             </label>
             <input
@@ -583,12 +583,12 @@ export function SettingsForm({ user, profile }: SettingsFormProps) {
               value={twitterUrl}
               onChange={(e) => setTwitterUrl(e.target.value)}
               placeholder="https://twitter.com/yourhandle"
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="w-full px-4 py-2 border border-rule-strong rounded-control focus-visible:outline-2 focus-visible:outline-accent"
             />
           </div>
 
           <div>
-            <label htmlFor="websiteUrl" className="block text-sm font-medium text-gray-700 mb-1">
+            <label htmlFor="websiteUrl" className="block text-sm font-medium text-ink mb-1">
               Website URL
             </label>
             <input
@@ -597,16 +597,16 @@ export function SettingsForm({ user, profile }: SettingsFormProps) {
               value={websiteUrl}
               onChange={(e) => setWebsiteUrl(e.target.value)}
               placeholder="https://yourwebsite.com"
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="w-full px-4 py-2 border border-rule-strong rounded-control focus-visible:outline-2 focus-visible:outline-accent"
             />
           </div>
         </div>
       </div>
 
       {/* Email Notifications */}
-      <div className="bg-white border border-gray-200 rounded-lg p-6 sm:p-8 shadow-sm">
-        <h2 className="text-lg font-semibold text-gray-900 mb-4">Email Notifications</h2>
-        <p className="text-sm text-gray-600 mb-4">Manage your email notification preferences</p>
+      <div className="bg-surface rounded-panel p-6 sm:p-8">
+        <h2 className="text-lg font-semibold text-ink mb-4">Email Notifications</h2>
+        <p className="text-sm text-ink-muted mb-4">Manage your email notification preferences</p>
 
         <div className="space-y-4">
           <label className="flex items-start gap-3 cursor-pointer group">
@@ -623,26 +623,26 @@ export function SettingsForm({ user, profile }: SettingsFormProps) {
                   setWeeklyDigestEnabled(false)
                 }
               }}
-              className="mt-1 h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+              className="mt-1 h-4 w-4 text-accent border-rule-strong rounded focus:ring-accent"
             />
             <div className="flex-1">
-              <p className="font-semibold text-gray-900 group-hover:text-blue-600 transition">Enable Email Notifications</p>
-              <p className="text-sm text-gray-500">Master toggle for all email notifications from Christians Innovate</p>
+              <p className="font-semibold text-ink group-hover:text-accent-hover transition">Enable Email Notifications</p>
+              <p className="text-sm text-ink-muted">Master toggle for all email notifications from Christians Innovate</p>
             </div>
           </label>
 
-          <div className={`ml-7 pl-4 border-l-2 ${emailNotificationsEnabled ? 'border-blue-500' : 'border-gray-300 opacity-50'} space-y-4`}>
+          <div className={`ml-7 pl-4 border-l-2 ${emailNotificationsEnabled ? 'border-accent' : 'border-rule-strong opacity-50'} space-y-4`}>
             <label className={`flex items-start gap-3 ${emailNotificationsEnabled ? 'cursor-pointer' : 'cursor-not-allowed'} group`}>
               <input
                 type="checkbox"
                 checked={dailyReminderEnabled && emailNotificationsEnabled}
                 onChange={(e) => setDailyReminderEnabled(e.target.checked)}
                 disabled={!emailNotificationsEnabled}
-                className="mt-1 h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500 disabled:opacity-50"
+                className="mt-1 h-4 w-4 text-accent border-rule-strong rounded focus:ring-accent disabled:opacity-50"
               />
               <div className="flex-1">
-                <p className="font-medium text-gray-900 group-hover:text-blue-600 transition">Daily Reading Reminders</p>
-                <p className="text-sm text-gray-500">Get daily reminders for your Bible reading plan (sent at 8am UTC)</p>
+                <p className="font-medium text-ink group-hover:text-accent-hover transition">Daily Reading Reminders</p>
+                <p className="text-sm text-ink-muted">Get daily reminders for your Bible reading plan (sent at 8am UTC)</p>
               </div>
             </label>
 
@@ -652,11 +652,11 @@ export function SettingsForm({ user, profile }: SettingsFormProps) {
                 checked={meetingReminderEnabled && emailNotificationsEnabled}
                 onChange={(e) => setMeetingReminderEnabled(e.target.checked)}
                 disabled={!emailNotificationsEnabled}
-                className="mt-1 h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500 disabled:opacity-50"
+                className="mt-1 h-4 w-4 text-accent border-rule-strong rounded focus:ring-accent disabled:opacity-50"
               />
               <div className="flex-1">
-                <p className="font-medium text-gray-900 group-hover:text-blue-600 transition">Meeting Reminders</p>
-                <p className="text-sm text-gray-500">Receive reminders about upcoming community meetings (sent day before)</p>
+                <p className="font-medium text-ink group-hover:text-accent-hover transition">Meeting Reminders</p>
+                <p className="text-sm text-ink-muted">Receive reminders about upcoming community meetings (sent day before)</p>
               </div>
             </label>
 
@@ -666,11 +666,11 @@ export function SettingsForm({ user, profile }: SettingsFormProps) {
                 checked={weeklyDigestEnabled && emailNotificationsEnabled}
                 onChange={(e) => setWeeklyDigestEnabled(e.target.checked)}
                 disabled={!emailNotificationsEnabled}
-                className="mt-1 h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500 disabled:opacity-50"
+                className="mt-1 h-4 w-4 text-accent border-rule-strong rounded focus:ring-accent disabled:opacity-50"
               />
               <div className="flex-1">
-                <p className="font-medium text-gray-900 group-hover:text-blue-600 transition">Weekly Digest</p>
-                <p className="text-sm text-gray-500">Weekly summary of community activity and upcoming events (sent Mondays)</p>
+                <p className="font-medium text-ink group-hover:text-accent-hover transition">Weekly Digest</p>
+                <p className="text-sm text-ink-muted">Weekly summary of community activity and upcoming events (sent Mondays)</p>
               </div>
             </label>
           </div>
@@ -678,9 +678,9 @@ export function SettingsForm({ user, profile }: SettingsFormProps) {
       </div>
 
       {/* Newsletter Preferences */}
-      <div className="bg-white border border-gray-200 rounded-lg p-6 sm:p-8 shadow-sm">
-        <h2 className="text-lg font-semibold text-gray-900 mb-4">Newsletter Preferences</h2>
-        <p className="text-sm text-gray-600 mb-4">Choose which updates you'd like to receive from us</p>
+      <div className="bg-surface rounded-panel p-6 sm:p-8">
+        <h2 className="text-lg font-semibold text-ink mb-4">Newsletter Preferences</h2>
+        <p className="text-sm text-ink-muted mb-4">Choose which updates you'd like to receive from us</p>
 
         <div className="space-y-4">
           <label className="flex items-start gap-3 cursor-pointer group">
@@ -688,11 +688,11 @@ export function SettingsForm({ user, profile }: SettingsFormProps) {
               type="checkbox"
               checked={ciUpdates}
               onChange={(e) => setCiUpdates(e.target.checked)}
-              className="mt-1 h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+              className="mt-1 h-4 w-4 text-accent border-rule-strong rounded focus:ring-accent"
             />
             <div className="flex-1">
-              <p className="font-medium text-gray-900 group-hover:text-blue-600 transition">CI Updates</p>
-              <p className="text-sm text-gray-500">Receive updates about Christians Innovate community and events</p>
+              <p className="font-medium text-ink group-hover:text-accent-hover transition">CI Updates</p>
+              <p className="text-sm text-ink-muted">Receive updates about Christians Innovate community and events</p>
             </div>
           </label>
 
@@ -701,11 +701,11 @@ export function SettingsForm({ user, profile }: SettingsFormProps) {
               type="checkbox"
               checked={bibleYear}
               onChange={(e) => setBibleYear(e.target.checked)}
-              className="mt-1 h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+              className="mt-1 h-4 w-4 text-accent border-rule-strong rounded focus:ring-accent"
             />
             <div className="flex-1">
-              <p className="font-medium text-gray-900 group-hover:text-blue-600 transition">Bible in a Year</p>
-              <p className="text-sm text-gray-500">Get reminders and updates for Bible reading plans</p>
+              <p className="font-medium text-ink group-hover:text-accent-hover transition">Bible in a Year</p>
+              <p className="text-sm text-ink-muted">Get reminders and updates for Bible reading plans</p>
             </div>
           </label>
 
@@ -714,37 +714,38 @@ export function SettingsForm({ user, profile }: SettingsFormProps) {
               type="checkbox"
               checked={skillShare}
               onChange={(e) => setSkillShare(e.target.checked)}
-              className="mt-1 h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+              className="mt-1 h-4 w-4 text-accent border-rule-strong rounded focus:ring-accent"
             />
             <div className="flex-1">
-              <p className="font-medium text-gray-900 group-hover:text-blue-600 transition">Skill Share</p>
-              <p className="text-sm text-gray-500">Receive notifications about skill-sharing opportunities and workshops</p>
+              <p className="font-medium text-ink group-hover:text-accent-hover transition">Skill Share</p>
+              <p className="text-sm text-ink-muted">Receive notifications about skill-sharing opportunities and workshops</p>
             </div>
           </label>
         </div>
       </div>
 
       {/* Change Password */}
-      <div className="bg-white border border-gray-200 rounded-lg p-6 sm:p-8 shadow-sm">
-        <h2 className="text-lg font-semibold text-gray-900 mb-1">Change Password</h2>
-        <p className="text-sm text-gray-600 mb-4">Update the password for your Christians Innovate account.</p>
+      <div className="bg-surface rounded-panel p-6 sm:p-8">
+        <h2 className="text-lg font-semibold text-ink mb-1">Change Password</h2>
+        <p className="text-sm text-ink-muted mb-4">Update the password for your Christians Innovate account.</p>
 
         <form onSubmit={handlePasswordChange} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Current password</label>
+            <label className="block text-sm font-medium text-ink mb-1">Current password</label>
             <div className="relative">
               <input
                 type={showCurrentPassword ? 'text' : 'password'}
                 value={currentPassword}
                 onChange={(e) => setCurrentPassword(e.target.value)}
                 placeholder="Enter your current password"
-                className="w-full px-4 py-2 pr-12 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="w-full px-4 py-2 pr-12 border border-rule-strong rounded-control focus-visible:outline-2 focus-visible:outline-accent"
                 required
               />
               <button
                 type="button"
                 onClick={() => setShowCurrentPassword(!showCurrentPassword)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                aria-label={showCurrentPassword ? 'Hide current password' : 'Show current password'}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-muted hover:text-ink-muted"
               >
                 {showCurrentPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </button>
@@ -752,26 +753,27 @@ export function SettingsForm({ user, profile }: SettingsFormProps) {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">New password</label>
+            <label className="block text-sm font-medium text-ink mb-1">New password</label>
             <div className="relative">
               <input
                 type={showNewPassword ? 'text' : 'password'}
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
                 placeholder="Create a new password"
-                className="w-full px-4 py-2 pr-12 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="w-full px-4 py-2 pr-12 border border-rule-strong rounded-control focus-visible:outline-2 focus-visible:outline-accent"
                 required
               />
               <button
                 type="button"
                 onClick={() => setShowNewPassword(!showNewPassword)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                aria-label={showNewPassword ? 'Hide new password' : 'Show new password'}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-muted hover:text-ink-muted"
               >
                 {showNewPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </button>
             </div>
             {newPassword.length > 0 && (
-              <div className="mt-2 p-3 bg-gray-50 border border-gray-200 rounded-lg space-y-1">
+              <div className="mt-2 p-3 bg-page border border-rule rounded-control space-y-1">
                 {([
                   [passwordRules.minLength, 'At least 8 characters'],
                   [passwordRules.hasUppercase, 'One uppercase letter'],
@@ -779,7 +781,7 @@ export function SettingsForm({ user, profile }: SettingsFormProps) {
                   [passwordRules.hasNumber, 'One number'],
                   [passwordRules.hasSpecial, 'One special character'],
                 ] as [boolean, string][]).map(([met, label]) => (
-                  <div key={label} className={`flex items-center gap-2 text-xs ${met ? 'text-green-600' : 'text-gray-500'}`}>
+                  <div key={label} className={`flex items-center gap-2 text-xs ${met ? 'text-success' : 'text-ink-muted'}`}>
                     {met ? <Check className="h-3 w-3 shrink-0" /> : <X className="h-3 w-3 shrink-0" />}
                     {label}
                   </div>
@@ -789,28 +791,28 @@ export function SettingsForm({ user, profile }: SettingsFormProps) {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Confirm new password</label>
+            <label className="block text-sm font-medium text-ink mb-1">Confirm new password</label>
             <input
               type="password"
               value={confirmNewPassword}
               onChange={(e) => setConfirmNewPassword(e.target.value)}
               placeholder="Re-enter your new password"
-              className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:border-transparent ${
+              className={`w-full px-4 py-2 border rounded-control focus:ring-2 focus:border-transparent ${
                 confirmNewPassword.length > 0
                   ? passwordsMatch
-                    ? 'border-green-400 focus:ring-green-500'
-                    : 'border-red-400 focus:ring-red-500'
-                  : 'border-gray-300 focus:ring-blue-500'
+                    ? 'border-success/40 focus:ring-success'
+                    : 'border-danger/40 focus:ring-danger'
+                  : 'border-rule-strong focus:ring-accent'
               }`}
               required
             />
             {confirmNewPassword.length > 0 && !passwordsMatch && (
-              <p className="text-xs text-red-600 mt-1">Passwords do not match.</p>
+              <p className="text-xs text-danger mt-1">Passwords do not match.</p>
             )}
           </div>
 
           {passwordMessage && (
-            <div className={`p-3 rounded-lg text-sm ${passwordMessage.type === 'success' ? 'bg-green-50 text-green-800 border border-green-200' : 'bg-red-50 text-red-800 border border-red-200'}`}>
+            <div className={`p-3 rounded-control text-sm ${passwordMessage.type === 'success' ? 'bg-success-wash text-success border border-success/40' : 'bg-danger-wash text-danger border border-danger/40'}`}>
               {passwordMessage.text}
             </div>
           )}
@@ -819,7 +821,7 @@ export function SettingsForm({ user, profile }: SettingsFormProps) {
             <button
               type="submit"
               disabled={changingPassword || !currentPassword || !allPasswordRulesMet || !passwordsMatch}
-              className="px-5 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 text-sm"
+              className="px-5 py-2 bg-accent text-white rounded-control hover:bg-accent-hover font-semibold disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 text-sm"
             >
               {changingPassword && <Loader2 className="h-4 w-4 animate-spin" />}
               Update Password
@@ -829,37 +831,38 @@ export function SettingsForm({ user, profile }: SettingsFormProps) {
       </div>
 
       {/* Change Email */}
-      <div id="change-email-section" className="bg-white border border-gray-200 rounded-lg p-6 sm:p-8 shadow-sm">
-        <h2 className="text-lg font-semibold text-gray-900 mb-1">Email Address</h2>
-        <p className="text-sm text-gray-600 mb-4">
+      <div id="change-email-section" className="bg-surface rounded-panel p-6 sm:p-8">
+        <h2 className="text-lg font-semibold text-ink mb-1">Email Address</h2>
+        <p className="text-sm text-ink-muted mb-4">
           Update the email address associated with your account. We'll send a confirmation link to the new address before making the change.
         </p>
 
         <form onSubmit={handleEmailChange} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Current email</label>
+            <label className="block text-sm font-medium text-ink mb-1">Current email</label>
             <input
+                aria-label="Current email address"
               type="email"
               value={user.email || ''}
               disabled
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg bg-gray-50 text-gray-500 cursor-not-allowed"
+              className="w-full px-4 py-2 border border-rule-strong rounded-control bg-page text-ink-muted cursor-not-allowed"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">New email address</label>
+            <label className="block text-sm font-medium text-ink mb-1">New email address</label>
             <input
               type="email"
               value={newEmail}
               onChange={(e) => setNewEmail(e.target.value)}
               placeholder="your-new@email.com"
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="w-full px-4 py-2 border border-rule-strong rounded-control focus-visible:outline-2 focus-visible:outline-accent"
               required
             />
           </div>
 
           {emailMessage && (
-            <div className={`p-3 rounded-lg text-sm ${emailMessage.type === 'success' ? 'bg-green-50 text-green-800 border border-green-200' : 'bg-red-50 text-red-800 border border-red-200'}`}>
+            <div className={`p-3 rounded-control text-sm ${emailMessage.type === 'success' ? 'bg-success-wash text-success border border-success/40' : 'bg-danger-wash text-danger border border-danger/40'}`}>
               {emailMessage.text}
             </div>
           )}
@@ -868,7 +871,7 @@ export function SettingsForm({ user, profile }: SettingsFormProps) {
             <button
               type="submit"
               disabled={changingEmail || !newEmail}
-              className="px-5 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 text-sm"
+              className="px-5 py-2 bg-accent text-white rounded-control hover:bg-accent-hover font-semibold disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 text-sm"
             >
               {changingEmail && <Loader2 className="h-4 w-4 animate-spin" />}
               Send Confirmation
@@ -880,9 +883,9 @@ export function SettingsForm({ user, profile }: SettingsFormProps) {
       {/* Message */}
       {message && (
         <div
-          className={`p-4 rounded-lg ${message.type === 'success'
-            ? 'bg-green-50 text-green-800 border border-green-200'
-            : 'bg-red-50 text-red-800 border border-red-200'
+          className={`p-4 rounded-control ${message.type === 'success'
+            ? 'bg-success-wash text-success border border-success/40'
+            : 'bg-danger-wash text-danger border border-danger/40'
             }`}
         >
           {message.text}
@@ -894,7 +897,7 @@ export function SettingsForm({ user, profile }: SettingsFormProps) {
         <button
           type="submit"
           disabled={saving}
-          className="inline-flex items-center gap-2 px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed font-medium"
+          className="inline-flex items-center gap-2 px-6 py-3 bg-accent text-white rounded-control hover:bg-accent-hover disabled:opacity-50 disabled:cursor-not-allowed font-semibold"
         >
           {saving ? (
             <>

@@ -58,23 +58,23 @@ export function SubscribersModal({ planId, planTitle, isOpen, onClose }: Subscri
   }
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
-      <div className="bg-white rounded-lg shadow-xl max-w-4xl w-full max-h-[90vh] overflow-hidden flex flex-col">
+    <div className="fixed inset-0 bg-ink/60 z-50 flex items-center justify-center p-4">
+      <div className="bg-surface rounded-panel shadow-xl max-w-4xl w-full max-h-[90vh] overflow-hidden flex flex-col">
         {/* Header */}
-        <div className="px-6 py-4 border-b border-gray-200 bg-gradient-to-r from-blue-50 to-indigo-50">
+        <div className="px-6 py-4 border-b border-rule bg-accent-wash">
           <div className="flex items-start justify-between">
             <div>
-              <h2 className="text-xl font-bold text-gray-900">{planTitle}</h2>
-              <p className="text-sm text-gray-600 mt-1">
+              <h2 className="text-xl font-bold text-ink">{planTitle}</h2>
+              <p className="text-sm text-ink-muted mt-1">
                 {subscribers.length} {subscribers.length === 1 ? 'subscriber' : 'subscribers'}
               </p>
             </div>
             <button
               onClick={onClose}
-              className="p-2 hover:bg-gray-100 rounded-lg transition"
+              className="p-2 hover:bg-accent-wash rounded-control transition"
               aria-label="Close modal"
             >
-              <X className="h-5 w-5 text-gray-500" />
+              <X className="h-5 w-5 text-ink-muted" />
             </button>
           </div>
         </div>
@@ -83,24 +83,24 @@ export function SubscribersModal({ planId, planTitle, isOpen, onClose }: Subscri
         <div className="flex-1 overflow-y-auto p-6">
           {loading ? (
             <div className="flex items-center justify-center py-12">
-              <Loader2 className="h-8 w-8 text-blue-600 animate-spin" />
+              <Loader2 className="h-8 w-8 text-accent animate-spin" />
             </div>
           ) : error ? (
-            <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded">
+            <div className="bg-danger-wash border border-danger/40 text-danger px-4 py-3 rounded">
               Error loading subscribers: {error}
             </div>
           ) : subscribers.length === 0 ? (
             <div className="text-center py-12">
-              <Users className="mx-auto h-12 w-12 text-gray-400 mb-4" />
-              <h3 className="text-lg font-medium text-gray-900 mb-2">No subscribers yet</h3>
-              <p className="text-gray-600">This plan doesn't have any subscribers.</p>
+              <Users className="mx-auto h-12 w-12 text-ink-muted mb-4" />
+              <h3 className="text-lg font-medium text-ink mb-2">No subscribers yet</h3>
+              <p className="text-ink-muted">This plan doesn't have any subscribers.</p>
             </div>
           ) : (
             <div className="space-y-4">
               {subscribers.map((subscriber) => (
                 <div
                   key={subscriber.user_id}
-                  className="bg-white border border-gray-200 rounded-lg p-4 hover:shadow-md transition"
+                  className="bg-surface rounded-panel p-4 transition"
                 >
                   <div className="flex items-start gap-4">
                     {/* Avatar */}
@@ -112,7 +112,7 @@ export function SubscribersModal({ planId, planTitle, isOpen, onClose }: Subscri
                           className="h-12 w-12 rounded-full object-cover"
                         />
                       ) : (
-                        <div className="h-12 w-12 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white font-semibold">
+                        <div className="h-12 w-12 rounded-full bg-accent flex items-center justify-center text-white font-semibold">
                           {getInitials(subscriber.full_name)}
                         </div>
                       )}
@@ -120,18 +120,18 @@ export function SubscribersModal({ planId, planTitle, isOpen, onClose }: Subscri
 
                     {/* User Info */}
                     <div className="flex-1 min-w-0">
-                      <h3 className="text-base font-semibold text-gray-900 mb-2">
+                      <h3 className="text-base font-semibold text-ink mb-2">
                         {subscriber.full_name}
                       </h3>
 
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         {/* Progress */}
                         <div className="flex items-center gap-2 text-sm">
-                          <TrendingUp className="h-4 w-4 text-blue-600 flex-shrink-0" />
-                          <span className="text-gray-700">
+                          <TrendingUp className="h-4 w-4 text-accent flex-shrink-0" />
+                          <span className="text-ink">
                             {subscriber.completed_days} of {subscriber.total_days} days
                           </span>
-                          <span className="font-semibold text-blue-600">
+                          <span className="font-semibold text-accent">
                             ({subscriber.completion_percentage}%)
                           </span>
                         </div>
@@ -139,8 +139,8 @@ export function SubscribersModal({ planId, planTitle, isOpen, onClose }: Subscri
                         {/* Current Day */}
                         {subscriber.current_day && (
                           <div className="flex items-center gap-2 text-sm">
-                            <Calendar className="h-4 w-4 text-purple-600 flex-shrink-0" />
-                            <span className="text-gray-700">
+                            <Calendar className="h-4 w-4 text-accent flex-shrink-0" />
+                            <span className="text-ink">
                               Current: Day {subscriber.current_day}
                             </span>
                           </div>
@@ -148,16 +148,16 @@ export function SubscribersModal({ planId, planTitle, isOpen, onClose }: Subscri
 
                         {/* Last Activity */}
                         <div className="flex items-center gap-2 text-sm">
-                          <Clock className="h-4 w-4 text-green-600 flex-shrink-0" />
-                          <span className="text-gray-700">
+                          <Clock className="h-4 w-4 text-success flex-shrink-0" />
+                          <span className="text-ink">
                             Last active: {formatDate(subscriber.last_activity)}
                           </span>
                         </div>
 
                         {/* Subscribed Date */}
                         <div className="flex items-center gap-2 text-sm">
-                          <Users className="h-4 w-4 text-gray-600 flex-shrink-0" />
-                          <span className="text-gray-700">
+                          <Users className="h-4 w-4 text-ink-muted flex-shrink-0" />
+                          <span className="text-ink">
                             Joined: {formatDate(subscriber.subscribed_at)}
                           </span>
                         </div>
@@ -165,9 +165,9 @@ export function SubscribersModal({ planId, planTitle, isOpen, onClose }: Subscri
 
                       {/* Progress Bar */}
                       <div className="mt-3">
-                        <div className="w-full bg-gray-200 rounded-full h-2">
+                        <div className="w-full bg-rule rounded-full h-2">
                           <div
-                            className="bg-gradient-to-r from-blue-500 to-indigo-600 h-2 rounded-full transition-all"
+                            className="bg-accent h-2 rounded-full transition-all"
                             style={{ width: `${subscriber.completion_percentage}%` }}
                           />
                         </div>
@@ -181,10 +181,10 @@ export function SubscribersModal({ planId, planTitle, isOpen, onClose }: Subscri
         </div>
 
         {/* Footer */}
-        <div className="px-6 py-4 border-t border-gray-200 bg-gray-50">
+        <div className="px-6 py-4 border-t border-rule bg-page">
           <button
             onClick={onClose}
-            className="w-full sm:w-auto px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition font-medium"
+            className="w-full sm:w-auto px-4 py-2 bg-ink text-white rounded-control hover:bg-ink transition font-medium"
           >
             Close
           </button>

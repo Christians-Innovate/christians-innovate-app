@@ -42,13 +42,13 @@ export function CreateGroupForm() {
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
       {error && (
-        <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg">
+        <div className="bg-danger-wash border border-danger/40 text-danger px-4 py-3 rounded-control">
           {error}
         </div>
       )}
 
       <div>
-        <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-2">
+        <label htmlFor="name" className="block text-sm font-medium text-ink mb-2">
           Group Name *
         </label>
         <input
@@ -58,12 +58,12 @@ export function CreateGroupForm() {
           required
           disabled={isSubmitting}
           placeholder="e.g., Morning Warriors, Business Builders"
-          className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:opacity-50"
+          className="w-full px-4 py-2 border border-rule-strong rounded-control focus-visible:outline-2 focus-visible:outline-accent disabled:opacity-50"
         />
       </div>
 
       <div>
-        <label htmlFor="target_objective" className="block text-sm font-medium text-gray-700 mb-2">
+        <label htmlFor="target_objective" className="block text-sm font-medium text-ink mb-2">
           Target Objective *
         </label>
         <textarea
@@ -73,14 +73,14 @@ export function CreateGroupForm() {
           disabled={isSubmitting}
           rows={4}
           placeholder="What is your group working towards? (e.g., Launch our businesses by Q3, Build consistent spiritual habits, Complete certification programs)"
-          className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none disabled:opacity-50"
+          className="w-full px-4 py-2 border border-rule-strong rounded-control focus-visible:outline-2 focus-visible:outline-accent resize-none disabled:opacity-50"
         />
-        <p className="text-sm text-gray-500 mt-1">This shared goal will guide your group's commitments and check-ins</p>
+        <p className="text-sm text-ink-muted mt-1">This shared goal will guide your group's commitments and check-ins</p>
       </div>
 
-      <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-        <h3 className="text-sm font-semibold text-gray-900 mb-2">Group Guidelines</h3>
-        <ul className="text-sm text-gray-600 space-y-1">
+      <div className="bg-accent-wash border border-rule rounded-control p-4">
+        <h3 className="text-sm font-semibold text-ink mb-2">Group Guidelines</h3>
+        <ul className="text-sm text-ink-muted space-y-1">
           <li>• You can belong to multiple accountability groups at once</li>
           <li>• As the creator, you can invite members from the directory</li>
           <li>• All members can add commitments and schedule meetings</li>
@@ -92,13 +92,13 @@ export function CreateGroupForm() {
         <button
           type="submit"
           disabled={isSubmitting}
-          className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+          className="flex-1 px-4 py-2 bg-accent text-white rounded-control hover:bg-accent-hover font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
         >
           {isSubmitting ? 'Creating...' : 'Create Group'}
         </button>
         <a
           href="/accountability"
-          className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 font-medium"
+          className="px-4 py-2 bg-rule text-ink rounded-control hover:bg-rule font-medium"
         >
           Cancel
         </a>

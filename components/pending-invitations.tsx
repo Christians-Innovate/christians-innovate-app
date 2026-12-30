@@ -80,29 +80,29 @@ export function PendingInvitations({ invitations: initialInvitations }: PendingI
   return (
     <>
       <div className="mt-8">
-        <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
-          <Mail className="h-5 w-5 text-blue-600" />
+        <h3 className="text-lg font-semibold text-ink mb-4 flex items-center gap-2">
+          <Mail className="h-5 w-5 text-accent" />
           Pending Invitations
         </h3>
         <div className="space-y-4">
           {invitations.map((invitation) => (
             <div
               key={invitation.id}
-              className="bg-white border border-blue-200 rounded-lg p-5 shadow-sm"
+              className="bg-surface border-rule rounded-panel p-5"
             >
-              <div className="flex items-start justify-between gap-4">
+              <div className="flex flex-col items-start justify-between gap-3 sm:flex-row">
                 <div className="flex-1">
                   <div className="flex items-center gap-2 mb-1">
-                    <Users className="h-4 w-4 text-blue-600" />
-                    <h4 className="font-semibold text-gray-900">{invitation.group.name}</h4>
+                    <Users className="h-4 w-4 text-accent" />
+                    <h4 className="font-semibold text-ink">{invitation.group.name}</h4>
                   </div>
-                  <p className="text-sm text-gray-500 mb-2">
-                    Invited by <span className="font-medium text-gray-700">{invitation.inviter.full_name || 'Unknown'}</span>
+                  <p className="text-sm text-ink-muted mb-2">
+                    Invited by <span className="font-medium text-ink">{invitation.inviter.full_name || 'Unknown'}</span>
                   </p>
-                  <p className="text-sm text-gray-600">
+                  <p className="text-sm text-ink-muted">
                     <span className="font-medium">Objective:</span> {invitation.group.target_objective}
                   </p>
-                  <p className="text-[10px] text-gray-400 mt-2">
+                  <p className="text-[10px] text-ink-muted mt-2">
                     {new Date(invitation.created_at).toLocaleDateString(undefined, {
                       month: 'long',
                       day: 'numeric',
@@ -115,7 +115,7 @@ export function PendingInvitations({ invitations: initialInvitations }: PendingI
                   <button
                     onClick={() => handleAccept(invitation.id, invitation.group.name)}
                     disabled={loadingId === invitation.id}
-                    className="flex items-center gap-1.5 px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 transition disabled:opacity-50"
+                    className="flex items-center gap-1.5 px-4 py-2 bg-accent text-white rounded-control text-sm font-semibold hover:bg-accent-hover transition disabled:opacity-50"
                   >
                     {loadingId === invitation.id ? (
                       <Loader2 className="h-4 w-4 animate-spin" />
@@ -127,7 +127,7 @@ export function PendingInvitations({ invitations: initialInvitations }: PendingI
                   <button
                     onClick={() => handleDecline(invitation.id)}
                     disabled={loadingId === invitation.id}
-                    className="flex items-center gap-1.5 px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg text-sm font-medium hover:bg-gray-50 transition disabled:opacity-50"
+                    className="flex items-center gap-1.5 px-4 py-2 bg-surface border border-rule-strong text-ink rounded-control text-sm font-medium hover:bg-accent-wash transition disabled:opacity-50"
                   >
                     <X className="h-4 w-4" />
                     Decline
@@ -141,8 +141,8 @@ export function PendingInvitations({ invitations: initialInvitations }: PendingI
 
       {/* Toast */}
       {toastMessage && (
-        <div className={`fixed bottom-6 right-6 z-50 px-4 py-3 rounded-xl shadow-lg text-sm font-medium text-white ${
-          toastMessage.type === 'success' ? 'bg-green-600' : 'bg-red-600'
+        <div className={`fixed bottom-6 right-6 z-50 px-4 py-3 rounded-panel shadow-lg text-sm font-medium text-white ${
+          toastMessage.type === 'success' ? 'bg-success' : 'bg-danger'
         }`}>
           {toastMessage.text}
         </div>

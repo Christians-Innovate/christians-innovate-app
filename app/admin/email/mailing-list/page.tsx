@@ -30,17 +30,17 @@ export default async function MailingListPage() {
     .select('*', { count: 'exact', head: true })
 
   return (
-    <div className="max-w-5xl mx-auto px-4 py-8">
+    <div className="max-w-5xl">
       <div className="mb-8">
         <Link
           href="/admin/email"
-          className="inline-flex items-center gap-1 text-sm text-gray-500 hover:text-gray-800 transition mb-4"
+          className="inline-flex items-center gap-1 text-sm text-ink-muted hover:text-ink transition mb-4"
         >
           <ChevronLeft className="w-4 h-4" />
           Email Management
         </Link>
-        <h1 className="text-3xl font-bold text-gray-900">Mailing List</h1>
-        <p className="mt-2 text-gray-600">
+        <h1 className="font-title text-4xl tracking-tighter font-extrabold text-ink">Mailing List</h1>
+        <p className="mt-2 text-ink-muted">
           Track and sync external contacts who receive meeting reminders but aren&apos;t yet app members.
         </p>
       </div>

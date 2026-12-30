@@ -72,33 +72,33 @@ export default function ScheduledJobsList({ jobs, templates }: ScheduledJobsList
     <>
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h2 className="text-lg font-semibold text-gray-900">
+          <h2 className="text-lg font-semibold text-ink">
             Scheduled Jobs ({jobs.length})
           </h2>
-          <p className="text-sm text-gray-600 mt-1">
+          <p className="text-sm text-ink-muted mt-1">
             Manage automated email schedules with custom timezones
           </p>
         </div>
         <button
           onClick={handleCreate}
-          className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition"
+          className="px-4 py-2 bg-accent text-white rounded-control hover:bg-accent-hover transition"
         >
           Create Job
         </button>
       </div>
 
       {jobs.length === 0 ? (
-        <div className="bg-white border border-gray-200 rounded-lg p-12 text-center">
-          <Calendar className="w-12 h-12 text-gray-400 mx-auto mb-4" />
-          <h3 className="text-lg font-semibold text-gray-900 mb-2">
+        <div className="bg-surface rounded-panel p-12 text-center">
+          <Calendar className="w-12 h-12 text-ink-muted mx-auto mb-4" />
+          <h3 className="text-lg font-semibold text-ink mb-2">
             No scheduled jobs yet
           </h3>
-          <p className="text-gray-600 mb-6">
+          <p className="text-ink-muted mb-6">
             Create your first scheduled email job to automate communications
           </p>
           <button
             onClick={handleCreate}
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition"
+            className="px-4 py-2 bg-accent text-white rounded-control hover:bg-accent-hover transition"
           >
             Create Scheduled Job
           </button>
@@ -108,18 +108,18 @@ export default function ScheduledJobsList({ jobs, templates }: ScheduledJobsList
           {jobs.map((job) => (
             <div
               key={job.id}
-              className="bg-white border border-gray-200 rounded-lg p-6 hover:shadow-md transition"
+              className="bg-surface rounded-panel p-6 transition"
             >
               <div className="flex items-start justify-between">
                 <div className="flex-1">
                   <div className="flex items-center gap-3 mb-2">
-                    <h3 className="text-lg font-semibold text-gray-900">
+                    <h3 className="text-lg font-semibold text-ink">
                       {job.name}
                     </h3>
                     <span
                       className={`px-2 py-1 text-xs font-medium rounded ${job.is_active
-                          ? 'bg-green-100 text-green-800'
-                          : 'bg-gray-100 text-gray-600'
+                          ? 'bg-success-wash text-success'
+                          : 'bg-accent-wash text-ink-muted'
                         }`}
                     >
                       {job.is_active ? 'Active' : 'Paused'}
@@ -127,53 +127,53 @@ export default function ScheduledJobsList({ jobs, templates }: ScheduledJobsList
                   </div>
 
                   {job.description && (
-                    <p className="text-sm text-gray-600 mb-4">
+                    <p className="text-sm text-ink-muted mb-4">
                       {job.description}
                     </p>
                   )}
 
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
                     <div>
-                      <div className="text-gray-500 mb-1">Schedule</div>
-                      <div className="font-medium text-gray-900 flex items-center gap-2">
+                      <div className="text-ink-muted mb-1">Schedule</div>
+                      <div className="font-medium text-ink flex items-center gap-2">
                         <Clock className="w-4 h-4" />
                         {getScheduleDescription(job)}
                       </div>
                     </div>
 
                     <div>
-                      <div className="text-gray-500 mb-1">Timezone</div>
-                      <div className="font-medium text-gray-900">
+                      <div className="text-ink-muted mb-1">Timezone</div>
+                      <div className="font-medium text-ink">
                         {job.timezone}
                       </div>
                     </div>
 
                     <div>
-                      <div className="text-gray-500 mb-1">Template</div>
-                      <div className="font-medium text-gray-900">
+                      <div className="text-ink-muted mb-1">Template</div>
+                      <div className="font-medium text-ink">
                         {getTemplateName(job.template_key)}
                       </div>
                     </div>
 
                     <div>
-                      <div className="text-gray-500 mb-1">Recipients</div>
-                      <div className="font-medium text-gray-900">
+                      <div className="text-ink-muted mb-1">Recipients</div>
+                      <div className="font-medium text-ink">
                         {job.recipient_filter.replace('_', ' ')}
                       </div>
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4 pt-4 border-t border-gray-100 text-sm">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4 pt-4 border-t border-rule text-sm">
                     <div>
-                      <div className="text-gray-500 mb-1">Next Run</div>
-                      <div className="font-medium text-blue-600">
+                      <div className="text-ink-muted mb-1">Next Run</div>
+                      <div className="font-medium text-accent">
                         {formatNextRun(job.next_run_at, job.timezone)}
                       </div>
                     </div>
 
                     <div>
-                      <div className="text-gray-500 mb-1">Last Run</div>
-                      <div className="font-medium text-gray-900">
+                      <div className="text-ink-muted mb-1">Last Run</div>
+                      <div className="font-medium text-ink">
                         {formatLastRun(job.last_run_at, job.timezone)}
                       </div>
                     </div>
@@ -184,7 +184,7 @@ export default function ScheduledJobsList({ jobs, templates }: ScheduledJobsList
                   <button
                     onClick={() => handleToggleStatus(job.id, job.is_active)}
                     disabled={togglingId === job.id}
-                    className="p-2 text-gray-600 hover:bg-gray-100 rounded-lg transition"
+                    className="p-2 text-ink-muted hover:bg-accent-wash rounded-control transition"
                     title={job.is_active ? 'Pause job' : 'Activate job'}
                   >
                     {job.is_active ? (
@@ -196,7 +196,7 @@ export default function ScheduledJobsList({ jobs, templates }: ScheduledJobsList
 
                   <button
                     onClick={() => handleEdit(job)}
-                    className="p-2 text-gray-600 hover:bg-gray-100 rounded-lg transition"
+                    className="p-2 text-ink-muted hover:bg-accent-wash rounded-control transition"
                     title="Edit job"
                   >
                     <Edit className="w-5 h-5" />
@@ -205,7 +205,7 @@ export default function ScheduledJobsList({ jobs, templates }: ScheduledJobsList
                   <button
                     onClick={() => handleDelete(job.id)}
                     disabled={deletingId === job.id}
-                    className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition"
+                    className="p-2 text-danger hover:bg-danger-wash rounded-control transition"
                     title="Delete job"
                   >
                     <Trash2 className="w-5 h-5" />

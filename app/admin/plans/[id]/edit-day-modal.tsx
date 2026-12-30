@@ -12,7 +12,7 @@ function SubmitButton() {
     <button
       type="submit"
       disabled={pending}
-      className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed font-medium"
+      className="bg-accent text-white px-4 py-2 rounded-control hover:bg-accent-hover disabled:opacity-50 disabled:cursor-not-allowed font-semibold"
     >
       {pending ? 'Saving...' : 'Save Changes'}
     </button>
@@ -48,13 +48,13 @@ export function EditDayModal({ day, onClose }: { day: Day; onClose: () => void }
     : ''
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
-      <div className="bg-white rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
-        <div className="sticky top-0 bg-white border-b border-gray-200 px-4 sm:px-6 py-4 flex items-center justify-between">
-          <h3 className="text-lg sm:text-xl font-semibold text-gray-900">Edit Day {day.day_number}</h3>
+    <div className="fixed inset-0 bg-ink/60 flex items-center justify-center p-4 z-50">
+      <div className="bg-surface rounded-control max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+        <div className="sticky top-0 bg-surface border-b border-rule px-4 sm:px-6 py-4 flex items-center justify-between">
+          <h3 className="text-lg sm:text-xl font-semibold text-ink">Edit Day {day.day_number}</h3>
           <button
             onClick={onClose}
-            className="text-gray-400 hover:text-gray-600 transition"
+            className="text-ink-muted hover:text-ink-muted transition"
           >
             <X className="h-5 w-5 sm:h-6 sm:w-6" />
           </button>
@@ -62,7 +62,7 @@ export function EditDayModal({ day, onClose }: { day: Day; onClose: () => void }
 
         <div className="p-4 sm:p-6">
           {error && (
-            <div className="mb-4 bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded text-sm">
+            <div className="mb-4 bg-danger-wash border border-danger/40 text-danger px-4 py-3 rounded text-sm">
               {error}
             </div>
           )}
@@ -73,8 +73,8 @@ export function EditDayModal({ day, onClose }: { day: Day; onClose: () => void }
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
               <div>
-              <label htmlFor="edit_day_number" className="block text-sm font-medium text-gray-700 mb-1">
-                Day Number <span className="text-red-500">*</span>
+              <label htmlFor="edit_day_number" className="block text-sm font-medium text-ink mb-1">
+                Day Number <span className="text-danger">*</span>
               </label>
               <input
                 type="number"
@@ -83,12 +83,12 @@ export function EditDayModal({ day, onClose }: { day: Day; onClose: () => void }
                 required
                 min="1"
                 defaultValue={day.day_number}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="w-full px-3 py-2 border border-rule-strong rounded-control focus-visible:outline-2 focus-visible:outline-accent"
               />
             </div>
 
               <div>
-                <label htmlFor="edit_date_assigned" className="block text-sm font-medium text-gray-700 mb-1">
+                <label htmlFor="edit_date_assigned" className="block text-sm font-medium text-ink mb-1">
                   Date Assigned (Optional)
                 </label>
                 <input
@@ -96,14 +96,14 @@ export function EditDayModal({ day, onClose }: { day: Day; onClose: () => void }
                   id="edit_date_assigned"
                   name="date_assigned"
                   defaultValue={formattedDate}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="w-full px-3 py-2 border border-rule-strong rounded-control focus-visible:outline-2 focus-visible:outline-accent"
                 />
               </div>
             </div>
 
             <div>
-              <label htmlFor="edit_scripture_reference" className="block text-sm font-medium text-gray-700 mb-1">
-                Scripture Reference <span className="text-red-500">*</span>
+              <label htmlFor="edit_scripture_reference" className="block text-sm font-medium text-ink mb-1">
+                Scripture Reference <span className="text-danger">*</span>
               </label>
               <input
                 type="text"
@@ -112,12 +112,12 @@ export function EditDayModal({ day, onClose }: { day: Day; onClose: () => void }
                 required
                 defaultValue={day.scripture_reference}
                 placeholder="e.g., Genesis 1-3, Psalm 1, John 3:16-17"
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="w-full px-3 py-2 border border-rule-strong rounded-control focus-visible:outline-2 focus-visible:outline-accent"
               />
             </div>
 
             <div>
-              <label htmlFor="edit_content_markdown" className="block text-sm font-medium text-gray-700 mb-1">
+              <label htmlFor="edit_content_markdown" className="block text-sm font-medium text-ink mb-1">
                 Content / Devotional (Markdown)
               </label>
               <textarea
@@ -126,9 +126,9 @@ export function EditDayModal({ day, onClose }: { day: Day; onClose: () => void }
                 rows={8}
                 defaultValue={day.content_markdown || ''}
                 placeholder="Write your devotional content here. You can use Markdown formatting..."
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent font-mono text-sm"
+                className="w-full px-3 py-2 border border-rule-strong rounded-control focus-visible:outline-2 focus-visible:outline-accent font-mono text-sm"
               />
-              <p className="text-xs text-gray-500 mt-1">
+              <p className="text-xs text-ink-muted mt-1">
                 Supports Markdown: **bold**, *italic*, # headings, etc.
               </p>
             </div>
@@ -138,7 +138,7 @@ export function EditDayModal({ day, onClose }: { day: Day; onClose: () => void }
               <button
                 type="button"
                 onClick={onClose}
-                className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition font-medium"
+                className="px-4 py-2 border border-rule-strong text-ink rounded-control hover:bg-accent-wash transition font-medium"
               >
                 Cancel
               </button>

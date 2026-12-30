@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { Bell, X } from 'lucide-react'
 import { markNotificationRead, dismissNotification, clearAllNotifications } from '@/app/accountability/actions'
 import { createClient } from '@/utils/supabase/client'
+import { useDismiss } from '@/utils/use-dismiss'
 
 interface Notification {
   id: string
@@ -67,15 +68,7 @@ export function NotificationBell({ notifications, unreadCount, userId }: Notific
     return () => { supabase.removeChannel(channel) }
   }, [userId])
 
-  useEffect(() => {
-    function handleClickOutside(event: MouseEvent) {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
-        setIsOpen(false)
-      }
-    }
-    document.addEventListener('mousedown', handleClickOutside)
-    return () => document.removeEventListener('mousedown', handleClickOutside)
-  }, [])
+  useDismiss(isOpen, dropdownRef, () => setIsOpen(false))
 
   const handleNotificationClick = async (notification: Notification) => {
     if (!notification.is_read && !readIds.has(notification.id)) {
@@ -89,8 +82,7 @@ export function NotificationBell({ notifications, unreadCount, userId }: Notific
     }
   }
 
-  const handleDismiss = async (e: React.MouseEvent, notificationId: string) => {
-    e.stopPropagation()
+  const handleDismiss = async (notificationId: string) => {
     setDismissedIds(prev => new Set(prev).add(notificationId))
     await dismissNotification(notificationId)
     router.refresh()
@@ -126,64 +118,63 @@ export function NotificationBell({ notifications, unreadCount, userId }: Notific
     <div className="relative" ref={dropdownRef}>
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="relative p-2 text-gray-600 hover:text-gray-900 hover:bg-gray-50 rounded-lg transition"
-        aria-label="Notifications"
+        className="relative flex h-11 w-11 items-center justify-center text-ink-muted hover:text-ink hover:bg-accent-wash rounded-control transition"
+        aria-label={displayUnreadCount > 0 ? `Notifications, ${displayUnreadCount} unread` : 'Notifications'}
+        aria-expanded={isOpen}
       >
         <Bell className="h-5 w-5" />
         {displayUnreadCount > 0 && (
-          <span className="absolute -top-0.5 -right-0.5 flex items-center justify-center w-[18px] h-[18px] text-[10px] font-bold text-white bg-red-500 rounded-full min-w-[18px] px-1">
+          <span className="absolute top-1 right-1 flex items-center justify-center w-[18px] h-[18px] text-[11px] font-bold text-white bg-accent rounded-full min-w-[18px] px-1">
             {displayUnreadCount > 9 ? '9+' : displayUnreadCount}
           </span>
         )}
       </button>
 
       {isOpen && (
-        <div className="absolute right-0 mt-2 w-80 bg-white border border-gray-200 rounded-xl shadow-lg z-50 overflow-hidden">
-          <div className="px-4 py-3 border-b border-gray-100 flex items-center justify-between">
-            <h3 className="text-sm font-semibold text-gray-900">Notifications</h3>
+        <div className="fixed inset-x-2 top-16 sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-96 bg-surface border border-rule rounded-panel shadow-lg z-50 overflow-hidden">
+          <div className="px-4 py-3 border-b border-rule flex items-center justify-between">
+            <h2 className="text-lg font-bold">Notifications</h2>
             {visibleNotifications.length > 0 && (
               <button
                 onClick={handleClearAll}
-                className="text-xs text-gray-400 hover:text-red-500 font-medium transition"
+                className="-my-2 -mr-2 min-h-11 rounded-control px-3 text-sm font-semibold text-accent hover:bg-accent-wash"
               >
                 Clear all
               </button>
             )}
           </div>
 
-          <div className="max-h-80 overflow-y-auto">
+          <div className="max-h-[70dvh] overflow-y-auto sm:max-h-96">
             {visibleNotifications.length === 0 ? (
               <div className="px-4 py-8 text-center">
-                <Bell className="h-8 w-8 text-gray-300 mx-auto mb-2" />
-                <p className="text-sm text-gray-400">No notifications</p>
+                <p className="text-sm text-ink-muted">No notifications</p>
               </div>
             ) : (
               visibleNotifications.map((notification) => (
                 <div
                   key={notification.id}
-                  className={`group relative w-full text-left px-4 py-3 hover:bg-gray-50 transition border-b border-gray-50 last:border-b-0 cursor-pointer ${
-                    !notification.is_read ? 'bg-blue-50/50' : ''
-                  }`}
-                  onClick={() => handleNotificationClick(notification)}
+                  className={`flex items-start border-b border-rule last:border-b-0 ${notification.is_read ? '' : 'bg-accent-wash/50'}`}
                 >
-                  <div className="flex items-start gap-3">
-                    <div className={`mt-1 w-2 h-2 rounded-full flex-shrink-0 ${
-                      !notification.is_read ? 'bg-blue-500' : 'bg-transparent'
-                    }`} />
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium text-gray-900 pr-6">{notification.title}</p>
-                      {notification.message && (
-                        <p className="text-xs text-gray-500 mt-0.5 line-clamp-2 pr-6">{notification.message}</p>
-                      )}
-                      <p className="text-[10px] text-gray-400 mt-1">{timeAgo(notification.created_at)}</p>
-                    </div>
-                  </div>
                   <button
-                    onClick={(e) => handleDismiss(e, notification.id)}
-                    className="absolute top-3 right-3 p-1 rounded-md text-gray-300 hover:text-gray-600 hover:bg-gray-100 opacity-0 group-hover:opacity-100 transition-opacity"
-                    aria-label="Dismiss notification"
+                    type="button"
+                    onClick={() => handleNotificationClick(notification)}
+                    className="min-w-0 flex-1 py-3 pl-4 text-left hover:bg-accent-wash focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent"
                   >
-                    <X className="h-3.5 w-3.5" />
+                    <span className="block font-semibold">{notification.title}</span>
+                    {notification.message && (
+                      <span className="mt-0.5 line-clamp-2 text-ink-muted">{notification.message}</span>
+                    )}
+                    <span className="mt-1 block text-sm text-ink-muted">
+                      {notification.is_read ? '' : 'New, '}{timeAgo(notification.created_at)}
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleDismiss(notification.id)}
+                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-control text-ink-muted hover:text-ink focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent"
+                    aria-label={`Dismiss ${notification.title}`}
+                  >
+                    <X aria-hidden="true" className="h-4 w-4" />
                   </button>
                 </div>
               ))
