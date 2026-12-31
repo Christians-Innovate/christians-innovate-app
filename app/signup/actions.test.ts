@@ -5,6 +5,10 @@ jest.mock('@/utils/supabase/server', () => ({
   createClient: jest.fn(),
 }));
 
+jest.mock('@/utils/email/sender', () => ({
+  sendEmail: jest.fn(),
+}));
+
 jest.mock('next/navigation', () => ({
   redirect: jest.fn(),
 }));

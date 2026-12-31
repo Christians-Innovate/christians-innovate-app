@@ -20,7 +20,7 @@ jest.mock('@/utils/storage/filePersistence', () => ({
 describe('PhotoInput Component', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    mockCreateObjectURL.mockReturnValue('mock-url');
+    mockCreateObjectURL.mockReturnValue('blob:mock-url');
     (persistence.getPersistedFile as jest.Mock).mockResolvedValue(null);
   });
 
@@ -57,7 +57,7 @@ describe('PhotoInput Component', () => {
 
     // Pillar: A11y - Visual confirmation that data was restored
     const preview = await screen.findByAltText('Preview');
-    expect(preview).toHaveAttribute('src', 'mock-url');
+    expect(preview).toHaveAttribute('src', 'blob:mock-url');
     expect(handleChange).toHaveBeenCalledWith(persistedFile);
   });
 
@@ -70,7 +70,7 @@ describe('PhotoInput Component', () => {
     fireEvent.change(input, { target: { files: [file] } });
 
     const preview = await screen.findByAltText('Preview');
-    expect(preview).toHaveAttribute('src', 'mock-url');
+    expect(preview).toHaveAttribute('src', 'blob:mock-url');
   });
 
   it('displays an error message via FieldLayout', () => {
