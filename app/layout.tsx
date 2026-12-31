@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { fontVariables } from "./fonts";
 import { headers } from 'next/headers'
@@ -6,6 +6,7 @@ import { NavigationBar } from './navigation'
 import { createClient } from '@/utils/supabase/server'
 import { AnnouncementBar } from './announcement-bar'
 import { NoticeHandler } from '@/components/ui/NoticeHandler'
+import { ToastContainer } from '@/components/toast'
 import { FeedbackButton } from '@/components/feedback-button'
 
 const CHROME_HIDDEN_ROUTES = ['/reset-password', '/onboarding']
@@ -26,6 +27,14 @@ export const metadata: Metadata = {
       { rel: 'manifest', url: '/site.webmanifest' }
     ]
   },
+};
+
+export const viewport: Viewport = {
+  themeColor: '#ffffff',
+  // Lets the page reach the edges of a phone with a notch; fixed parts add safe-area space themselves.
+  viewportFit: 'cover',
+  // Keeps the message box above the on-screen keyboard.
+  interactiveWidget: 'resizes-content',
 };
 
 /** Renders the application shell and shows authenticated user chrome where appropriate. */
@@ -65,6 +74,7 @@ export default async function RootLayout({
         className={`${fontVariables} bg-page font-ui text-ink antialiased`}
       >
         <NoticeHandler />
+        <ToastContainer />
         <NavigationBar />
         {activeMeeting && user && !hideChrome && (
           <AnnouncementBar meeting={activeMeeting} userId={user.id} />

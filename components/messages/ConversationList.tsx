@@ -2,10 +2,12 @@
 
 import { useState, useEffect, useMemo } from 'react'
 import Link from 'next/link'
-import Image from 'next/image'
 import { useRouter, usePathname } from 'next/navigation'
-import { MessageSquare, Search } from 'lucide-react'
 import { createClient } from '@/utils/supabase/client'
+import Avatar from '../Avatar/Avatar'
+import { buttonClasses } from '../Button/Button'
+import LocalTime from '../LocalTime/LocalTime'
+import TextField from '../TextField/TextField'
 
 interface ConversationItem {
   id: string
@@ -45,12 +47,7 @@ function timeAgo(dateStr: string): string {
 export function ConversationList({ conversations, currentUserId }: ConversationListProps) {
   const router = useRouter()
   const pathname = usePathname()
-  const [items, setItems] = useState<ConversationItem[]>(conversations)
   const [search, setSearch] = useState('')
-
-  useEffect(() => {
-    setItems(conversations)
-  }, [conversations])
 
   useEffect(() => {
     const supabase = createClient()
@@ -77,118 +74,82 @@ export function ConversationList({ conversations, currentUserId }: ConversationL
   }, [router])
 
   const filtered = useMemo(() => {
-    if (!search.trim()) return items
-    const q = search.toLowerCase()
-    return items.filter(c => (c.otherUser.full_name || '').toLowerCase().includes(q))
-  }, [items, search])
+    const q = search.trim().toLowerCase()
+    return q ? conversations.filter(c => (c.otherUser.full_name || '').toLowerCase().includes(q)) : conversations
+  }, [conversations, search])
 
-  if (items.length === 0) {
+  if (conversations.length === 0) {
     return (
-      <div className="px-4 py-12 text-center">
-        <MessageSquare className="h-9 w-9 text-gray-300 mx-auto mb-3" />
-        <p className="text-sm font-medium text-gray-600 mb-1">No conversations yet</p>
-        <p className="text-xs text-gray-400 leading-relaxed">
-          Visit the{' '}
-          <Link href="/directory" className="text-blue-600 hover:underline">
-            Directory
-          </Link>{' '}
-          to start messaging members.
-        </p>
+      <div className="px-5 py-10 text-center">
+        <p className="text-lg font-bold">No conversations yet</p>
+        <p className="mt-1 mb-4 text-ink-muted">Find someone in the directory and ask to connect.</p>
+        <Link href="/directory" className={buttonClasses()}>Open the directory</Link>
       </div>
     )
   }
 
   return (
     <>
-      {/* Search */}
-      {items.length > 1 && (
-        <div className="px-3 pt-2 pb-1">
-          <div className="relative">
-            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-gray-400" />
-            <input
-              type="text"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search conversations…"
-              className="w-full pl-8 pr-3 py-1.5 text-xs bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-blue-400 focus:border-blue-400 placeholder:text-gray-400"
-            />
-          </div>
+      {conversations.length > 1 && (
+        <div className="px-3 pt-3">
+          <TextField
+            label="Search conversations"
+            labelHidden
+            type="search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search conversations"
+          />
         </div>
       )}
 
-      {filtered.length === 0 && search.trim() ? (
-        <div className="px-4 py-8 text-center">
-          <p className="text-xs text-gray-400">No conversations matching &quot;{search}&quot;</p>
-        </div>
+      {filtered.length === 0 ? (
+        <p role="status" className="px-5 py-8 text-center break-words text-ink-muted">No conversations with “{search}”.</p>
       ) : (
-        <ul className="py-1">
-          {filtered.map(conv => {
-            const isActive = pathname === `/messages/${conv.id}`
+        <ul className="p-2">
+          {filtered.map((conv) => {
+            const name = conv.otherUser.full_name || 'Unknown member'
             const hasUnread = conv.unreadCount > 0
+            const isActive = pathname === `/messages/${conv.id}`
+
+            let preview = 'No messages yet'
+            if (conv.status === 'pending') {
+              preview = conv.requestedBy === currentUserId ? 'Request sent' : 'Wants to connect'
+            } else if (conv.latestMessage) {
+              preview = `${conv.latestMessage.sender_id === currentUserId ? 'You: ' : ''}${conv.latestMessage.content}`
+            }
 
             return (
               <li key={conv.id}>
                 <Link
                   href={`/messages/${conv.id}`}
-                  className={`flex items-center gap-3 px-3 py-2.5 mx-1 rounded-lg transition-colors ${isActive
-                    ? 'bg-blue-50'
-                    : 'hover:bg-gray-50'
-                    }`}
+                  aria-current={isActive ? 'page' : undefined}
+                  className="flex items-center gap-3 rounded-control p-3 hover:bg-page focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent aria-[current=page]:bg-accent-wash"
                 >
-                  {/* Avatar */}
-                  <div className="relative flex-shrink-0">
-                    {conv.otherUser.avatar_url ? (
-                      <Image
-                        src={conv.otherUser.avatar_url}
-                        alt={conv.otherUser.full_name || 'User'}
-                        width={44}
-                        height={44}
-                        className="w-11 h-11 rounded-full object-cover aspect-square"
-                      />
-                    ) : (
-                      <div className="w-11 h-11 rounded-full bg-blue-100 flex items-center justify-center text-blue-700 font-semibold text-sm select-none">
-                        {(conv.otherUser.full_name || '?').charAt(0).toUpperCase()}
-                      </div>
-                    )}
-                    {hasUnread && (
-                      <span className="absolute bottom-0 right-0 w-3 h-3 bg-blue-600 rounded-full border-2 border-white" />
-                    )}
-                  </div>
-
-                  {/* Text */}
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-baseline justify-between gap-1">
-                      <p className={`text-sm truncate ${hasUnread || isActive ? 'font-semibold text-gray-900' : 'font-medium text-gray-700'}`}>
-                        {conv.otherUser.full_name || 'Unknown User'}
-                      </p>
-                      <div className="flex items-center gap-2">
-                        {conv.latestMessage && (
-                          <span className={`text-[10px] flex-shrink-0 ${hasUnread ? 'text-blue-600 font-semibold' : 'text-gray-400'}`}>
-                            {timeAgo(conv.latestMessage.created_at)}
-                          </span>
-                        )}
-                        {conv.status === 'pending' ? (
-                          <span className="ml-auto shrink-0 rounded-full bg-blue-100 px-2 py-0.5 text-xs font-medium text-blue-700">
-                            {conv.requestedBy === currentUserId ? 'Sent' : 'Request'}
-                          </span>
-                        ) : (
-                          hasUnread && (
-                            <span className="ml-auto shrink-0 rounded-full bg-blue-100 px-1.5 py-0.5 text-xs font-medium text-blue-700">
-                              {conv.unreadCount}
-                            </span>
-                          )
-                        )}
-                      </div>
-                    </div>
-                    {conv.latestMessage ? (
-                      <p className={`text-xs truncate mt-0.5 ${hasUnread ? 'text-gray-800 font-medium' : 'text-gray-500'}`}>
-                        {conv.latestMessage.sender_id === currentUserId ? 'You: ' : ''}
-                        {conv.latestMessage.content}
-                      </p>
-                    ) : (
-                      <p className="text-xs text-gray-400 mt-0.5 italic">No messages yet</p>
-                    )}
-                  </div>
+                  <Avatar name={name} src={conv.otherUser.avatar_url} size={48} />
+                  <span className="min-w-0 flex-1">
+                    <span className="flex items-baseline justify-between gap-2">
+                      <span className={`truncate ${hasUnread ? 'font-bold' : 'font-semibold'}`}>{name}</span>
+                      {conv.latestMessage && (
+                        <LocalTime date={conv.latestMessage.created_at} format={timeAgo} className="shrink-0 text-xs text-ink-muted" />
+                      )}
+                    </span>
+                    <span className="flex items-center justify-between gap-2">
+                      <span
+                        className={`truncate text-sm ${
+                          hasUnread || conv.status === 'pending' ? 'font-semibold text-ink' : 'text-ink-muted'
+                        }`}
+                      >
+                        {preview}
+                      </span>
+                      {hasUnread && (
+                        <span className="min-w-6 shrink-0 rounded-full bg-accent px-1.5 py-0.5 text-center text-xs font-bold text-white">
+                          {conv.unreadCount > 9 ? '9+' : conv.unreadCount}
+                          <span className="sr-only"> unread</span>
+                        </span>
+                      )}
+                    </span>
+                  </span>
                 </Link>
               </li>
             )

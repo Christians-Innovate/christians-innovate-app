@@ -2,14 +2,18 @@
 
 import { useState, useEffect, useRef, useTransition, useCallback, Fragment } from 'react'
 import Link from 'next/link'
-import Image from 'next/image'
 import { useRouter } from 'next/navigation'
-import { ArrowLeft, Send, ChevronUp, Check, CheckCheck } from 'lucide-react'
+import { ArrowLeft, Send } from 'lucide-react'
 import { createClient } from '@/utils/supabase/client'
 import { sendMessage, loadEarlierMessages } from '@/app/messages/actions'
+import Avatar from '../Avatar/Avatar'
+import Button from '../Button/Button'
+import { fieldClasses } from '../FieldLayout/FieldLayout'
+import LocalTime from '../LocalTime/LocalTime'
+import Message from '../Message/Message'
 import { MessageRequestBanner } from './MessageRequestBanner'
 
-interface Message {
+interface ChatMessage {
   id: string
   sender_id: string
   content: string
@@ -27,7 +31,7 @@ interface MessageThreadProps {
   conversationId: string
   currentUserId: string
   otherUser: OtherUser
-  initialMessages: Message[]
+  initialMessages: ChatMessage[]
   hasMore: boolean
   conversationStatus: 'pending' | 'accepted'
   requestedBy: string | null
@@ -109,14 +113,12 @@ export function MessageThread({
 }: MessageThreadProps) {
   const router = useRouter()
   const [status, setStatus] = useState(conversationStatus)
-  const [messages, setMessages] = useState<Message[]>(initialMessages)
+  const [messages, setMessages] = useState<ChatMessage[]>(initialMessages)
   const [draft, setDraft] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [isPending, startTransition] = useTransition()
-  const messagesEndRef = useRef<HTMLDivElement>(null)
   const messagesContainerRef = useRef<HTMLDivElement>(null)
-  const textareaRef = useRef<HTMLTextAreaElement>(null)
-  const previousMessagesRef = useRef<Message[] | null>(null)
+  const previousMessagesRef = useRef<ChatMessage[] | null>(null)
   const isNearBottomRef = useRef(true)
   const [hasMore, setHasMore] = useState(initialHasMore)
   const [loadingMore, setLoadingMore] = useState(false)
@@ -153,7 +155,7 @@ export function MessageThread({
           filter: `conversation_id=eq.${conversationId}`,
         },
         (payload) => {
-          const incoming = payload.new as Message
+          const incoming = payload.new as ChatMessage
           setMessages(prev => {
             // Avoid duplicates from optimistic updates
             if (prev.some(m => m.id === incoming.id)) return prev
@@ -189,7 +191,7 @@ export function MessageThread({
           filter: `conversation_id=eq.${conversationId}`,
         },
         (payload) => {
-          const updated = payload.new as Message
+          const updated = payload.new as ChatMessage
           setMessages(prev =>
             prev.map(m => m.id === updated.id ? { ...m, is_read: updated.is_read } : m)
           )
@@ -234,7 +236,7 @@ export function MessageThread({
     setError(null)
 
     // Optimistic update
-    const optimisticMsg: Message = {
+    const optimisticMsg: ChatMessage = {
       id: `optimistic-${Date.now()}`,
       sender_id: currentUserId,
       content,
@@ -264,7 +266,9 @@ export function MessageThread({
   }
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
-    if (e.key === 'Enter' && !e.shiftKey) {
+    // Phone keyboards have no Shift+Enter, so there Return starts a new line and the button sends.
+    const isTouch = window.matchMedia?.('(pointer: coarse)').matches
+    if (e.key === 'Enter' && !e.shiftKey && !isTouch && !e.nativeEvent.isComposing) {
       e.preventDefault()
       handleSend()
     }
@@ -301,44 +305,23 @@ export function MessageThread({
     }
   }, [loadingMore, hasMore, messages, conversationId])
 
-  // Find the last own message for read receipt
+  const name = otherUser.full_name || 'Unknown member'
   const lastOwnMessage = [...messages].reverse().find(m => m.sender_id === currentUserId && !m.id.startsWith('optimistic-'))
 
   return (
-    <div className="flex flex-col h-full bg-white">
-      {/* Header */}
-      <div className="flex-shrink-0 bg-white border-b border-gray-100 px-4 py-3 flex items-center gap-3">
-        {/* Back arrow — mobile only */}
+    <div className="flex h-full min-h-0 flex-col">
+      <div className="flex shrink-0 items-center gap-3 border-b border-rule px-3 py-2 md:px-5">
         <Link
           href="/messages"
-          className="md:hidden p-1.5 -ml-1 rounded-lg text-gray-500 hover:text-gray-900 hover:bg-gray-100 transition"
           aria-label="Back to messages"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-control text-ink-muted hover:bg-page hover:text-ink focus-visible:outline-2 focus-visible:outline-accent md:hidden"
         >
-          <ArrowLeft className="h-5 w-5" />
+          <ArrowLeft aria-hidden="true" className="h-5 w-5" />
         </Link>
-
-        {otherUser.avatar_url ? (
-          <Image
-            src={otherUser.avatar_url}
-            alt={otherUser.full_name || 'User'}
-            width={38}
-            height={38}
-            className="w-[38px] h-[38px] rounded-full object-cover aspect-square flex-shrink-0"
-          />
-        ) : (
-          <div className="w-[38px] h-[38px] rounded-full bg-blue-100 flex items-center justify-center text-blue-700 font-semibold text-sm flex-shrink-0 select-none">
-            {(otherUser.full_name || '?').charAt(0).toUpperCase()}
-          </div>
-        )}
-
-        <div className="flex-1 min-w-0">
-          <p className="font-semibold text-gray-900 text-sm truncate">
-            {otherUser.full_name || 'Unknown User'}
-          </p>
-        </div>
+        <Avatar name={name} src={otherUser.avatar_url} />
+        <h2 className="min-w-0 truncate text-lg font-bold">{name}</h2>
       </div>
 
-      {/* Messages */}
       <div
         ref={messagesContainerRef}
         onScroll={(event) => {
@@ -346,15 +329,15 @@ export function MessageThread({
           isNearBottomRef.current = container.scrollHeight - container.scrollTop - container.clientHeight < 100
         }}
         role="log"
-        aria-live="polite"
-        aria-label={`Conversation with ${otherUser.full_name || 'user'}`}
-        className="flex-1 overflow-y-auto px-5 py-4 space-y-1.5 bg-gray-50/40"
+        tabIndex={0}
+        aria-label={`Conversation with ${name}`}
+        className="min-h-0 flex-1 space-y-2 overflow-y-auto overscroll-contain bg-page px-3 py-4 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent md:px-5"
       >
         {status === 'pending' ? (
           <MessageRequestBanner
             conversationId={conversationId}
             isRequester={requestedBy === currentUserId}
-            otherUserName={otherUser.full_name ?? 'this person'}
+            otherUserName={otherUser.full_name ?? 'this member'}
             onAccepted={() => {
               setStatus('accepted')
               router.refresh()
@@ -362,112 +345,69 @@ export function MessageThread({
           />
         ) : (
           <>
-            {/* Load earlier messages */}
             {hasMore && (
               <div className="flex justify-center pb-2">
-                <button
-                  onClick={handleLoadEarlier}
-                  disabled={loadingMore}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-gray-500 hover:text-gray-700 bg-white border border-gray-200 rounded-full shadow-sm hover:shadow transition disabled:opacity-50"
-                >
-                  <ChevronUp className="h-3.5 w-3.5" />
-                  {loadingMore ? 'Loading…' : 'Load earlier messages'}
-                </button>
+                <Button variant="secondary" size="sm" onClick={handleLoadEarlier} pendingLabel={loadingMore && 'Loading…'}>
+                  Load earlier messages
+                </Button>
               </div>
             )}
 
-            {messages.length === 0 && (
-              <div className="flex items-center justify-center h-full">
-                <p className="text-sm text-gray-400 text-center">
-                  No messages yet. Say hello!
-                </p>
-              </div>
-            )}
+            {messages.length === 0 && <p className="py-10 text-center text-ink-muted">No messages yet. Say hello.</p>}
 
             {messages.map((msg) => {
               const isOwn = msg.sender_id === currentUserId
-              const isLastOwn = lastOwnMessage?.id === msg.id
               return (
                 <Fragment key={msg.id}>
-                  <div
-                    className={`flex ${isOwn ? 'justify-end' : 'justify-start'}`}
-                    role="listitem"
-                  >
+                  <div className={`flex ${isOwn ? 'justify-end' : 'justify-start'}`}>
                     <div
-                      className={`max-w-[72%] px-3.5 py-2 rounded-2xl text-sm leading-relaxed whitespace-pre-wrap break-words ${isOwn
-                        ? 'bg-blue-600 text-white rounded-br-md'
-                        : 'bg-white border border-gray-200 text-gray-900 rounded-bl-md shadow-sm'
-                        }`}
+                      className={`max-w-[85%] rounded-control px-3.5 py-2 md:max-w-[70%] ${isOwn ? 'bg-accent text-white' : 'bg-surface'}`}
                     >
-                      <p>{linkifyContent(msg.content)}</p>
-                      <p className={`text-[10px] mt-0.5 ${isOwn ? 'text-blue-200' : 'text-gray-400'} text-right`}>
-                        {formatMessageTime(msg.created_at)}
-                      </p>
+                      <span className="sr-only">{isOwn ? 'You' : name}: </span>
+                      <p className="wrap-anywhere whitespace-pre-wrap">{linkifyContent(msg.content)}</p>
+                      <LocalTime
+                        date={msg.created_at}
+                        format={formatMessageTime}
+                        className={`mt-0.5 block text-right text-xs ${isOwn ? 'text-white' : 'text-ink-muted'}`}
+                      />
                     </div>
                   </div>
-                  {/* Read receipt on last own message */}
-                  {isOwn && isLastOwn && (
-                    <div className="flex justify-end pr-1">
-                      <span className="inline-flex items-center gap-0.5 text-[10px] text-gray-400">
-                        {msg.is_read ? (
-                          <>
-                            <CheckCheck className="h-3 w-3 text-blue-500" />
-                            <span>Seen</span>
-                            <span className="sr-only">Message has been read</span>
-                          </>
-                        ) : (
-                          <>
-                            <Check className="h-3 w-3" />
-                            <span>Sent</span>
-                            <span className="sr-only">Message sent, not yet read</span>
-                          </>
-                        )}
-                      </span>
-                    </div>
+                  {lastOwnMessage?.id === msg.id && (
+                    <p className="pr-1 text-right text-xs text-ink-muted">{msg.is_read ? 'Seen' : 'Sent'}</p>
                   )}
                 </Fragment>
               )
             })}
-
-            <div ref={messagesEndRef} />
           </>
         )}
       </div>
 
-      {/* Error */}
-      {error && (
-        <div className="flex-shrink-0 px-4 py-2 bg-red-50 border-t border-red-100">
-          <p className="text-xs text-red-600">{error}</p>
-        </div>
-      )}
+      {error && <Message className="m-3 shrink-0">{error}</Message>}
 
-      {/* Compose */}
       {status === 'accepted' && (
-        <div className="flex-shrink-0 bg-white px-4 py-3">
-          <div className="flex items-end gap-2 bg-white rounded-2xl border border-gray-200 px-3 py-2 shadow-sm focus-within:border-blue-400 focus-within:ring-1 focus-within:ring-blue-300 transition">
+        <div className="shrink-0 border-t border-rule p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:px-5">
+          <div className="flex items-end gap-2">
             <textarea
-              ref={textareaRef}
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
               onKeyDown={handleKeyDown}
-              placeholder="Write a message…"
-              aria-label={`Message to ${otherUser.full_name || 'user'}`}
+              placeholder="Write a message"
+              aria-label={`Message to ${name}`}
               rows={1}
               maxLength={4000}
-              className="flex-1 resize-none bg-transparent text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none max-h-28 overflow-y-auto leading-normal"
-              style={{ minHeight: '24px' }}
+              className={`${fieldClasses} field-sizing-content max-h-32 resize-none`}
             />
-            <button
+            <Button
               onClick={handleSend}
               disabled={!draft.trim() || isPending}
-              className="flex-shrink-0 p-2 bg-blue-600 text-white rounded-xl hover:bg-blue-700 disabled:opacity-40 disabled:cursor-not-allowed transition"
               aria-label="Send message"
+              className="h-11 w-11 shrink-0 px-0!"
             >
-              <Send className="h-4 w-4" />
-            </button>
+              <Send aria-hidden="true" className="h-5 w-5" />
+            </Button>
           </div>
-          <p className="text-[10px] text-gray-400 mt-1.5 ml-1">
-            Enter to send · Shift+Enter for new line
+          <p className="mt-1.5 hidden text-xs text-ink-muted pointer-fine:block">
+            Enter sends. Shift+Enter starts a new line.
           </p>
         </div>
       )}
