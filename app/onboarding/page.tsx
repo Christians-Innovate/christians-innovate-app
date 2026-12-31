@@ -3,7 +3,9 @@
 import React, { Suspense, useMemo } from 'react';
 import { useOnboarding } from './useOnboarding';
 import ProgressBar from '@/components/ProgressBar/ProgressBar';
+import Button from '@/components/Button/Button';
 import Card from '@/components/Card/Card';
+import Message from '@/components/Message/Message';
 import DynamicInput from '@/components/DynamicInput/DynamicInput';
 import TagInput from '@/components/TagInput/TagInput';
 import PhotoInput from '@/components/PhotoInput/PhotoInput';
@@ -127,11 +129,11 @@ export default function OnboardingPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-page p-4">
+    <div className="flex min-h-dvh flex-col items-center bg-page p-2 pt-6 sm:justify-center sm:p-4">
       <div className="max-w-2xl w-full space-y-6">
         <ProgressBar 
           value={progress} 
-          label={currentStep === 0 ? 'Getting Started' : `Step ${currentStep} of ${ONBOARDING_STEPS.length - 1}`} 
+          label={currentStep === 0 ? 'Getting started' : `Step ${currentStep} of ${ONBOARDING_STEPS.length - 1}`} 
         />
         
         <main id="onboarding-content" tabIndex={-1} className="outline-none">
@@ -139,30 +141,24 @@ export default function OnboardingPage() {
             <div className="space-y-6">
               {renderStep()}
               
-              {error && <p className="text-sm text-danger font-medium" role="alert">{error}</p>}
+              {error && <Message>{error}</Message>}
 
               {/* Hide global button on Welcome Step (Step 0) as it has its own 'Get Started' button */}
               {currentStep !== 0 && (
-                <div className="flex gap-4 pt-2">
+                <div className="flex gap-2 pt-2">
                   {/* Show Back button only from Step 2 onwards */}
                   {currentStep > 1 && (
-                    <button
-                      type="button"
-                      onClick={prevStep}
-                      disabled={isLoading}
-                      className="flex-1 py-3 px-4 border border-rule-strong text-ink rounded-control font-semibold hover:bg-accent-wash transition-colors focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-2"
-                    >
+                    <Button variant="secondary" onClick={prevStep} disabled={isLoading} className="flex-1">
                       Back
-                    </button>
+                    </Button>
                   )}
-                  <button 
+                  <Button
                     onClick={isLastStep ? submitOnboarding : nextStep}
-                    disabled={isLoading}
-                    className="flex-1 py-3 bg-accent text-white rounded-control font-semibold hover:bg-accent-hover transition-colors disabled:opacity-50 flex items-center justify-center gap-2 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-2"
+                    pendingLabel={isLoading && 'Saving'}
+                    className="flex-1"
                   >
-                    {isLoading && <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />}
-                    {isLastStep ? 'Complete Profile' : 'Next'}
-                  </button>
+                    {isLastStep ? 'Complete profile' : 'Next'}
+                  </Button>
                 </div>
               )}
             </div>

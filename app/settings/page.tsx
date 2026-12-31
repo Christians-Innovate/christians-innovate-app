@@ -1,10 +1,14 @@
 import { createClient } from '@/utils/supabase/server'
 import { redirect } from 'next/navigation'
 import { SettingsForm } from './settings-form'
-import { ArrowLeft } from 'lucide-react'
-import Link from 'next/link'
+import Message from '@/components/Message/Message'
 
-export default async function SettingsPage() {
+export default async function SettingsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ notice?: string }>
+}) {
+  const { notice } = await searchParams
   const supabase = await createClient()
 
   // Check auth
@@ -22,21 +26,13 @@ export default async function SettingsPage() {
 
   return (
     <div className="min-h-screen bg-page">
-      <div className="max-w-4xl mx-auto px-4 sm:px-8 py-6 sm:py-8">
-        {/* Back button */}
-        <Link
-          href="/dashboard"
-          className="inline-flex items-center gap-2 text-accent hover:text-accent-hover mb-6 font-medium"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          Back to Dashboard
-        </Link>
-
-        {/* Header */}
-        <div className="mb-8">
-          <h1 className="font-title text-4xl tracking-tighter font-extrabold text-ink">Settings</h1>
-          <p className="text-ink-muted mt-2">Manage your profile and preferences</p>
-        </div>
+      <div className="mx-auto max-w-3xl px-2 py-6 sm:px-8 sm:py-8">
+        <h1 className="mb-6 px-3 font-title text-4xl font-extrabold tracking-tighter sm:px-0 sm:text-6xl">Settings</h1>
+        {notice === 'email-updated' && (
+          <Message tone="success" className="mb-4">
+            Your email address is updated.
+          </Message>
+        )}
 
         {/* Settings Form */}
         <SettingsForm

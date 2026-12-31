@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import Button from '@/components/Button/Button';
 import Card from '@/components/Card/Card';
 import Cookies from 'js-cookie';
 import confetti from 'canvas-confetti';
@@ -54,7 +55,7 @@ export default function SuccessPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-page p-4">
+    <div className="min-h-dvh flex flex-col items-center justify-center bg-page p-2 sm:p-4">
       <div className="max-w-md w-full">
         <Card>
           <div className="flex flex-col items-center text-center space-y-6 py-6">
@@ -64,12 +65,9 @@ export default function SuccessPage() {
             <p className="text-ink-muted">
               Your profile is ready. Start with today&apos;s reading.
             </p>
-            <button
-              onClick={handleGoToDashboard}
-              className="w-full py-3 bg-accent text-white rounded-control font-semibold hover:bg-accent-hover transition-colors"
-            >
+            <Button onClick={handleGoToDashboard} className="w-full">
               Go to today
-            </button>
+            </Button>
           </div>
         </Card>
       </div>

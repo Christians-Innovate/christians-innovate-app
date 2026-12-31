@@ -1,11 +1,17 @@
-'use client'
+"use client"
 
-import { useState } from 'react'
-import { createClient } from '@/utils/supabase/client'
-import { User as SupabaseUser } from '@supabase/supabase-js'
-import { Camera, Save, Loader2, Eye, EyeOff, Check, X } from 'lucide-react'
-import Image from 'next/image'
+import { useState, type ReactNode } from 'react'
 import { useRouter } from 'next/navigation'
+import type { User as SupabaseUser } from '@supabase/supabase-js'
+import { X } from 'lucide-react'
+import Avatar from '@/components/Avatar/Avatar'
+import Button, { buttonClasses } from '@/components/Button/Button'
+import CheckboxRow from '@/components/CheckboxRow/CheckboxRow'
+import Message from '@/components/Message/Message'
+import PasswordField from '@/components/PasswordField/PasswordField'
+import TextField from '@/components/TextField/TextField'
+import { isStrongPassword } from '@/utils/password-rules'
+import { createClient } from '@/utils/supabase/client'
 
 interface Profile {
   id: string
@@ -37,7 +43,81 @@ interface SettingsFormProps {
   profile: Profile
 }
 
+type FormMessage = { type: 'success' | 'error'; text: string } | null
+
+function Panel({ title, intro, children }: { title: string; intro?: string; children: ReactNode }) {
+  return (
+    <section className="rounded-panel bg-surface p-5 sm:p-8">
+      <h2 className="text-2xl font-bold tracking-tight">{title}</h2>
+      {intro && <p className="mt-1 text-ink-muted">{intro}</p>}
+      <div className="mt-5 space-y-4">{children}</div>
+    </section>
+  )
+}
+
+/** A list you add to one word or phrase at a time. */
+function WordList({ label, addLabel, words, onChange }: { label: string; addLabel: string; words: string[]; onChange: (words: string[]) => void }) {
+  const [draft, setDraft] = useState('')
+
+  const add = () => {
+    const word = draft.trim()
+    if (word && !words.includes(word)) onChange([...words, word])
+    setDraft('')
+  }
+
+  return (
+    <div className="space-y-3">
+      <div className="flex items-end gap-2">
+        <div className="min-w-0 flex-1">
+          <TextField
+            label={label}
+            value={draft}
+            enterKeyHint="done"
+            onChange={(e) => setDraft(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key !== 'Enter') return
+              e.preventDefault()
+              add()
+            }}
+          />
+        </div>
+        <Button variant="secondary" onClick={add} disabled={!draft.trim()} aria-label={addLabel}>
+          Add
+        </Button>
+      </div>
+      {words.length > 0 && (
+        <ul aria-label={`Added: ${label.toLowerCase()}`} className="flex flex-wrap gap-2">
+          {words.map((word) => (
+            <li key={word} className="flex min-w-0 items-center rounded-control bg-accent-wash pl-3 font-medium text-accent-hover">
+              <span className="min-w-0 break-words">{word}</span>
+              <button
+                type="button"
+                aria-label={`Remove ${word}`}
+                onClick={() => onChange(words.filter((item) => item !== word))}
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-control hover:bg-rule focus-visible:outline-2 focus-visible:outline-accent"
+              >
+                <X aria-hidden="true" className="h-4 w-4" />
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  )
+}
+
+/** Three separate forms: a browser can't nest them, and an empty password box must never stop a profile from saving. */
 export function SettingsForm({ user, profile }: SettingsFormProps) {
+  return (
+    <div className="space-y-2 sm:space-y-4">
+      <ProfileForm user={user} profile={profile} />
+      <EmailForm user={user} />
+      <PasswordForm user={user} />
+    </div>
+  )
+}
+
+function ProfileForm({ user, profile }: SettingsFormProps) {
   const [fullName, setFullName] = useState(profile.full_name || user.user_metadata?.full_name || '')
   const [avatarUrl, setAvatarUrl] = useState(profile.avatar_url || '')
   const [ciUpdates, setCiUpdates] = useState(profile.ci_updates)
@@ -56,58 +136,27 @@ export function SettingsForm({ user, profile }: SettingsFormProps) {
   const [dailyReminderEnabled, setDailyReminderEnabled] = useState(profile.daily_reminder_enabled ?? true)
   const [meetingReminderEnabled, setMeetingReminderEnabled] = useState(profile.meeting_reminder_enabled ?? true)
   const [weeklyDigestEnabled, setWeeklyDigestEnabled] = useState(profile.weekly_digest_enabled ?? true)
-  const [skillInput, setSkillInput] = useState('')
-  const [interestInput, setInterestInput] = useState('')
   const [uploading, setUploading] = useState(false)
   const [saving, setSaving] = useState(false)
-  const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null)
-
-  // Password change state
-  const [currentPassword, setCurrentPassword] = useState('')
-  const [newPassword, setNewPassword] = useState('')
-  const [confirmNewPassword, setConfirmNewPassword] = useState('')
-  const [showCurrentPassword, setShowCurrentPassword] = useState(false)
-  const [showNewPassword, setShowNewPassword] = useState(false)
-  const [changingPassword, setChangingPassword] = useState(false)
-  const [passwordMessage, setPasswordMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null)
-
-  // Email change state
-  const [newEmail, setNewEmail] = useState('')
-  const [changingEmail, setChangingEmail] = useState(false)
-  const [emailMessage, setEmailMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null)
-
+  const [message, setMessage] = useState<FormMessage>(null)
+  const [photoMessage, setPhotoMessage] = useState<FormMessage>(null)
   const supabase = createClient()
   const router = useRouter()
-
-  const passwordRules = {
-    minLength: newPassword.length >= 8,
-    hasUppercase: /[A-Z]/.test(newPassword),
-    hasLowercase: /[a-z]/.test(newPassword),
-    hasNumber: /[0-9]/.test(newPassword),
-    hasSpecial: /[!@#$%^&*(),.?":{}|<>]/.test(newPassword),
-  }
-  const allPasswordRulesMet = Object.values(passwordRules).every(Boolean)
-  const passwordsMatch = newPassword === confirmNewPassword && confirmNewPassword.length > 0
-
-  function getInitials(name: string): string {
-    if (!name) return user.email?.[0]?.toUpperCase() || 'U'
-    const parts = name.trim().split(/\s+/)
-    if (parts.length >= 2) {
-      return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase()
-    }
-    return name.substring(0, 2).toUpperCase()
-  }
 
   async function uploadAvatar(event: React.ChangeEvent<HTMLInputElement>) {
     try {
       setUploading(true)
-      setMessage(null)
+      setPhotoMessage(null)
 
       if (!event.target.files || event.target.files.length === 0) {
         return
       }
 
       const file = event.target.files[0]
+      if (file.size > 5 * 1024 * 1024) {
+        setPhotoMessage({ type: 'error', text: 'That photo is larger than 5 MB. Choose a smaller one.' })
+        return
+      }
       const fileExt = file.name.split('.').pop()
       const filePath = `${user.id}/avatar.${fileExt}`
 
@@ -126,10 +175,10 @@ export function SettingsForm({ user, profile }: SettingsFormProps) {
         .getPublicUrl(filePath)
 
       setAvatarUrl(publicUrl)
-      setMessage({ type: 'success', text: 'Avatar uploaded! Remember to save your changes.' })
+      setPhotoMessage({ type: 'success', text: 'Photo ready. Save your changes to keep it.' })
     } catch (error) {
       console.error('Error uploading avatar:', error)
-      setMessage({ type: 'error', text: 'Error uploading avatar. Please try again.' })
+      setPhotoMessage({ type: 'error', text: "Your photo wasn't uploaded. Please try again." })
     } finally {
       setUploading(false)
     }
@@ -152,7 +201,7 @@ export function SettingsForm({ user, profile }: SettingsFormProps) {
       }
 
       // Update user_profiles (avatar, and full_name for immediate consistency)
-      const { data: profileData, error: profileError } = await supabase
+      const { error: profileError } = await supabase
         .from('user_profiles')
         .update({
           full_name: fullName.trim() || null,
@@ -176,7 +225,6 @@ export function SettingsForm({ user, profile }: SettingsFormProps) {
           updated_at: new Date().toISOString()
         })
         .eq('user_id', user.id)
-        .select()
 
       if (profileError) {
         console.error('Profile update error:', {
@@ -188,70 +236,164 @@ export function SettingsForm({ user, profile }: SettingsFormProps) {
         throw new Error(profileError.message || 'Failed to update profile')
       }
 
-      console.log('Profile updated successfully:', profileData)
-
-      setMessage({ type: 'success', text: 'Profile updated successfully!' })
+      setMessage({ type: 'success', text: 'Your changes are saved.' })
       router.refresh()
     } catch (error) {
       console.error('Error updating profile:', error)
-      setMessage({ type: 'error', text: 'Error updating profile. Please try again.' })
+      setMessage({ type: 'error', text: 'Your changes weren\'t saved. Please try again.' })
     } finally {
       setSaving(false)
     }
   }
 
-  async function handlePasswordChange(e: React.FormEvent) {
-    e.preventDefault()
-    setPasswordMessage(null)
+  return (
+    <form onSubmit={handleSubmit} aria-label="Profile and preferences" className="space-y-2 sm:space-y-4">
+      <Panel title="Your profile" intro="Other members see this in the directory.">
+        <div className="flex items-center gap-4">
+          <Avatar name={fullName || user.email || 'You'} src={avatarUrl} size={80} />
+          <div className="min-w-0">
+            <label
+              className={`${buttonClasses('secondary')} cursor-pointer has-disabled:cursor-wait has-disabled:opacity-50 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent`}
+            >
+              {uploading ? 'Uploading…' : avatarUrl ? 'Change photo' : 'Add a photo'}
+              <input type="file" accept="image/*" onChange={uploadAvatar} disabled={uploading} className="sr-only" />
+            </label>
+            <p className="mt-1.5 text-sm text-ink-muted">JPG, PNG or GIF, up to 5 MB.</p>
+          </div>
+        </div>
+        {photoMessage && <Message tone={photoMessage.type}>{photoMessage.text}</Message>}
+        <TextField label="Full name" autoComplete="name" value={fullName} onChange={(e) => setFullName(e.target.value)} />
+        <TextField label="About you" multiline rows={4} value={bio} onChange={(e) => setBio(e.target.value)} />
+        <WordList label="Skills" addLabel="Add skill" words={skills} onChange={setSkills} />
+        <WordList label="Interests" addLabel="Add interest" words={interests} onChange={setInterests} />
+      </Panel>
 
-    if (!allPasswordRulesMet) {
-      setPasswordMessage({ type: 'error', text: 'New password does not meet the requirements.' })
-      return
-    }
-    if (!passwordsMatch) {
-      setPasswordMessage({ type: 'error', text: 'New passwords do not match.' })
-      return
-    }
+      <Panel title="Looking for" intro="Let others know who you would like to meet.">
+        <div>
+          <CheckboxRow
+            label="A business partner"
+            description="I'm open to building something together."
+            checked={lookingForBusinessPartner}
+            onChange={(e) => setLookingForBusinessPartner(e.target.checked)}
+          />
+          <CheckboxRow
+            label="An accountability partner"
+            description="I'd like someone to help me keep to my faith and goals."
+            checked={lookingForAccountabilityPartner}
+            onChange={(e) => setLookingForAccountabilityPartner(e.target.checked)}
+          />
+        </div>
+      </Panel>
 
-    setChangingPassword(true)
-    try {
-      // Verify current password first
-      const { error: signInError } = await supabase.auth.signInWithPassword({
-        email: user.email!,
-        password: currentPassword,
-      })
-      if (signInError) {
-        setPasswordMessage({ type: 'error', text: 'Current password is incorrect.' })
-        return
-      }
+      <Panel title="Links" intro="Where else people can find you. Start each one with https://">
+        {([
+          ['LinkedIn', linkedinUrl, setLinkedinUrl, 'https://linkedin.com/in/yourname'],
+          ['Facebook', facebookUrl, setFacebookUrl, 'https://facebook.com/yourname'],
+          ['X (Twitter)', twitterUrl, setTwitterUrl, 'https://x.com/yourname'],
+          ['Website', websiteUrl, setWebsiteUrl, 'https://yourwebsite.com'],
+        ] as const).map(([label, value, setValue, placeholder]) => (
+          <TextField
+            key={label}
+            label={label}
+            type="url"
+            inputMode="url"
+            autoCapitalize="none"
+            value={value}
+            onChange={(e) => setValue(e.target.value)}
+            placeholder={placeholder}
+          />
+        ))}
+      </Panel>
 
-      const { error } = await supabase.auth.updateUser({ password: newPassword })
-      if (error) {
-        setPasswordMessage({ type: 'error', text: error.message })
-        return
-      }
+      <Panel title="Emails">
+        <div>
+          <CheckboxRow
+            label="Email me"
+            description="Turn this off to stop every reminder below."
+            checked={emailNotificationsEnabled}
+            onChange={(e) => {
+              const enabled = e.target.checked
+              setEmailNotificationsEnabled(enabled)
+              if (!enabled) {
+                setDailyReminderEnabled(false)
+                setMeetingReminderEnabled(false)
+                setWeeklyDigestEnabled(false)
+              }
+            }}
+          />
+          <div className="ml-2.5 border-l-2 border-rule pl-5">
+            <CheckboxRow
+              label="Daily reading reminder"
+              description="Every day at 8am UTC."
+              disabled={!emailNotificationsEnabled}
+              checked={dailyReminderEnabled && emailNotificationsEnabled}
+              onChange={(e) => setDailyReminderEnabled(e.target.checked)}
+            />
+            <CheckboxRow
+              label="Meeting reminders"
+              description="The day before a community meeting."
+              disabled={!emailNotificationsEnabled}
+              checked={meetingReminderEnabled && emailNotificationsEnabled}
+              onChange={(e) => setMeetingReminderEnabled(e.target.checked)}
+            />
+            <CheckboxRow
+              label="Weekly digest"
+              description="What happened in the community, on Mondays."
+              disabled={!emailNotificationsEnabled}
+              checked={weeklyDigestEnabled && emailNotificationsEnabled}
+              onChange={(e) => setWeeklyDigestEnabled(e.target.checked)}
+            />
+          </div>
+        </div>
+        <fieldset>
+          <legend className="font-semibold">Newsletters</legend>
+          <CheckboxRow
+            label="CI updates"
+            description="News and events from Christians Innovate."
+            checked={ciUpdates}
+            onChange={(e) => setCiUpdates(e.target.checked)}
+          />
+          <CheckboxRow
+            label="Bible in a year"
+            description="Updates about the reading plans."
+            checked={bibleYear}
+            onChange={(e) => setBibleYear(e.target.checked)}
+          />
+          <CheckboxRow
+            label="Skill share"
+            description="Workshops and chances to teach or learn."
+            checked={skillShare}
+            onChange={(e) => setSkillShare(e.target.checked)}
+          />
+        </fieldset>
+      </Panel>
 
-      setPasswordMessage({ type: 'success', text: 'Password updated successfully.' })
-      setCurrentPassword('')
-      setNewPassword('')
-      setConfirmNewPassword('')
-    } catch {
-      setPasswordMessage({ type: 'error', text: 'Something went wrong. Please try again.' })
-    } finally {
-      setChangingPassword(false)
-    }
-  }
+      <div className="space-y-3 px-3 py-3 sm:px-0">
+        {message && <Message tone={message.type}>{message.text}</Message>}
+        <Button type="submit" disabled={uploading} pendingLabel={saving && 'Saving…'} className="w-full sm:w-auto">
+          Save changes
+        </Button>
+      </div>
+    </form>
+  )
+}
+
+function EmailForm({ user }: { user: SupabaseUser }) {
+  const [newEmail, setNewEmail] = useState('')
+  const [saving, setSaving] = useState(false)
+  const [message, setMessage] = useState<FormMessage>(null)
+  const supabase = createClient()
 
   async function handleEmailChange(e: React.FormEvent) {
     e.preventDefault()
-    setEmailMessage(null)
+    setMessage(null)
 
     if (!newEmail || newEmail === user.email) {
-      setEmailMessage({ type: 'error', text: 'Please enter a different email address.' })
+      setMessage({ type: 'error', text: 'That is already your email address.' })
       return
     }
 
-    setChangingEmail(true)
+    setSaving(true)
     try {
       const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://app.christiansinnovate.com'
       const { error } = await supabase.auth.updateUser(
@@ -259,659 +401,129 @@ export function SettingsForm({ user, profile }: SettingsFormProps) {
         { emailRedirectTo: `${siteUrl}/auth/confirm?type=email_change` }
       )
       if (error) {
-        setEmailMessage({ type: 'error', text: error.message })
+        setMessage({ type: 'error', text: error.message })
         return
       }
-      setEmailMessage({
+      setMessage({
         type: 'success',
-        text: `Confirmation links sent to both ${user.email} and ${newEmail}. Click the link in each email to complete the change.`,
+        text: `We sent a link to ${user.email} and another to ${newEmail}. Open both to finish the change.`,
       })
       setNewEmail('')
     } catch {
-      setEmailMessage({ type: 'error', text: 'Something went wrong. Please try again.' })
+      setMessage({ type: 'error', text: 'Something went wrong. Please try again.' })
     } finally {
-      setChangingEmail(false)
+      setSaving(false)
     }
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6">
-      {/* Avatar Section */}
-      <div className="bg-surface rounded-panel p-6 sm:p-8">
-        <h2 className="text-lg font-semibold text-ink mb-4">Profile Picture</h2>
-
-        <div className="flex items-center gap-6">
-          {/* Avatar Display */}
-          <div className="relative">
-            {avatarUrl ? (
-              <Image
-                src={avatarUrl}
-                alt="Avatar"
-                width={96}
-                height={96}
-                className="w-24 h-24 rounded-full object-cover border-4 border-rule"
-              />
-            ) : (
-              <div className="w-24 h-24 rounded-full bg-accent flex items-center justify-center text-white text-2xl font-semibold border-4 border-rule">
-                {getInitials(fullName)}
-              </div>
-            )}
-          </div>
-
-          {/* Upload Button */}
-          <div>
-            <label
-              htmlFor="avatar-upload"
-              className="inline-flex items-center gap-2 px-4 py-2 bg-accent text-white rounded-control hover:bg-accent-hover cursor-pointer font-semibold disabled:opacity-50"
-            >
-              {uploading ? (
-                <>
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                  Uploading...
-                </>
-              ) : (
-                <>
-                  <Camera className="h-4 w-4" />
-                  Upload Photo
-                </>
-              )}
-            </label>
-            <input
-              id="avatar-upload"
-              type="file"
-              accept="image/*"
-              onChange={uploadAvatar}
-              disabled={uploading}
-              className="hidden"
-            />
-            <p className="text-xs text-ink-muted mt-2">JPG, PNG or GIF. Max 5MB.</p>
-          </div>
-        </div>
-      </div>
-
-      {/* Profile Information */}
-      <div className="bg-surface rounded-panel p-6 sm:p-8">
-        <h2 className="text-lg font-semibold text-ink mb-4">Profile Information</h2>
-
-        <div className="space-y-4">
-          <div>
-            <label htmlFor="email" className="block text-sm font-medium text-ink mb-1">
-              Email
-            </label>
-            <input
-              id="email"
-              type="email"
-              value={user.email || ''}
-              disabled
-              className="w-full px-4 py-2 border border-rule-strong rounded-control bg-page text-ink-muted cursor-not-allowed"
-            />
-            <p className="text-xs text-ink-muted mt-1">
-              To change your email address, use the{' '}
-              <button
-                type="button"
-                onClick={() => document.getElementById('change-email-section')?.scrollIntoView({ behavior: 'smooth' })}
-                className="text-accent hover:underline"
-              >
-                Email Address section
-              </button>{' '}
-              below.
-            </p>
-          </div>
-
-          <div>
-            <label htmlFor="fullName" className="block text-sm font-medium text-ink mb-1">
-              Full Name
-            </label>
-            <input
-              id="fullName"
-              type="text"
-              value={fullName}
-              onChange={(e) => setFullName(e.target.value)}
-              placeholder="Enter your full name"
-              className="w-full px-4 py-2 border border-rule-strong rounded-control focus-visible:outline-2 focus-visible:outline-accent"
-            />
-          </div>
-
-          <div>
-            <label htmlFor="bio" className="block text-sm font-medium text-ink mb-1">
-              Bio
-            </label>
-            <textarea
-              id="bio"
-              value={bio}
-              onChange={(e) => setBio(e.target.value)}
-              placeholder="Tell us about yourself..."
-              rows={4}
-              className="w-full px-4 py-2 border border-rule-strong rounded-control focus-visible:outline-2 focus-visible:outline-accent resize-none"
-            />
-          </div>
-        </div>
-
-        {/* Skills & Interests */}
-        <div className="bg-surface rounded-panel p-6 sm:p-8">
-          <h2 className="text-lg font-semibold text-ink mb-4">Skills & Interests</h2>
-
-          <div className="space-y-6">
-            {/* Skills */}
-            <div>
-              <label htmlFor="skills" className="block text-sm font-medium text-ink mb-1">
-                Skills
-              </label>
-              <div className="flex gap-2 mb-2">
-                <input
-                  id="skills"
-                  type="text"
-                  value={skillInput}
-                  onChange={(e) => setSkillInput(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') {
-                      e.preventDefault()
-                      if (skillInput.trim() && !skills.includes(skillInput.trim())) {
-                        setSkills([...skills, skillInput.trim()])
-                        setSkillInput('')
-                      }
-                    }
-                  }}
-                  placeholder="Add a skill and press Enter"
-                  className="flex-1 px-4 py-2 border border-rule-strong rounded-control focus-visible:outline-2 focus-visible:outline-accent"
-                />
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (skillInput.trim() && !skills.includes(skillInput.trim())) {
-                      setSkills([...skills, skillInput.trim()])
-                      setSkillInput('')
-                    }
-                  }}
-                  className="px-4 py-2 bg-accent text-white rounded-control hover:bg-accent-hover font-semibold"
-                >
-                  Add
-                </button>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                {skills.map((skill, index) => (
-                  <span
-                    key={index}
-                    className="inline-flex items-center gap-1 px-3 py-1 bg-accent-wash text-accent-hover rounded-full text-sm"
-                  >
-                    {skill}
-                    <button
-                      type="button"
-                      onClick={() => setSkills(skills.filter((_, i) => i !== index))}
-                      className="hover:text-accent-hover"
-                    >
-                      ×
-                    </button>
-                  </span>
-                ))}
-              </div>
-            </div>
-
-            {/* Interests */}
-            <div>
-              <label htmlFor="interests" className="block text-sm font-medium text-ink mb-1">
-                Interests
-              </label>
-              <div className="flex gap-2 mb-2">
-                <input
-                  id="interests"
-                  type="text"
-                  value={interestInput}
-                  onChange={(e) => setInterestInput(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') {
-                      e.preventDefault()
-                      if (interestInput.trim() && !interests.includes(interestInput.trim())) {
-                        setInterests([...interests, interestInput.trim()])
-                        setInterestInput('')
-                      }
-                    }
-                  }}
-                  placeholder="Add an interest and press Enter"
-                  className="flex-1 px-4 py-2 border border-rule-strong rounded-control focus-visible:outline-2 focus-visible:outline-accent"
-                />
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (interestInput.trim() && !interests.includes(interestInput.trim())) {
-                      setInterests([...interests, interestInput.trim()])
-                      setInterestInput('')
-                    }
-                  }}
-                  className="px-4 py-2 bg-accent text-white rounded-control hover:bg-accent-hover font-semibold"
-                >
-                  Add
-                </button>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                {interests.map((interest, index) => (
-                  <span
-                    key={index}
-                    className="inline-flex items-center gap-1 px-3 py-1 bg-accent-wash text-accent rounded-full text-sm"
-                  >
-                    {interest}
-                    <button
-                      type="button"
-                      onClick={() => setInterests(interests.filter((_, i) => i !== index))}
-                      className="hover:text-success"
-                    >
-                      ×
-                    </button>
-                  </span>
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Partnership Preferences */}
-        <div className="bg-surface rounded-panel p-6 sm:p-8">
-          <h2 className="text-lg font-semibold text-ink mb-4">Looking For</h2>
-          <p className="text-sm text-ink-muted mb-4">Let others know what type of partnerships you're interested in</p>
-
-          <div className="space-y-4">
-            <label className="flex items-start gap-3 cursor-pointer group">
-              <input
-                type="checkbox"
-                checked={lookingForBusinessPartner}
-                onChange={(e) => setLookingForBusinessPartner(e.target.checked)}
-                className="mt-1 h-4 w-4 text-accent border-rule-strong rounded focus:ring-accent"
-              />
-              <div className="flex-1">
-                <p className="font-medium text-ink group-hover:text-accent-hover transition">Business Partners</p>
-                <p className="text-sm text-ink-muted">I'm open to business collaboration and partnership opportunities</p>
-              </div>
-            </label>
-
-            <label className="flex items-start gap-3 cursor-pointer group">
-              <input
-                type="checkbox"
-                checked={lookingForAccountabilityPartner}
-                onChange={(e) => setLookingForAccountabilityPartner(e.target.checked)}
-                className="mt-1 h-4 w-4 text-accent border-rule-strong rounded focus:ring-accent"
-              />
-              <div className="flex-1">
-                <p className="font-medium text-ink group-hover:text-accent-hover transition">Accountability Partners</p>
-                <p className="text-sm text-ink-muted">I'm looking for someone to help keep me accountable in my faith and goals</p>
-              </div>
-            </label>
-          </div>
-        </div>
-      </div>
-
-      {/* Social Media & Website */}
-      <div className="bg-surface rounded-panel p-6 sm:p-8">
-        <h2 className="text-lg font-semibold text-ink mb-4">Social Media & Website</h2>
-        <p className="text-sm text-ink-muted mb-4">Add your social media profiles and website</p>
-
-        <div className="space-y-4">
-          <div>
-            <label htmlFor="linkedinUrl" className="block text-sm font-medium text-ink mb-1">
-              LinkedIn URL
-            </label>
-            <input
-              id="linkedinUrl"
-              type="url"
-              value={linkedinUrl}
-              onChange={(e) => setLinkedinUrl(e.target.value)}
-              placeholder="https://linkedin.com/in/yourprofile"
-              className="w-full px-4 py-2 border border-rule-strong rounded-control focus-visible:outline-2 focus-visible:outline-accent"
-            />
-          </div>
-
-          <div>
-            <label htmlFor="facebookUrl" className="block text-sm font-medium text-ink mb-1">
-              Facebook URL
-            </label>
-            <input
-              id="facebookUrl"
-              type="url"
-              value={facebookUrl}
-              onChange={(e) => setFacebookUrl(e.target.value)}
-              placeholder="https://facebook.com/yourprofile"
-              className="w-full px-4 py-2 border border-rule-strong rounded-control focus-visible:outline-2 focus-visible:outline-accent"
-            />
-          </div>
-
-          <div>
-            <label htmlFor="twitterUrl" className="block text-sm font-medium text-ink mb-1">
-              Twitter/X URL
-            </label>
-            <input
-              id="twitterUrl"
-              type="url"
-              value={twitterUrl}
-              onChange={(e) => setTwitterUrl(e.target.value)}
-              placeholder="https://twitter.com/yourhandle"
-              className="w-full px-4 py-2 border border-rule-strong rounded-control focus-visible:outline-2 focus-visible:outline-accent"
-            />
-          </div>
-
-          <div>
-            <label htmlFor="websiteUrl" className="block text-sm font-medium text-ink mb-1">
-              Website URL
-            </label>
-            <input
-              id="websiteUrl"
-              type="url"
-              value={websiteUrl}
-              onChange={(e) => setWebsiteUrl(e.target.value)}
-              placeholder="https://yourwebsite.com"
-              className="w-full px-4 py-2 border border-rule-strong rounded-control focus-visible:outline-2 focus-visible:outline-accent"
-            />
-          </div>
-        </div>
-      </div>
-
-      {/* Email Notifications */}
-      <div className="bg-surface rounded-panel p-6 sm:p-8">
-        <h2 className="text-lg font-semibold text-ink mb-4">Email Notifications</h2>
-        <p className="text-sm text-ink-muted mb-4">Manage your email notification preferences</p>
-
-        <div className="space-y-4">
-          <label className="flex items-start gap-3 cursor-pointer group">
-            <input
-              type="checkbox"
-              checked={emailNotificationsEnabled}
-              onChange={(e) => {
-                const enabled = e.target.checked
-                setEmailNotificationsEnabled(enabled)
-                // If turning off master switch, disable all sub-options
-                if (!enabled) {
-                  setDailyReminderEnabled(false)
-                  setMeetingReminderEnabled(false)
-                  setWeeklyDigestEnabled(false)
-                }
-              }}
-              className="mt-1 h-4 w-4 text-accent border-rule-strong rounded focus:ring-accent"
-            />
-            <div className="flex-1">
-              <p className="font-semibold text-ink group-hover:text-accent-hover transition">Enable Email Notifications</p>
-              <p className="text-sm text-ink-muted">Master toggle for all email notifications from Christians Innovate</p>
-            </div>
-          </label>
-
-          <div className={`ml-7 pl-4 border-l-2 ${emailNotificationsEnabled ? 'border-accent' : 'border-rule-strong opacity-50'} space-y-4`}>
-            <label className={`flex items-start gap-3 ${emailNotificationsEnabled ? 'cursor-pointer' : 'cursor-not-allowed'} group`}>
-              <input
-                type="checkbox"
-                checked={dailyReminderEnabled && emailNotificationsEnabled}
-                onChange={(e) => setDailyReminderEnabled(e.target.checked)}
-                disabled={!emailNotificationsEnabled}
-                className="mt-1 h-4 w-4 text-accent border-rule-strong rounded focus:ring-accent disabled:opacity-50"
-              />
-              <div className="flex-1">
-                <p className="font-medium text-ink group-hover:text-accent-hover transition">Daily Reading Reminders</p>
-                <p className="text-sm text-ink-muted">Get daily reminders for your Bible reading plan (sent at 8am UTC)</p>
-              </div>
-            </label>
-
-            <label className={`flex items-start gap-3 ${emailNotificationsEnabled ? 'cursor-pointer' : 'cursor-not-allowed'} group`}>
-              <input
-                type="checkbox"
-                checked={meetingReminderEnabled && emailNotificationsEnabled}
-                onChange={(e) => setMeetingReminderEnabled(e.target.checked)}
-                disabled={!emailNotificationsEnabled}
-                className="mt-1 h-4 w-4 text-accent border-rule-strong rounded focus:ring-accent disabled:opacity-50"
-              />
-              <div className="flex-1">
-                <p className="font-medium text-ink group-hover:text-accent-hover transition">Meeting Reminders</p>
-                <p className="text-sm text-ink-muted">Receive reminders about upcoming community meetings (sent day before)</p>
-              </div>
-            </label>
-
-            <label className={`flex items-start gap-3 ${emailNotificationsEnabled ? 'cursor-pointer' : 'cursor-not-allowed'} group`}>
-              <input
-                type="checkbox"
-                checked={weeklyDigestEnabled && emailNotificationsEnabled}
-                onChange={(e) => setWeeklyDigestEnabled(e.target.checked)}
-                disabled={!emailNotificationsEnabled}
-                className="mt-1 h-4 w-4 text-accent border-rule-strong rounded focus:ring-accent disabled:opacity-50"
-              />
-              <div className="flex-1">
-                <p className="font-medium text-ink group-hover:text-accent-hover transition">Weekly Digest</p>
-                <p className="text-sm text-ink-muted">Weekly summary of community activity and upcoming events (sent Mondays)</p>
-              </div>
-            </label>
-          </div>
-        </div>
-      </div>
-
-      {/* Newsletter Preferences */}
-      <div className="bg-surface rounded-panel p-6 sm:p-8">
-        <h2 className="text-lg font-semibold text-ink mb-4">Newsletter Preferences</h2>
-        <p className="text-sm text-ink-muted mb-4">Choose which updates you'd like to receive from us</p>
-
-        <div className="space-y-4">
-          <label className="flex items-start gap-3 cursor-pointer group">
-            <input
-              type="checkbox"
-              checked={ciUpdates}
-              onChange={(e) => setCiUpdates(e.target.checked)}
-              className="mt-1 h-4 w-4 text-accent border-rule-strong rounded focus:ring-accent"
-            />
-            <div className="flex-1">
-              <p className="font-medium text-ink group-hover:text-accent-hover transition">CI Updates</p>
-              <p className="text-sm text-ink-muted">Receive updates about Christians Innovate community and events</p>
-            </div>
-          </label>
-
-          <label className="flex items-start gap-3 cursor-pointer group">
-            <input
-              type="checkbox"
-              checked={bibleYear}
-              onChange={(e) => setBibleYear(e.target.checked)}
-              className="mt-1 h-4 w-4 text-accent border-rule-strong rounded focus:ring-accent"
-            />
-            <div className="flex-1">
-              <p className="font-medium text-ink group-hover:text-accent-hover transition">Bible in a Year</p>
-              <p className="text-sm text-ink-muted">Get reminders and updates for Bible reading plans</p>
-            </div>
-          </label>
-
-          <label className="flex items-start gap-3 cursor-pointer group">
-            <input
-              type="checkbox"
-              checked={skillShare}
-              onChange={(e) => setSkillShare(e.target.checked)}
-              className="mt-1 h-4 w-4 text-accent border-rule-strong rounded focus:ring-accent"
-            />
-            <div className="flex-1">
-              <p className="font-medium text-ink group-hover:text-accent-hover transition">Skill Share</p>
-              <p className="text-sm text-ink-muted">Receive notifications about skill-sharing opportunities and workshops</p>
-            </div>
-          </label>
-        </div>
-      </div>
-
-      {/* Change Password */}
-      <div className="bg-surface rounded-panel p-6 sm:p-8">
-        <h2 className="text-lg font-semibold text-ink mb-1">Change Password</h2>
-        <p className="text-sm text-ink-muted mb-4">Update the password for your Christians Innovate account.</p>
-
-        <form onSubmit={handlePasswordChange} className="space-y-4">
-          <div>
-            <label className="block text-sm font-medium text-ink mb-1">Current password</label>
-            <div className="relative">
-              <input
-                type={showCurrentPassword ? 'text' : 'password'}
-                value={currentPassword}
-                onChange={(e) => setCurrentPassword(e.target.value)}
-                placeholder="Enter your current password"
-                className="w-full px-4 py-2 pr-12 border border-rule-strong rounded-control focus-visible:outline-2 focus-visible:outline-accent"
-                required
-              />
-              <button
-                type="button"
-                onClick={() => setShowCurrentPassword(!showCurrentPassword)}
-                aria-label={showCurrentPassword ? 'Hide current password' : 'Show current password'}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-muted hover:text-ink-muted"
-              >
-                {showCurrentPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-              </button>
-            </div>
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-ink mb-1">New password</label>
-            <div className="relative">
-              <input
-                type={showNewPassword ? 'text' : 'password'}
-                value={newPassword}
-                onChange={(e) => setNewPassword(e.target.value)}
-                placeholder="Create a new password"
-                className="w-full px-4 py-2 pr-12 border border-rule-strong rounded-control focus-visible:outline-2 focus-visible:outline-accent"
-                required
-              />
-              <button
-                type="button"
-                onClick={() => setShowNewPassword(!showNewPassword)}
-                aria-label={showNewPassword ? 'Hide new password' : 'Show new password'}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-muted hover:text-ink-muted"
-              >
-                {showNewPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-              </button>
-            </div>
-            {newPassword.length > 0 && (
-              <div className="mt-2 p-3 bg-page border border-rule rounded-control space-y-1">
-                {([
-                  [passwordRules.minLength, 'At least 8 characters'],
-                  [passwordRules.hasUppercase, 'One uppercase letter'],
-                  [passwordRules.hasLowercase, 'One lowercase letter'],
-                  [passwordRules.hasNumber, 'One number'],
-                  [passwordRules.hasSpecial, 'One special character'],
-                ] as [boolean, string][]).map(([met, label]) => (
-                  <div key={label} className={`flex items-center gap-2 text-xs ${met ? 'text-success' : 'text-ink-muted'}`}>
-                    {met ? <Check className="h-3 w-3 shrink-0" /> : <X className="h-3 w-3 shrink-0" />}
-                    {label}
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-ink mb-1">Confirm new password</label>
-            <input
-              type="password"
-              value={confirmNewPassword}
-              onChange={(e) => setConfirmNewPassword(e.target.value)}
-              placeholder="Re-enter your new password"
-              className={`w-full px-4 py-2 border rounded-control focus:ring-2 focus:border-transparent ${
-                confirmNewPassword.length > 0
-                  ? passwordsMatch
-                    ? 'border-success/40 focus:ring-success'
-                    : 'border-danger/40 focus:ring-danger'
-                  : 'border-rule-strong focus:ring-accent'
-              }`}
-              required
-            />
-            {confirmNewPassword.length > 0 && !passwordsMatch && (
-              <p className="text-xs text-danger mt-1">Passwords do not match.</p>
-            )}
-          </div>
-
-          {passwordMessage && (
-            <div className={`p-3 rounded-control text-sm ${passwordMessage.type === 'success' ? 'bg-success-wash text-success border border-success/40' : 'bg-danger-wash text-danger border border-danger/40'}`}>
-              {passwordMessage.text}
-            </div>
-          )}
-
-          <div className="flex justify-end">
-            <button
-              type="submit"
-              disabled={changingPassword || !currentPassword || !allPasswordRulesMet || !passwordsMatch}
-              className="px-5 py-2 bg-accent text-white rounded-control hover:bg-accent-hover font-semibold disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 text-sm"
-            >
-              {changingPassword && <Loader2 className="h-4 w-4 animate-spin" />}
-              Update Password
-            </button>
-          </div>
-        </form>
-      </div>
-
-      {/* Change Email */}
-      <div id="change-email-section" className="bg-surface rounded-panel p-6 sm:p-8">
-        <h2 className="text-lg font-semibold text-ink mb-1">Email Address</h2>
-        <p className="text-sm text-ink-muted mb-4">
-          Update the email address associated with your account. We'll send a confirmation link to the new address before making the change.
+    <form onSubmit={handleEmailChange} aria-label="Email address">
+      <Panel title="Email address" intro="To change it, open the link we send to your old and new addresses.">
+        <p className="break-words">
+          You log in with <span className="font-semibold">{user.email}</span>
         </p>
+        <TextField
+          label="New email address"
+          type="email"
+          inputMode="email"
+          autoComplete="email"
+          autoCapitalize="none"
+          value={newEmail}
+          onChange={(e) => setNewEmail(e.target.value)}
+          required
+        />
+        {message && <Message tone={message.type}>{message.text}</Message>}
+        <Button type="submit" variant="secondary" pendingLabel={saving && 'Sending…'} className="w-full sm:w-auto">
+          Send the links
+        </Button>
+      </Panel>
+    </form>
+  )
+}
 
-        <form onSubmit={handleEmailChange} className="space-y-4">
-          <div>
-            <label className="block text-sm font-medium text-ink mb-1">Current email</label>
-            <input
-                aria-label="Current email address"
-              type="email"
-              value={user.email || ''}
-              disabled
-              className="w-full px-4 py-2 border border-rule-strong rounded-control bg-page text-ink-muted cursor-not-allowed"
-            />
-          </div>
+function PasswordForm({ user }: { user: SupabaseUser }) {
+  const [currentPassword, setCurrentPassword] = useState('')
+  const [newPassword, setNewPassword] = useState('')
+  const [confirmNewPassword, setConfirmNewPassword] = useState('')
+  const [saving, setSaving] = useState(false)
+  const [message, setMessage] = useState<FormMessage>(null)
+  const supabase = createClient()
 
-          <div>
-            <label className="block text-sm font-medium text-ink mb-1">New email address</label>
-            <input
-              type="email"
-              value={newEmail}
-              onChange={(e) => setNewEmail(e.target.value)}
-              placeholder="your-new@email.com"
-              className="w-full px-4 py-2 border border-rule-strong rounded-control focus-visible:outline-2 focus-visible:outline-accent"
-              required
-            />
-          </div>
+  async function handlePasswordChange(e: React.FormEvent) {
+    e.preventDefault()
+    setMessage(null)
 
-          {emailMessage && (
-            <div className={`p-3 rounded-control text-sm ${emailMessage.type === 'success' ? 'bg-success-wash text-success border border-success/40' : 'bg-danger-wash text-danger border border-danger/40'}`}>
-              {emailMessage.text}
-            </div>
-          )}
+    if (!isStrongPassword(newPassword)) {
+      setMessage({ type: 'error', text: 'Your new password needs everything on the list under it.' })
+      return
+    }
+    if (newPassword !== confirmNewPassword) {
+      setMessage({ type: 'error', text: 'The two new passwords are not the same.' })
+      return
+    }
 
-          <div className="flex justify-end">
-            <button
-              type="submit"
-              disabled={changingEmail || !newEmail}
-              className="px-5 py-2 bg-accent text-white rounded-control hover:bg-accent-hover font-semibold disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 text-sm"
-            >
-              {changingEmail && <Loader2 className="h-4 w-4 animate-spin" />}
-              Send Confirmation
-            </button>
-          </div>
-        </form>
-      </div>
+    setSaving(true)
+    try {
+      // Verify current password first
+      const { error: signInError } = await supabase.auth.signInWithPassword({
+        email: user.email!,
+        password: currentPassword,
+      })
+      if (signInError) {
+        setMessage({ type: 'error', text: 'Your current password is not right.' })
+        return
+      }
 
-      {/* Message */}
-      {message && (
-        <div
-          className={`p-4 rounded-control ${message.type === 'success'
-            ? 'bg-success-wash text-success border border-success/40'
-            : 'bg-danger-wash text-danger border border-danger/40'
-            }`}
-        >
-          {message.text}
-        </div>
-      )}
+      const { error } = await supabase.auth.updateUser({ password: newPassword })
+      if (error) {
+        setMessage({ type: 'error', text: error.message })
+        return
+      }
 
-      {/* Save Button */}
-      <div className="flex justify-end">
-        <button
-          type="submit"
-          disabled={saving}
-          className="inline-flex items-center gap-2 px-6 py-3 bg-accent text-white rounded-control hover:bg-accent-hover disabled:opacity-50 disabled:cursor-not-allowed font-semibold"
-        >
-          {saving ? (
-            <>
-              <Loader2 className="h-4 w-4 animate-spin" />
-              Saving...
-            </>
-          ) : (
-            <>
-              <Save className="h-4 w-4" />
-              Save Changes
-            </>
-          )}
-        </button>
-      </div>
+      setMessage({ type: 'success', text: 'Your password is updated.' })
+      setCurrentPassword('')
+      setNewPassword('')
+      setConfirmNewPassword('')
+    } catch {
+      setMessage({ type: 'error', text: 'Something went wrong. Please try again.' })
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  return (
+    <form onSubmit={handlePasswordChange} aria-label="Password">
+      <Panel title="Password">
+        {/* Tells a password manager which account the new password is for. */}
+        <input type="email" name="username" autoComplete="username" value={user.email ?? ''} readOnly hidden />
+        <PasswordField
+          label="Current password"
+          autoComplete="current-password"
+          value={currentPassword}
+          onChange={(e) => setCurrentPassword(e.target.value)}
+          required
+        />
+        <PasswordField
+          label="New password"
+          autoComplete="new-password"
+          value={newPassword}
+          onChange={(e) => setNewPassword(e.target.value)}
+          showRules
+          required
+        />
+        <PasswordField
+          label="New password again"
+          autoComplete="new-password"
+          value={confirmNewPassword}
+          onChange={(e) => setConfirmNewPassword(e.target.value)}
+          error={confirmNewPassword.length >= newPassword.length && confirmNewPassword && confirmNewPassword !== newPassword ? 'The two new passwords are not the same.' : null}
+          required
+        />
+        {message && <Message tone={message.type}>{message.text}</Message>}
+        <Button type="submit" variant="secondary" pendingLabel={saving && 'Updating…'} className="w-full sm:w-auto">
+          Update password
+        </Button>
+      </Panel>
     </form>
   )
 }

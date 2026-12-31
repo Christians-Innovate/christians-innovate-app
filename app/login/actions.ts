@@ -15,7 +15,7 @@ export async function login(formData: FormData) {
   const { error, data: authData } = await supabase.auth.signInWithPassword(data)
 
   if (error) {
-    redirect('/login?message=' + encodeURIComponent(error.message))
+    redirect('/login?error=' + encodeURIComponent(error.message))
   }
 
   // Ensure user has a profile (for users created before profile system)

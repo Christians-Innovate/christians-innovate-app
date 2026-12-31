@@ -54,7 +54,7 @@ export async function GET(request: NextRequest) {
   // Token hash flow (non-PKCE)
   if (!token_hash || !type) {
     return NextResponse.redirect(
-      new URL('/login?message=' + encodeURIComponent('Invalid confirmation link. Please try again.'), request.url)
+      new URL('/login?error=' + encodeURIComponent('Invalid confirmation link. Please try again.'), request.url)
     )
   }
 
@@ -65,7 +65,7 @@ export async function GET(request: NextRequest) {
       return NextResponse.redirect(new URL('/reset-password?link=expired', request.url))
     }
     return NextResponse.redirect(
-      new URL('/login?message=' + encodeURIComponent('This link has expired or is invalid. Please request a new one.'), request.url)
+      new URL('/login?error=' + encodeURIComponent('This link has expired or is invalid. Please request a new one.'), request.url)
     )
   }
 

@@ -1,88 +1,55 @@
-import { login } from './actions'
-import Image from 'next/image'
 import Link from 'next/link'
+import AuthScreen from '@/components/AuthScreen/AuthScreen'
+import Message from '@/components/Message/Message'
+import PasswordField from '@/components/PasswordField/PasswordField'
+import SubmitButton from '@/components/SubmitButton/SubmitButton'
+import TextField from '@/components/TextField/TextField'
+import { login } from './actions'
+
+const link = 'font-semibold text-accent underline underline-offset-4 hover:text-accent-hover'
 
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ message?: string }>
+  searchParams: Promise<{ message?: string; error?: string }>
 }) {
-  const params = await searchParams
+  const { message, error } = await searchParams
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center p-4 sm:p-8 bg-page">
-      <div className="w-full max-w-md">
-        {/* Logo */}
-        <div className="flex justify-center mb-6 sm:mb-8">
-          <Image
-            src="/logo.png"
-            alt="Christians Innovate"
-            width={100}
-            height={100}
-            className="object-contain sm:w-[120px] sm:h-[120px]"
-          />
-        </div>
-
-        {/* Form Container */}
-        <div className="bg-surface rounded-panel p-6 sm:p-8">
-          <h1 className="font-title text-4xl tracking-tighter font-extrabold text-center mb-6">
-            Welcome Back
-          </h1>
-
-          {params?.message && (
-            <div className="p-3 bg-caution-wash border border-danger/40 rounded-control text-danger text-sm mb-4">
-              {params.message}
-            </div>
-          )}
-
-          <form className="flex flex-col gap-3 sm:gap-4">
-            <div>
-              <label className="block text-sm font-medium text-ink mb-1">
-                Email
-              </label>
-              <input
-                name="email"
-                type="email"
-                placeholder="your@email.com"
-                className="w-full p-3 border border-rule-strong rounded-control"
-                required
-              />
-            </div>
-
-            <div>
-              <div className="flex items-center justify-between mb-1">
-                <label className="block text-sm font-medium text-ink">
-                  Password
-                </label>
-                <Link href="/forgot-password" className="text-xs text-accent hover:text-accent-hover">
-                  Forgot password?
-                </Link>
-              </div>
-              <input
-                name="password"
-                type="password"
-                placeholder="Your password"
-                className="w-full p-3 border border-rule-strong rounded-control"
-                required
-              />
-            </div>
-
-            <button
-              formAction={login}
-              className="bg-accent text-white p-3 rounded-control hover:bg-accent-hover font-semibold mt-2"
-            >
-              Log In
-            </button>
-          </form>
-
-          <p className="text-center text-sm text-ink-muted mt-6">
-            Don't have an account?{' '}
-            <Link href="/signup" className="text-accent hover:text-accent-hover font-medium">
-              Sign up
-            </Link>
-          </p>
-        </div>
-      </div>
-    </div>
+    <AuthScreen
+      title="Welcome back"
+      footer={
+        <>
+          New here?{' '}
+          <Link href="/signup" className={link}>
+            Create an account
+          </Link>
+        </>
+      }
+    >
+      <form action={login} className="space-y-4">
+        {error && <Message>{error}</Message>}
+        {!error && message && <Message tone="info">{message}</Message>}
+        <TextField
+          label="Email"
+          name="email"
+          type="email"
+          autoComplete="email"
+          inputMode="email"
+          autoCapitalize="none"
+          required
+        />
+        <PasswordField label="Password" name="password" autoComplete="current-password" required />
+        <SubmitButton pendingLabel="Logging in" className="w-full">
+          Log in
+        </SubmitButton>
+        <Link
+          href="/forgot-password"
+          className="flex min-h-11 items-center justify-center rounded-control font-semibold text-accent hover:bg-accent-wash focus-visible:outline-2 focus-visible:outline-accent"
+        >
+          Forgot your password?
+        </Link>
+      </form>
+    </AuthScreen>
   )
 }
