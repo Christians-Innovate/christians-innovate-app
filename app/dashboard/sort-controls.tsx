@@ -14,7 +14,7 @@ export function SortControls({ currentSort, onSortChange }: SortControlsProps) {
       <select
         value={currentSort}
         onChange={(event) => onSortChange(event.target.value as SortOption)}
-        className="min-h-11 rounded-control border border-rule-strong bg-surface px-3 font-semibold focus-visible:outline-2 focus-visible:outline-accent"
+        className="min-h-11 min-w-0 flex-1 rounded-control border border-rule-strong bg-surface px-3 text-base sm:flex-none font-semibold focus-visible:outline-2 focus-visible:outline-accent"
       >
         <option value="day-asc">First day first</option>
         <option value="day-desc">Last day first</option>

@@ -1,40 +1,23 @@
 'use client'
 
-import { subscribeToPlan } from './actions'
-import Button from '@/components/Button/Button'
 import { useState } from 'react'
-import { useFormStatus } from 'react-dom'
-
-function SubmitButton() {
-  const { pending } = useFormStatus()
-  
-  return (
-    <Button type="submit" pendingLabel={pending && 'Starting'}>
-      Start this plan
-    </Button>
-  )
-}
+import Message from '@/components/Message/Message'
+import SubmitButton from '@/components/SubmitButton/SubmitButton'
+import { subscribeToPlan } from './actions'
 
 export function SubscribeButton({ planId }: { planId: string }) {
   const [error, setError] = useState<string | null>(null)
-  
-  async function handleSubscribe(formData: FormData) {
+
+  async function handleSubscribe() {
     setError(null)
     const result = await subscribeToPlan(planId)
-    
-    if (result?.error) {
-      setError(result.error)
-    }
+    if (result?.error) setError(result.error)
   }
-  
+
   return (
-    <div>
-      <form action={handleSubscribe}>
-        <SubmitButton />
-      </form>
-      {error && (
-        <p className="text-sm text-danger mt-2">{error}</p>
-      )}
-    </div>
+    <form action={handleSubscribe} className="space-y-3">
+      <SubmitButton pendingLabel="Starting">Start this plan</SubmitButton>
+      {error && <Message>{error}</Message>}
+    </form>
   )
 }

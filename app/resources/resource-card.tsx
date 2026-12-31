@@ -83,10 +83,10 @@ export function ResourceCard({ resource, currentUserId, isAdmin }: ResourceCardP
   const pending = (action: string, label: string) => isLoading && actionType === action && label
 
   return (
-    <article className="flex flex-col gap-4 rounded-panel bg-surface p-6">
+    <article className="flex flex-col gap-4 rounded-panel bg-surface p-5 sm:p-6">
       <div>
         <p className="text-sm text-ink-muted">{resource.category}</p>
-        <h3 className="mt-1 line-clamp-2 text-2xl leading-tight font-bold tracking-tight" title={resource.title}>
+        <h3 className="mt-1 line-clamp-2 text-2xl leading-tight font-bold tracking-tight break-words" title={resource.title}>
           {resource.title}
         </h3>
       </div>
@@ -104,7 +104,7 @@ export function ResourceCard({ resource, currentUserId, isAdmin }: ResourceCardP
       )}
 
       <div className="flex items-center gap-2 text-sm text-ink-muted">
-        <Avatar name={userName} src={resource.user_profiles?.avatar_url} size={28} />
+        <Avatar name={userName} src={resource.user_profiles?.avatar_url} size={36} />
         {userName}, {new Date(resource.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
       </div>
 

@@ -2,7 +2,8 @@
 
 import { useState, useMemo } from 'react'
 import { ResourceCard } from './resource-card'
-import { Search } from 'lucide-react'
+import SelectField from '@/components/SelectField/SelectField'
+import TextField from '@/components/TextField/TextField'
 
 interface Resource {
   id: string
@@ -90,39 +91,30 @@ export function ResourceFilters({ resources, currentUserId, isAdmin }: ResourceF
 
   return (
     <div className="space-y-6">
-      {/* Search and Sort Controls */}
-      <div className="flex flex-col sm:flex-row gap-4">
-        {/* Search */}
-        <div className="flex-1 relative">
-          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-ink-muted" />
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search resources"
-            aria-label="Search resources"
-            className="min-h-11 w-full bg-surface pl-10 pr-4 py-2 border border-rule-strong rounded-control focus-visible:outline-2 focus-visible:outline-accent"
-          />
-        </div>
-
-        {/* Sort */}
-        <div className="flex items-center gap-2">
-          <select
-            aria-label="Sort by"
-            value={sortBy}
-            onChange={(e) => setSortBy(e.target.value as 'newest' | 'oldest' | 'title')}
-            className="min-h-11 px-3 border border-rule-strong rounded-control focus-visible:outline-2 focus-visible:outline-accent bg-surface"
-          >
-            <option value="newest">Newest First</option>
-            <option value="oldest">Oldest First</option>
-            <option value="title">Title A-Z</option>
-          </select>
-        </div>
+      <div className="grid gap-3 sm:grid-cols-[1fr_auto]">
+        <TextField
+          label="Search resources"
+          labelHidden
+          type="search"
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          placeholder="Search resources"
+        />
+        <SelectField
+          label="Sort by"
+          labelHidden
+          value={sortBy}
+          onChange={(e) => setSortBy(e.target.value as 'newest' | 'oldest' | 'title')}
+        >
+          <option value="newest">Newest first</option>
+          <option value="oldest">Oldest first</option>
+          <option value="title">Title, A to Z</option>
+        </SelectField>
       </div>
 
       {/* Category Pills */}
       <div className="flex flex-wrap gap-2">
-        {CATEGORIES.map((category) => {
+        {CATEGORIES.filter((category) => category === 'All' || categoryCounts[category]).map((category) => {
           const count = categoryCounts[category] || 0
           const isSelected = selectedCategory === category
           
@@ -132,7 +124,7 @@ export function ResourceFilters({ resources, currentUserId, isAdmin }: ResourceF
               type="button"
               aria-pressed={isSelected}
               onClick={() => setSelectedCategory(category)}
-              className={`flex min-h-10 items-center gap-1.5 rounded-control px-4 font-semibold ${
+              className={`flex min-h-11 items-center gap-1.5 rounded-control px-4 font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
                 isSelected
                   ? 'bg-accent text-white'
                   : 'bg-surface text-ink-muted hover:text-ink'
@@ -150,7 +142,7 @@ export function ResourceFilters({ resources, currentUserId, isAdmin }: ResourceF
       </div>
 
       {/* Results Count */}
-      <div className="text-sm text-ink-muted">
+      <div role="status" className="text-ink-muted">
         Showing {filteredResources.length} of {resources.length} resources
       </div>
 
@@ -165,7 +157,7 @@ export function ResourceFilters({ resources, currentUserId, isAdmin }: ResourceF
           ) : (
             <>
               <h3 className="text-lg font-semibold text-ink mb-2">No matching resources</h3>
-              <p className="text-ink-muted">Try adjusting your search or filters.</p>
+              <p className="text-ink-muted">Try another word or category.</p>
             </>
           )}
         </div>

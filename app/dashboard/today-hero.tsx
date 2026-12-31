@@ -57,14 +57,14 @@ export function TodayHero({ days: savedDays, serverToday }: TodayHeroProps) {
           }`}
         >
           {reading ? (
-            <div>
+            <div className="min-w-0">
               <p aria-live="polite" className="text-lg sm:text-xl">
                 {status}
               </p>
               <h1
                 id="day-title"
-                className={`mt-2 font-title font-extrabold tracking-tighter text-balance ${
-                  first.length > 14 ? 'text-5xl sm:text-6xl' : 'text-6xl sm:text-8xl'
+                className={`mt-2 font-title font-extrabold tracking-tighter text-balance break-words ${
+                  first.length > 11 ? 'text-5xl sm:text-6xl' : 'text-6xl sm:text-8xl'
                 }`}
               >
                 Read

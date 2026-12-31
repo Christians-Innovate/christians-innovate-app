@@ -2,8 +2,8 @@
 
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
-import { UserPlus, Clock, X, Loader2 } from 'lucide-react'
 import { requestToJoinGroup, cancelJoinRequest } from '@/app/accountability/actions'
+import Button from '@/components/Button/Button'
 
 interface JoinRequestButtonProps {
   groupId: string
@@ -36,6 +36,7 @@ export function JoinRequestButton({ groupId, existingRequest }: JoinRequestButto
   const handleCancel = async () => {
     if (!request) return
     setIsLoading(true)
+    setError(null)
     const result = await cancelJoinRequest(request.id)
     if (result.error) {
       setError(result.error)
@@ -46,55 +47,19 @@ export function JoinRequestButton({ groupId, existingRequest }: JoinRequestButto
     setIsLoading(false)
   }
 
-  if (request?.status === 'pending') {
-    return (
-      <div className="flex flex-col items-end gap-1">
-        <div className="flex items-center gap-2">
-          <span className="flex items-center gap-1.5 px-3 py-2 bg-caution-wash border border-danger/40 text-danger rounded-control text-sm font-medium">
-            <Clock className="h-4 w-4" />
-            Requested
-          </span>
-          <button
-            onClick={handleCancel}
-            disabled={isLoading}
-            className="p-2 text-ink-muted hover:text-danger hover:bg-danger-wash rounded-control transition disabled:opacity-50"
-            title="Cancel request"
-          >
-            {isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <X className="h-4 w-4" />}
-          </button>
-        </div>
-        {error && <p className="text-xs text-danger">{error}</p>}
-      </div>
-    )
-  }
-
-  if (request?.status === 'rejected') {
-    return (
-      <div className="flex flex-col items-end gap-1">
-        <button
-          onClick={handleRequest}
-          disabled={isLoading}
-          className="flex items-center gap-1.5 px-4 py-2 bg-accent text-white rounded-control hover:bg-accent-hover font-semibold text-sm transition disabled:opacity-50"
-        >
-          {isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <UserPlus className="h-4 w-4" />}
-          Request Again
-        </button>
-        {error && <p className="text-xs text-danger">{error}</p>}
-      </div>
-    )
-  }
-
+  const isPending = request?.status === 'pending'
   return (
-    <div className="flex flex-col items-end gap-1">
-      <button
-        onClick={handleRequest}
-        disabled={isLoading}
-        className="flex items-center gap-1.5 px-4 py-2 bg-accent text-white rounded-control hover:bg-accent-hover font-semibold text-sm transition disabled:opacity-50"
+    <div>
+      {isPending && <p role="status" className="mb-1 font-semibold">You asked to join</p>}
+      <Button
+        variant={isPending ? 'secondary' : 'primary'}
+        className="w-full sm:w-auto"
+        onClick={isPending ? handleCancel : handleRequest}
+        pendingLabel={isLoading && (isPending ? 'Cancelling…' : 'Asking…')}
       >
-        {isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <UserPlus className="h-4 w-4" />}
-        Request to Join
-      </button>
-      {error && <p className="text-xs text-danger">{error}</p>}
+        {isPending ? 'Cancel request' : request?.status === 'rejected' ? 'Ask again' : 'Ask to join'}
+      </Button>
+      {error && <p role="alert" className="mt-1 text-sm font-medium text-danger">{error}</p>}
     </div>
   )
 }

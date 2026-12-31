@@ -1,7 +1,8 @@
 'use client'
 
 import { useState } from 'react'
-import { X, ExternalLink } from 'lucide-react'
+import { X } from 'lucide-react'
+import LocalTime from '@/components/LocalTime/LocalTime'
 import { trackAttendance } from './actions'
 
 interface Meeting {
@@ -17,67 +18,46 @@ interface AnnouncementBarProps {
   userId: string
 }
 
+const formatMeeting = (date: string) =>
+  new Date(date).toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })
+
+/** The next meeting, above every page until it is dismissed. */
 export function AnnouncementBar({ meeting, userId }: AnnouncementBarProps) {
   const [isVisible, setIsVisible] = useState(true)
-  const [isTracking, setIsTracking] = useState(false)
 
   if (!isVisible) return null
 
-  const handleZoomClick = async () => {
-    // Track attendance when user clicks the zoom link
-    if (!isTracking) {
-      setIsTracking(true)
-      try {
-        await trackAttendance(meeting.id, userId)
-      } catch (error) {
-        console.error('Error tracking attendance:', error)
-      }
-    }
-
-    // Open zoom link in new tab
-    window.open(meeting.zoom_link, '_blank', 'noopener,noreferrer')
-  }
-
-  const meetingDate = new Date(meeting.meeting_date)
-  const formattedDate = meetingDate.toLocaleDateString('en-US', {
-    weekday: 'long',
-    month: 'short',
-    day: 'numeric',
-    hour: 'numeric',
-    minute: '2-digit',
-  })
-
   return (
-    <div className="bg-accent text-white py-3 px-4 relative">
-      <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
-        <div className="flex-1 text-center sm:text-left">
-          <p className="font-semibold text-sm sm:text-base">
-            {meeting.title}
-          </p>
-          <p className="text-xs sm:text-sm text-white">
-            {formattedDate}
-            {meeting.description && ` • ${meeting.description}`}
+    <section aria-label="Next meeting" className="bg-accent text-white">
+      <div className="mx-auto flex max-w-6xl items-center gap-2 py-2 pr-2 pl-4 sm:gap-4 sm:px-8">
+        <div className="min-w-0 flex-1">
+          <p className="line-clamp-2 font-semibold break-words">{meeting.title}</p>
+          <p className="line-clamp-2 text-sm">
+            <LocalTime date={meeting.meeting_date} format={formatMeeting} />
+            {meeting.description && <span className="hidden sm:inline">. {meeting.description}</span>}
           </p>
         </div>
-
-        <div className="flex items-center gap-3">
-          <button
-            onClick={handleZoomClick}
-            className="inline-flex items-center gap-2 px-4 py-2 bg-surface text-accent rounded-control hover:bg-accent-wash font-medium text-sm transition whitespace-nowrap"
-          >
-            <ExternalLink className="h-4 w-4" />
-            Join Zoom Meeting
-          </button>
-
-          <button
-            onClick={() => setIsVisible(false)}
-            className="p-1 hover:bg-accent-hover rounded-control transition"
-            aria-label="Dismiss announcement"
-          >
-            <X className="h-5 w-5" />
-          </button>
-        </div>
+        {/* A plain link: phones block windows opened after waiting for the server. */}
+        <a
+          href={meeting.zoom_link}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={() => {
+            trackAttendance(meeting.id, userId).catch((error) => console.error('Error tracking attendance:', error))
+          }}
+          className="inline-flex min-h-11 shrink-0 items-center rounded-control bg-white px-4 font-semibold text-accent hover:bg-accent-wash focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+        >
+          Join<span className="sr-only"> the meeting</span>
+        </a>
+        <button
+          type="button"
+          onClick={() => setIsVisible(false)}
+          aria-label="Dismiss announcement"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-control hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-white"
+        >
+          <X aria-hidden="true" className="h-5 w-5" />
+        </button>
       </div>
-    </div>
+    </section>
   )
 }

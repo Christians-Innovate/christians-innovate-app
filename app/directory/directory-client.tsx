@@ -2,9 +2,11 @@
 
 import Avatar from '@/components/Avatar/Avatar'
 import Button from '@/components/Button/Button'
+import Dialog from '@/components/Dialog/Dialog'
+import { showToast } from '@/components/toast'
 import { useEffect, useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { Loader2, Search, X } from 'lucide-react'
+import { Search, X } from 'lucide-react'
 import { sendGroupInvitation } from '@/app/accountability/actions'
 import { sendMessageRequest, acceptAndOpenConversation, navigateToConversation } from '@/app/messages/actions'
 
@@ -87,7 +89,6 @@ export function DirectoryClient({ profiles, currentUserId, ownedGroups, membersh
   const [expandedInterests, setExpandedInterests] = useState<Set<string>>(new Set())
   const [searchQuery, setSearchQuery] = useState('')
   const [debouncedQuery, setDebouncedQuery] = useState('')
-  const [toastMessage, setToastMessage] = useState<{ text: string; type: 'success' | 'error' } | null>(null)
 
   // Modal state
   const [modalTarget, setModalTarget] = useState<{ userId: string; userName: string } | null>(null)
@@ -117,21 +118,20 @@ export function DirectoryClient({ profiles, currentUserId, ownedGroups, membersh
     try {
       const result = await sendGroupInvitation(modalTarget.userId, groupId)
       if (result.error) {
-        setToastMessage({ text: result.error, type: 'error' })
+        showToast(result.error, 'error')
       } else {
         setSentInvites(prev => ({
           ...prev,
           [groupId]: new Set([...(prev[groupId] || []), modalTarget.userId]),
         }))
-        setToastMessage({ text: `Invitation sent to ${modalTarget.userName || 'member'}!`, type: 'success' })
+        showToast(`Invitation sent to ${modalTarget.userName}`, 'success')
         closeModal()
         router.refresh()
       }
     } catch {
-      setToastMessage({ text: 'Failed to send invitation', type: 'error' })
+      showToast('We could not send the invitation. Please try again.', 'error')
     } finally {
       setInvitingGroupId(null)
-      setTimeout(() => setToastMessage(null), 3000)
     }
   }
 
@@ -161,11 +161,11 @@ export function DirectoryClient({ profiles, currentUserId, ownedGroups, membersh
 
   return (
     <>
-    <div className="min-h-screen bg-page py-8">
+    <div className="min-h-screen bg-page py-6 sm:py-8">
       <div className="max-w-6xl mx-auto px-4 sm:px-8">
         {/* Header */}
         <div className="mb-8">
-          <h1 className="font-title text-5xl sm:text-6xl tracking-tighter font-extrabold text-ink mb-2">Directory</h1>
+          <h1 className="font-title text-4xl sm:text-6xl tracking-tighter font-extrabold text-ink mb-2">Directory</h1>
           <p className="text-ink-muted">
             Find members by what they do and what they are looking for.
           </p>
@@ -229,7 +229,7 @@ export function DirectoryClient({ profiles, currentUserId, ownedGroups, membersh
             return (
               <div
                 key={profile.id}
-                className="flex flex-col gap-4 rounded-panel bg-surface p-6"
+                className="flex flex-col gap-4 rounded-panel bg-surface p-5 sm:p-6"
               >
                 <div className="flex items-center gap-4">
                   <Avatar name={profile.full_name || 'Anonymous User'} src={profile.avatar_url} size={64} />
@@ -251,7 +251,7 @@ export function DirectoryClient({ profiles, currentUserId, ownedGroups, membersh
                 {profile.skills && profile.skills.length > 0 && (
                   <div>
                     <p className="mb-1.5 text-sm text-ink-muted">Skills</p>
-                    <div className="flex flex-wrap gap-1">
+                    <div className="flex flex-wrap items-center gap-1">
                       {(skillsExpanded ? profile.skills : profile.skills.slice(0, 3)).map((skill, index) => (
                         <span
                           key={index}
@@ -263,7 +263,7 @@ export function DirectoryClient({ profiles, currentUserId, ownedGroups, membersh
                       {profile.skills.length > 3 && (
                         <button
                           onClick={() => toggleSkillsExpanded(profile.id)}
-                          className="rounded-lg px-2.5 py-1 text-sm font-semibold text-accent hover:bg-accent-wash"
+                          className="min-h-11 rounded-lg px-2.5 text-sm font-semibold text-accent hover:bg-accent-wash focus-visible:outline-2 focus-visible:outline-accent sm:min-h-7"
                         >
                           {skillsExpanded ? 'Show less' : `+${profile.skills.length - 3} more`}
                         </button>
@@ -276,7 +276,7 @@ export function DirectoryClient({ profiles, currentUserId, ownedGroups, membersh
                 {profile.interests && profile.interests.length > 0 && (
                   <div>
                     <p className="mb-1.5 text-sm text-ink-muted">Interests</p>
-                    <div className="flex flex-wrap gap-1">
+                    <div className="flex flex-wrap items-center gap-1">
                       {(interestsExpanded ? profile.interests : profile.interests.slice(0, 3)).map((interest, index) => (
                         <span
                           key={index}
@@ -288,7 +288,7 @@ export function DirectoryClient({ profiles, currentUserId, ownedGroups, membersh
                       {profile.interests.length > 3 && (
                         <button
                           onClick={() => toggleInterestsExpanded(profile.id)}
-                          className="rounded-lg px-2.5 py-1 text-sm font-semibold text-accent hover:bg-accent-wash"
+                          className="min-h-11 rounded-lg px-2.5 text-sm font-semibold text-accent hover:bg-accent-wash focus-visible:outline-2 focus-visible:outline-accent sm:min-h-7"
                         >
                           {interestsExpanded ? 'Show less' : `+${profile.interests.length - 3} more`}
                         </button>
@@ -306,14 +306,14 @@ export function DirectoryClient({ profiles, currentUserId, ownedGroups, membersh
                   ].filter(link => link.url)
 
                   return socialLinks.length > 0 && (
-                    <p className="flex flex-wrap gap-x-4 gap-y-1">
+                    <p className="flex flex-wrap gap-x-4">
                       {socialLinks.map((link) => (
                         <a
                           key={link.label}
                           href={link.url!}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="font-semibold text-accent underline underline-offset-4 hover:text-accent-hover focus-visible:outline-2 focus-visible:outline-accent"
+                          className="inline-flex min-h-11 items-center font-semibold text-accent underline underline-offset-4 hover:text-accent-hover focus-visible:outline-2 focus-visible:outline-accent"
                         >
                           {link.label}
                         </a>
@@ -359,65 +359,35 @@ export function DirectoryClient({ profiles, currentUserId, ownedGroups, membersh
       </div>
     </div>
 
-      {/* Group picker modal */}
       {modalTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/60 px-4" onClick={closeModal}>
-          <div className="bg-surface rounded-panel shadow-xl w-full max-w-sm overflow-hidden" onClick={e => e.stopPropagation()}>
-            <div className="flex items-center justify-between px-5 py-4 border-b border-rule">
-              <div>
-                <h3 className="text-base font-semibold text-ink">Invite to Group</h3>
-                <p className="text-sm text-ink-muted mt-0.5">Select a group for {modalTarget.userName}</p>
-              </div>
-              <button onClick={closeModal} aria-label="Close" className="p-1.5 rounded-control text-ink-muted hover:text-ink-muted hover:bg-accent-wash transition">
-                <X className="h-4 w-4" />
-              </button>
-            </div>
+        <Dialog title={`Invite ${modalTarget.userName}`} description="Which group?" onClose={closeModal}>
+          <ul className="divide-y divide-rule">
+            {ownedGroups.map(group => {
+              const isMember = (membershipByGroup[group.id] || []).includes(modalTarget.userId)
+              const isPending = (pendingByGroup[group.id] || []).includes(modalTarget.userId) || sentInvites[group.id]?.has(modalTarget.userId)
 
-            <div className="p-3 space-y-2 max-h-72 overflow-y-auto">
-              {ownedGroups.map(group => {
-                const isMember = (membershipByGroup[group.id] || []).includes(modalTarget.userId)
-                const isPending = (pendingByGroup[group.id] || []).includes(modalTarget.userId) || sentInvites[group.id]?.has(modalTarget.userId)
-                const disabled = isMember || isPending || invitingGroupId === group.id
-
-                return (
-                  <button
-                    key={group.id}
-                    onClick={() => !disabled && handleInvite(group.id)}
-                    disabled={disabled}
-                    className={`w-full flex items-center justify-between gap-3 px-4 py-3 rounded-panel text-left transition ${
-                      disabled
-                        ? 'bg-page cursor-not-allowed opacity-60'
-                        : 'hover:bg-accent-wash border border-transparent hover:border-rule'
-                    }`}
-                  >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <span className="text-sm font-medium text-ink truncate">{group.name}</span>
-                    </div>
-                    <span className="flex-shrink-0 text-xs font-medium">
-                      {invitingGroupId === group.id ? (
-                        <Loader2 className="h-4 w-4 animate-spin text-accent" />
-                      ) : isMember ? (
-                        <span className="text-ink-muted">Member</span>
-                      ) : isPending ? (
-                        <span className="flex items-center gap-1 text-danger">Pending</span>
-                      ) : (
-                        <span className="text-accent">Invite</span>
-                      )}
-                    </span>
-                  </button>
-                )
-              })}
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Toast notification */}
-      {toastMessage && (
-        <div className={`fixed bottom-6 right-6 z-50 px-4 py-3 rounded-panel shadow-lg text-sm font-medium text-white transition-all ${toastMessage.type === 'success' ? 'bg-success' : 'bg-danger'
-          }`}>
-          {toastMessage.text}
-        </div>
+              return (
+                <li key={group.id} className="flex min-h-14 items-center justify-between gap-3 py-2">
+                  <span className="min-w-0 font-semibold break-words">{group.name}</span>
+                  {isMember || isPending ? (
+                    <span className="shrink-0 px-3 text-ink-muted">{isMember ? 'Already a member' : 'Invited'}</span>
+                  ) : (
+                    <Button
+                      variant="secondary"
+                      className="shrink-0"
+                      aria-label={`Invite to ${group.name}`}
+                      disabled={invitingGroupId !== null}
+                      pendingLabel={invitingGroupId === group.id && 'Inviting…'}
+                      onClick={() => handleInvite(group.id)}
+                    >
+                      Invite
+                    </Button>
+                  )}
+                </li>
+              )
+            })}
+          </ul>
+        </Dialog>
       )}
     </>
   )

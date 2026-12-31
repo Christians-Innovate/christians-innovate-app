@@ -9,8 +9,8 @@ jest.mock('../actions', () => ({
 const mockedCreateGroup = createGroup as jest.MockedFunction<typeof createGroup>;
 
 function fillForm() {
-  fireEvent.change(screen.getByLabelText(/Group Name/), { target: { value: 'Morning Warriors' } });
-  fireEvent.change(screen.getByLabelText(/Target Objective/), { target: { value: 'Build habits' } });
+  fireEvent.change(screen.getByLabelText(/Group name/), { target: { value: 'Morning Warriors' } });
+  fireEvent.change(screen.getByLabelText(/working towards/), { target: { value: 'Build habits' } });
 }
 
 describe('CreateGroupForm', () => {

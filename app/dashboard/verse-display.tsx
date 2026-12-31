@@ -93,12 +93,12 @@ export function VerseDisplay({
       {(showVersionSelector || showViewModeToggle) && (
         <div className="mb-8 flex flex-wrap items-center justify-between gap-3 border-y border-rule py-3">
           {showVersionSelector && (
-            <label className="flex items-center gap-2">
+            <label className="w-full sm:w-auto">
               <span className="sr-only">Translation</span>
               <select
                 value={selectedVersion}
                 onChange={(e) => handleTranslationChange(e.target.value as TranslationKey)}
-                className="min-h-11 rounded-control bg-surface font-semibold focus-visible:outline-2 focus-visible:outline-accent"
+                className="min-h-11 w-full rounded-control bg-surface text-base font-semibold focus-visible:outline-2 focus-visible:outline-accent"
               >
                 {AVAILABLE_VERSIONS.map((version) => (
                   <option key={version.value} value={version.value}>

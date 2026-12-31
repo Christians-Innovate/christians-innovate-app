@@ -105,7 +105,6 @@ export function ReadingProgress({ initialDays, planId, hasMore: initialHasMore, 
               </div>
               <Button
                 variant="quiet"
-                size="sm"
                 className="shrink-0"
                 onClick={() => handleToggle(day)}
                 aria-label={`${isRead(day) ? 'Mark as not read' : 'Mark as read'}: ${day.scripture_reference}`}
@@ -120,12 +119,9 @@ export function ReadingProgress({ initialDays, planId, hasMore: initialHasMore, 
       )}
 
       {/* Infinite scroll sentinel */}
-      <div ref={sentinelRef} className="h-12 flex items-center justify-center mt-4">
+      <div ref={sentinelRef} role="status" className="mt-4 flex min-h-12 items-center justify-center">
         {isLoading && (
-          <div className="flex items-center gap-2 text-sm text-ink-muted">
-            <div className="h-4 w-4 border-2 border-rule-strong border-t-accent rounded-full animate-spin" />
-            Loading more days
-          </div>
+          <p className="text-ink-muted">Loading more days</p>
         )}
         {!hasMore && days.length > 0 && (
           <p className="text-sm text-ink-muted">

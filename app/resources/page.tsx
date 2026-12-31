@@ -51,11 +51,11 @@ export default async function ResourcesPage() {
 
 
   return (
-    <div className="min-h-screen bg-page py-8">
+    <div className="min-h-screen bg-page py-6 sm:py-8">
       <div className="max-w-6xl mx-auto px-4 sm:px-8">
         {/* Header */}
         <div className="mb-8">
-          <h1 className="font-title text-5xl sm:text-6xl tracking-tighter font-extrabold text-ink mb-2">Resources</h1>
+          <h1 className="font-title text-4xl sm:text-6xl tracking-tighter font-extrabold text-ink mb-2">Resources</h1>
           <p className="text-ink-muted">
             Templates, books and tools that have helped other members.
           </p>

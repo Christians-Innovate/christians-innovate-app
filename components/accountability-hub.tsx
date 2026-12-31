@@ -2,13 +2,18 @@
 
 import React, { useState, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
-import { Calendar, Check, CheckCircle2, X, Download } from 'lucide-react';
+import Link from 'next/link';
+import { Calendar, Check, Download } from 'lucide-react';
 import Avatar from '@/components/Avatar/Avatar';
-import Button from '@/components/Button/Button';
+import Button, { buttonClasses } from '@/components/Button/Button';
+import Dialog from '@/components/Dialog/Dialog';
+import ProgressBar from '@/components/ProgressBar/ProgressBar';
 import SegmentedControl from '@/components/SegmentedControl/SegmentedControl';
+import SelectField from '@/components/SelectField/SelectField';
+import TextField from '@/components/TextField/TextField';
 import { createClient } from '@/utils/supabase/client';
 import { createCommitment, updateCommitmentStatus, leaveGroup, updateRhythmConfig, saveReflection, updateCommitment, updateGroup, removeMember, transferOwnership, sendGroupInvitation } from '@/app/accountability/actions';
-import { showToast, ToastContainer } from '@/components/toast';
+import { showToast } from '@/components/toast';
 import { generateGoogleCalendarUrls, generateICSFile, downloadICSFile } from '@/utils/calendar-helpers';
 import { filterInviteCandidates, InviteCandidate } from '@/utils/invite-filter';
 
@@ -75,6 +80,12 @@ interface AccountabilityHubProps {
 const formatDate = (date: string) =>
   new Date(`${date.slice(0, 10)}T00:00:00Z`).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' });
 
+const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+
+/** The box that shows whether a commitment is done. */
+const doneBox = (done: boolean) =>
+  `flex h-7 w-7 items-center justify-center rounded-[9px] border-2 ${done ? 'border-accent bg-accent text-white' : 'border-rule-strong'}`;
+
 // --- Reusable Sub-Components ---
 
 interface CardProps {
@@ -98,7 +109,7 @@ function Card({ children, title, action }: CardProps) {
 const TargetView = ({ name, objective, onEditTarget, isCreator }: { name: string; objective: string | null; onEditTarget: () => void; isCreator: boolean }) => (
   <section className="mb-4 rounded-panel bg-accent p-6 text-white sm:p-10">
     <p className="text-lg sm:text-xl">{objective ? name : 'Your group'}</p>
-    <h1 className="mt-2 max-w-4xl font-title text-4xl leading-none font-extrabold tracking-tighter text-balance sm:text-6xl">
+    <h1 className="mt-2 max-w-4xl font-title text-4xl leading-none font-extrabold tracking-tighter text-balance break-words sm:text-6xl">
       {objective || name}
     </h1>
     {isCreator && (
@@ -266,7 +277,9 @@ export default function AccountabilityHub({ group, members, commitments: initial
 
     const result = await createCommitment(formData);
 
-    if (!result?.error) {
+    if (result?.error) {
+      showToast(result.error, 'error');
+    } else {
       setNewCommitment('');
       setNewCommitmentDueDate('');
       router.refresh();
@@ -452,6 +465,33 @@ export default function AccountabilityHub({ group, members, commitments: initial
     }
   };
 
+  const saveGroup = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editGroupName.trim() || !editTargetObjective.trim()) return;
+
+    setIsSavingTarget(true);
+    const formData = new FormData();
+    formData.append('group_id', group.id);
+    formData.append('name', editGroupName);
+    formData.append('target_objective', editTargetObjective);
+
+    const result = await updateGroup(formData);
+
+    if (result?.error) {
+      showToast(result.error, 'error');
+    } else {
+      showToast('Group updated', 'success');
+      setShowEditTargetModal(false);
+      router.refresh();
+    }
+    setIsSavingTarget(false);
+  };
+
+  const closeMembers = () => {
+    setShowMemberModal(false);
+    setInviteSearch('');
+  };
+
   const inviteResults = useMemo(
     () => filterInviteCandidates(inviteCandidates, inviteSearch, members.map(m => m.user_id)),
     [inviteCandidates, inviteSearch, members]
@@ -469,8 +509,7 @@ export default function AccountabilityHub({ group, members, commitments: initial
   }, [commitments]);
 
   return (
-    <div className="min-h-screen bg-page">
-      <ToastContainer />
+    <div>
       <div className="max-w-6xl mx-auto px-2 sm:px-8 py-2 sm:py-6">
 
         {/* 1. THE VISUAL DASHBOARD (TARGET VIEW) */}
@@ -529,32 +568,24 @@ export default function AccountabilityHub({ group, members, commitments: initial
                 }
               >
                 {/* Fast Entry (Under 10s test) */}
-                <form onSubmit={addCommitment} className="space-y-3 mb-6">
-                  <div className="flex gap-2">
-                    <input
-                      type="text"
-                      placeholder="What will you do this week?"
-                      aria-label="New commitment"
-                      className="flex-1 min-w-0 rounded-control border border-rule-strong bg-surface px-4 py-2 focus-visible:outline-2 focus-visible:outline-accent"
-                      value={newCommitment}
-                      onChange={(e) => setNewCommitment(e.target.value)}
-                      disabled={isSubmitting}
-                    />
-                    <Button type="submit" disabled={isSubmitting}>
-                      Add
-                    </Button>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <label htmlFor="new-due-date" className="text-sm text-ink-muted">Due date (optional)</label>
-                    <input
-                      id="new-due-date"
-                      type="date"
-                      value={newCommitmentDueDate}
-                      onChange={(e) => setNewCommitmentDueDate(e.target.value)}
-                      className="text-sm rounded-control border border-rule-strong bg-surface px-2 py-1 focus-visible:outline-2 focus-visible:outline-accent"
-                      disabled={isSubmitting}
-                    />
-                  </div>
+                <form onSubmit={addCommitment} className="mb-6 grid gap-3 sm:grid-cols-[1fr_auto_auto] sm:items-end">
+                  <TextField
+                    label="New commitment"
+                    placeholder="What will you do this week?"
+                    value={newCommitment}
+                    onChange={(e) => setNewCommitment(e.target.value)}
+                    disabled={isSubmitting}
+                  />
+                  <TextField
+                    label="Due date (optional)"
+                    type="date"
+                    value={newCommitmentDueDate}
+                    onChange={(e) => setNewCommitmentDueDate(e.target.value)}
+                    disabled={isSubmitting}
+                  />
+                  <Button type="submit" pendingLabel={isSubmitting && 'Adding…'}>
+                    Add
+                  </Button>
                 </form>
 
                 <div className="divide-y divide-rule border-y border-rule">
@@ -568,63 +599,38 @@ export default function AccountabilityHub({ group, members, commitments: initial
                       return (
                         <div key={c.id} className="py-3">
                           {isEditing ? (
-                            <div className="space-y-2">
-                              <input
-                                type="text"
-                                aria-label="Commitment"
-                                value={editText}
-                                onChange={(e) => setEditText(e.target.value)}
-                                className="w-full rounded-control border border-rule-strong bg-surface px-3 py-2 focus-visible:outline-2 focus-visible:outline-accent text-sm"
-                              />
-                              <div className="flex items-center gap-2">
-                                <label htmlFor={`due-${c.id}`} className="text-sm text-ink-muted">Due date</label>
-                                <input
-                                  id={`due-${c.id}`}
-                                  type="date"
-                                  value={editDueDate}
-                                  onChange={(e) => setEditDueDate(e.target.value)}
-                                  className="text-sm rounded-control border border-rule-strong bg-surface px-2 py-1 focus-visible:outline-2 focus-visible:outline-accent"
-                                />
-                              </div>
+                            <div className="space-y-3">
+                              <TextField label="Commitment" value={editText} onChange={(e) => setEditText(e.target.value)} />
+                              <TextField label="Due date" type="date" value={editDueDate} onChange={(e) => setEditDueDate(e.target.value)} />
                               <div className="flex gap-2">
-                                <button
-                                  onClick={() => saveEditCommitment(c.id)}
-                                  className="text-xs px-3 py-1.5 bg-accent text-white rounded-control hover:bg-accent-hover"
-                                >
-                                  Save
-                                </button>
-                                <button
-                                  onClick={cancelEditingCommitment}
-                                  className="text-xs px-3 py-1.5 bg-rule text-ink rounded-control hover:bg-rule"
-                                >
-                                  Cancel
-                                </button>
+                                <Button onClick={() => saveEditCommitment(c.id)}>Save</Button>
+                                <Button variant="quiet" onClick={cancelEditingCommitment}>Cancel</Button>
                               </div>
                             </div>
                           ) : (
-                            <div className="flex items-center justify-between">
-                              <div className="flex items-center gap-3 flex-1">
+                            <div className="flex items-center justify-between gap-1">
+                              <div className="flex min-w-0 flex-1 items-center gap-1">
                                 {c.user_id === currentUserId ? (
                                   <button
                                     type="button"
                                     onClick={() => toggleCommitmentStatus(c.id, c.status)}
                                     aria-pressed={c.status === 'completed'}
                                     aria-label={`Done: ${c.commitment_text}`}
-                                    className={`w-8 h-8 shrink-0 rounded-[10px] border-2 flex items-center justify-center transition ${c.status === 'completed' ? 'bg-accent border-accent' : 'border-rule-strong hover:border-accent'
-                                      }`}
+                                    className="-ml-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-control hover:bg-accent-wash focus-visible:outline-2 focus-visible:outline-accent"
                                   >
-                                    {c.status === 'completed' && <Check aria-hidden="true" className="w-5 h-5 text-white" />}
+                                    <span className={doneBox(c.status === 'completed')}>
+                                      {c.status === 'completed' && <Check aria-hidden="true" className="h-5 w-5" />}
+                                    </span>
                                   </button>
                                 ) : (
-                                  <div
-                                    className={`w-8 h-8 shrink-0 rounded-[10px] border-2 flex items-center justify-center ${c.status === 'completed' ? 'bg-accent border-accent' : 'border-rule-strong'
-                                      }`}
-                                  >
-                                    {c.status === 'completed' && <Check aria-hidden="true" className="w-5 h-5 text-white" />}
-                                  </div>
+                                  <span className="-ml-2 flex h-11 w-11 shrink-0 items-center justify-center">
+                                    <span className={doneBox(c.status === 'completed')}>
+                                      {c.status === 'completed' && <Check aria-hidden="true" className="h-5 w-5" />}
+                                    </span>
+                                  </span>
                                 )}
-                                <div className="flex-1">
-                                  <p className={`text-lg leading-snug font-semibold ${c.status === 'completed' ? 'line-through text-ink-muted' : ''}`}>
+                                <div className="min-w-0 flex-1">
+                                  <p className={`text-lg leading-snug font-semibold break-words ${c.status === 'completed' ? 'line-through text-ink-muted' : ''}`}>
                                     {c.commitment_text}
                                   </p>
                                   <p className="mt-0.5 text-sm text-ink-muted">
@@ -635,12 +641,9 @@ export default function AccountabilityHub({ group, members, commitments: initial
                                 </div>
                               </div>
                               {c.user_id === currentUserId && (
-                                <button
-                                  onClick={() => startEditingCommitment(c)}
-                                  className="ml-2 rounded-control px-3 py-2 font-semibold text-accent hover:bg-accent-wash"
-                                >
+                                <Button variant="quiet" size="sm" aria-label={`Edit: ${c.commitment_text}`} onClick={() => startEditingCommitment(c)}>
                                   Edit
-                                </button>
+                                </Button>
                               )}
                             </div>
                           )}
@@ -678,8 +681,10 @@ export default function AccountabilityHub({ group, members, commitments: initial
                   </div>
                 ) : (
                   <div>
-                    <p className="text-sm text-ink-muted">No meeting time yet</p>
-                    <p className="text-xs text-ink-muted mt-2">Set one under Meetings.</p>
+                    <p className="text-ink-muted">No meeting time yet.</p>
+                    <Button variant="secondary" size="sm" className="mt-4" onClick={() => setActiveTab('rhythm')}>
+                      {group.created_by === currentUserId ? 'Set a time' : 'See meetings'}
+                    </Button>
                   </div>
                 )}
               </Card>
@@ -691,9 +696,7 @@ export default function AccountabilityHub({ group, members, commitments: initial
                       <span>Commitments done</span>
                       <span>{completionRate}%</span>
                     </div>
-                    <div className="w-full bg-accent-wash h-3 rounded-full overflow-hidden">
-                      <div className="bg-accent h-full transition-all" style={{ width: `${completionRate}%` }} />
-                    </div>
+                    <ProgressBar value={completionRate} label="Commitments done" />
                   </div>
                   <div className="flex -space-x-2">
                     {members.slice(0, 5).map((member) => (
@@ -721,124 +724,67 @@ export default function AccountabilityHub({ group, members, commitments: initial
                 <p className="text-ink-muted text-sm mb-6">Pick a time your group can keep.</p>
 
                 <form onSubmit={saveRhythm} className="space-y-6">
-                  <div className="grid grid-cols-2 gap-4">
-                    <button
-                      type="button"
-                      aria-pressed={rhythmFrequency === 'weekly'}
-                      onClick={() => setRhythmFrequency('weekly')}
-                      className={`p-4 text-left rounded-control border-2 cursor-pointer transition ${rhythmFrequency === 'weekly'
-                        ? 'border-accent bg-accent-wash'
-                        : 'border-rule hover:border-rule'
-                        }`}
-                    >
-                      <div className="flex justify-between items-start mb-2">
-                        <h4 className={`font-bold ${rhythmFrequency === 'weekly' ? 'text-accent' : ''}`}>Weekly</h4>
-                        {rhythmFrequency === 'weekly' && <CheckCircle2 className="w-5 h-5 text-accent" />}
-                      </div>
-                      <p className="text-sm text-ink-muted">One day each week.</p>
-                    </button>
-                    <button
-                      type="button"
-                      aria-pressed={rhythmFrequency === 'biweekly'}
-                      onClick={() => setRhythmFrequency('biweekly')}
-                      className={`p-4 text-left rounded-control border-2 cursor-pointer transition ${rhythmFrequency === 'biweekly'
-                        ? 'border-accent bg-accent-wash'
-                        : 'border-rule hover:border-rule'
-                        }`}
-                    >
-                      <div className="flex justify-between items-start mb-2">
-                        <h4 className={`font-bold ${rhythmFrequency === 'biweekly' ? 'text-accent' : ''}`}>Twice a week</h4>
-                        {rhythmFrequency === 'biweekly' && <CheckCircle2 className="w-5 h-5 text-accent" />}
-                      </div>
-                      <p className="text-sm text-ink-muted">Two days each week.</p>
-                    </button>
-                  </div>
+                  <SegmentedControl
+                    label="How often"
+                    value={rhythmFrequency}
+                    onChange={setRhythmFrequency}
+                    options={[
+                      { value: 'weekly', label: 'Once a week' },
+                      { value: 'biweekly', label: 'Twice a week' },
+                    ]}
+                  />
 
-                  <div className="space-y-4">
-                    <p className="font-semibold">
-                      {rhythmFrequency === 'biweekly' ? 'Days and times' : 'Day and time'}
-                    </p>
-                    <div className="flex gap-2">
-                      <select
-                        aria-label="Day"
-                        value={rhythmDay}
-                        onChange={(e) => {
-                          setRhythmDay(e.target.value);
-                          if (rhythmDay2 === e.target.value) setRhythmDay2('');
-                        }}
-                        className="flex-1 min-w-0 rounded-control border border-rule-strong bg-surface px-3 min-h-11"
-                      >
-                        {['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'].map(d => (
-                          <option key={d}>{d}</option>
-                        ))}
-                      </select>
-                      <input
-                        type="time"
-                        aria-label="Time"
-                        value={rhythmTime}
-                        onChange={(e) => setRhythmTime(e.target.value)}
-                        className="flex-1 min-w-0 rounded-control border border-rule-strong bg-surface px-3 min-h-11"
-                      />
-                    </div>
+                  <div className="grid gap-4 min-[360px]:grid-cols-2">
+                    <SelectField
+                      label="Day"
+                      value={rhythmDay}
+                      onChange={(e) => {
+                        setRhythmDay(e.target.value);
+                        if (rhythmDay2 === e.target.value) setRhythmDay2('');
+                      }}
+                    >
+                      {DAYS.map((day) => <option key={day}>{day}</option>)}
+                    </SelectField>
+                    <TextField label="Time" type="time" value={rhythmTime} onChange={(e) => setRhythmTime(e.target.value)} />
                     {rhythmFrequency === 'biweekly' && (
-                      <div>
-                        <p className="mb-1 text-sm text-ink-muted">Second day</p>
-                        <div className="flex gap-2">
-                          <select
-                            aria-label="Second day"
-                            value={rhythmDay2}
-                            onChange={(e) => setRhythmDay2(e.target.value)}
-                            className="flex-1 min-w-0 rounded-control border border-rule-strong bg-surface px-3 min-h-11"
-                          >
-                            <option value="">Choose a day</option>
-                            {['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday']
-                              .filter(d => d !== rhythmDay)
-                              .map(d => <option key={d}>{d}</option>)}
-                          </select>
-                          <input
-                            type="time"
-                            aria-label="Time on the second day"
-                            value={rhythmTime2}
-                            onChange={(e) => setRhythmTime2(e.target.value)}
-                            disabled={!rhythmDay2}
-                            className="flex-1 min-w-0 rounded-control border border-rule-strong bg-surface px-3 min-h-11 disabled:opacity-40"
-                          />
-                        </div>
-                      </div>
+                      <>
+                        <SelectField label="Second day" value={rhythmDay2} onChange={(e) => setRhythmDay2(e.target.value)}>
+                          <option value="">Choose a day</option>
+                          {DAYS.filter((day) => day !== rhythmDay).map((day) => <option key={day}>{day}</option>)}
+                        </SelectField>
+                        <TextField
+                          label="Second time"
+                          type="time"
+                          value={rhythmTime2}
+                          onChange={(e) => setRhythmTime2(e.target.value)}
+                          disabled={!rhythmDay2}
+                        />
+                      </>
                     )}
                   </div>
 
-                  <button
-                    type="submit"
-                    disabled={isSubmitting || group.created_by !== currentUserId}
-                    className="w-full bg-accent text-white py-3 rounded-control font-semibold hover:bg-accent-hover transition flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
-                  >
-                    {isSubmitting ? 'Saving...' : 'Save meeting time'}
-                  </button>
-                  {group.created_by !== currentUserId && (
-                    <p className="text-xs text-ink-muted text-center">Only the group creator can change the rhythm</p>
+                  {group.created_by === currentUserId ? (
+                    <Button type="submit" className="w-full sm:w-auto" pendingLabel={isSubmitting && 'Saving…'}>
+                      Save meeting time
+                    </Button>
+                  ) : (
+                    <p className="text-ink-muted">Only the person who started the group can change this.</p>
                   )}
                 </form>
 
                 {/* Calendar Integration */}
                 {group.rhythm_config && (
-                  <div className="mt-4 space-y-3">
-                    <p className="text-xs text-ink-muted text-center">Add to your calendar:</p>
-                    <div className="grid grid-cols-2 gap-3">
-                      <button
-                        onClick={handleAddToGoogleCalendar}
-                        className="flex items-center justify-center gap-2 px-4 py-2.5 border border-rule rounded-control hover:bg-accent-wash transition text-sm font-medium text-ink"
-                      >
-                        <Calendar className="w-4 h-4" />
+                  <div className="mt-6 border-t border-rule pt-6">
+                    <p className="mb-3 font-semibold">Add it to your calendar</p>
+                    <div className="flex flex-col gap-2 sm:flex-row">
+                      <Button variant="secondary" onClick={handleAddToGoogleCalendar}>
+                        <Calendar aria-hidden="true" className="h-5 w-5" />
                         Google Calendar
-                      </button>
-                      <button
-                        onClick={handleDownloadICS}
-                        className="flex items-center justify-center gap-2 px-4 py-2.5 border border-rule rounded-control hover:bg-accent-wash transition text-sm font-medium text-ink"
-                      >
-                        <Download className="w-4 h-4" />
-                        Download .ics
-                      </button>
+                      </Button>
+                      <Button variant="secondary" onClick={handleDownloadICS}>
+                        <Download aria-hidden="true" className="h-5 w-5" />
+                        Other calendars
+                      </Button>
                     </div>
                   </div>
                 )}
@@ -858,7 +804,7 @@ export default function AccountabilityHub({ group, members, commitments: initial
                       <button
                         type="button"
                         onClick={() => setCurrentQuestion(HARD_QUESTIONS[Math.floor(Math.random() * HARD_QUESTIONS.length)])}
-                        className="rounded-control px-3 py-2 font-semibold underline underline-offset-4"
+                        className="min-h-11 rounded-control px-3 font-semibold underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-ink"
                       >
                         Ask me another
                       </button>
@@ -866,21 +812,19 @@ export default function AccountabilityHub({ group, members, commitments: initial
                     <h2 className="text-3xl leading-tight font-bold tracking-tight text-balance">{currentQuestion}</h2>
 
                     <form onSubmit={saveDebriefReflection} className="space-y-3">
-                      <textarea
+                      <TextField
+                        label="Your reflection"
+                        labelHidden
+                        multiline
+                        rows={5}
                         value={reflectionNotes}
                         onChange={(e) => setReflectionNotes(e.target.value)}
-                        aria-label="Your reflection"
-                        className="w-full rounded-control border border-rule-strong bg-surface p-3 min-h-[120px] focus-visible:outline-2 focus-visible:outline-accent resize-none"
                         disabled={isSavingReflection}
                       />
-                      <div className="flex items-center justify-between">
-                        <button
-                          type="submit"
-                          disabled={isSavingReflection || !reflectionNotes.trim()}
-                          className="flex items-center gap-2 text-sm bg-accent hover:bg-accent-hover text-white px-4 py-2 rounded-control transition disabled:opacity-50 disabled:cursor-not-allowed"
-                        >
-                          {isSavingReflection ? 'Saving...' : 'Save Reflection'}
-                        </button>
+                      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+                        <Button type="submit" disabled={!reflectionNotes.trim()} pendingLabel={isSavingReflection && 'Saving…'}>
+                          Save reflection
+                        </Button>
                         <span className="text-sm">Only your group sees this</span>
                       </div>
                     </form>
@@ -895,16 +839,11 @@ export default function AccountabilityHub({ group, members, commitments: initial
                   ) : (
                     activeCommitments.map(c => (
                       <div key={c.id} className="flex items-center justify-between gap-3 border-t border-rule py-3">
-                        <span className="text-lg font-semibold">{c.commitment_text}</span>
+                        <span className="min-w-0 text-lg font-semibold break-words">{c.commitment_text}</span>
                         {c.user_id === currentUserId && (
-                          <div className="flex gap-2">
-                            <button
-                              onClick={() => toggleCommitmentStatus(c.id, c.status)}
-                              className="rounded-control px-3 py-2 font-semibold text-accent hover:bg-accent-wash"
-                            >
-                              Mark as done
-                            </button>
-                          </div>
+                          <Button variant="quiet" size="sm" className="shrink-0" onClick={() => toggleCommitmentStatus(c.id, c.status)}>
+                            Mark as done
+                          </Button>
                         )}
                       </div>
                     ))
@@ -945,212 +884,120 @@ export default function AccountabilityHub({ group, members, commitments: initial
           )
         }
 
-      </div >
+      </div>
 
-      {/* Member Management Modal */}
-      {
-        showMemberModal && (
-          <div className="fixed inset-0 bg-ink/60 flex items-center justify-center z-50 p-4">
-            <div className="bg-surface rounded-panel max-w-2xl w-full max-h-[80vh] overflow-hidden flex flex-col">
-              <div className="p-6 border-b border-rule flex justify-between items-center">
-                <h2 className="text-2xl tracking-tight font-bold">
-                  Members
-                </h2>
-                <button
-                  onClick={() => { setShowMemberModal(false); setInviteSearch(''); }}
-                  aria-label="Close"
-                  className="p-2 hover:bg-accent-wash rounded-control transition"
-                >
-                  <X className="w-5 h-5" />
-                </button>
-              </div>
-
-              <div className="flex-1 overflow-y-auto p-6">
-                <div className="space-y-3">
-                  {members.map((member) => (
-                    <div key={member.user_id} className="flex items-center justify-between p-4 bg-page rounded-control">
-                      <div className="flex items-center gap-3">
-                        <Avatar name={member.full_name || '?'} src={member.avatar_url} size={48} />
-                        <div>
-                          <p className="font-semibold">{member.full_name || 'Unknown'}</p>
-                          <p className="text-xs text-ink-muted">
-                            {member.user_id === group.created_by && 'Started this group'}
-                            {member.user_id === currentUserId && ' (You)'}
-                          </p>
-                        </div>
-                      </div>
-
-                      {group.created_by === currentUserId && member.user_id !== currentUserId && (
-                        <div className="flex gap-2">
-                          <button
-                            onClick={() => handleTransferOwnership(member.user_id)}
-                            className="rounded-control px-3 py-2 text-sm font-semibold text-accent hover:bg-accent-wash"
-                          >
-                            Make Owner
-                          </button>
-                          <button
-                            onClick={() => handleRemoveMember(member.user_id)}
-                            className="rounded-control px-3 py-2 text-sm font-semibold text-accent hover:bg-accent-wash"
-                          >
-                            Remove
-                          </button>
-                        </div>
-                      )}
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <div className="space-y-4 border-t border-rule p-4 sm:p-6">
-                {group.created_by === currentUserId && (
-                  <div>
-                    <label htmlFor="invite-search" className="mb-1.5 block text-sm font-semibold">
-                      Invite Members
-                    </label>
-                    <input
-                      id="invite-search"
-                      type="search"
-                      value={inviteSearch}
-                      onChange={(e) => setInviteSearch(e.target.value)}
-                      placeholder="Search members by name..."
-                      autoComplete="off"
-                      className="min-h-11 w-full rounded-control border border-rule-strong bg-surface px-3 text-base placeholder:text-ink-muted focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent"
-                    />
-                    {inviteSearch.trim() && (
-                      inviteResults.length === 0 ? (
-                        <p role="status" className="py-3 text-ink-muted">No matching members found.</p>
-                      ) : (
-                        <ul className="mt-2 max-h-48 divide-y divide-rule overflow-y-auto">
-                          {inviteResults.map((candidate) => (
-                            <li key={candidate.user_id} className="flex items-center gap-3 py-2">
-                              <Avatar name={candidate.full_name || 'Member'} src={candidate.avatar_url} size={36} />
-                              <span className="min-w-0 flex-1 font-semibold break-words">{candidate.full_name || 'Member'}</span>
-                              {pendingInviteUserIds.includes(candidate.user_id) || sentInviteUserIds.has(candidate.user_id) ? (
-                                <span className="px-3 text-ink-muted">Invited</span>
-                              ) : (
-                                <Button
-                                  size="sm"
-                                  variant="secondary"
-                                  aria-label={`Invite ${candidate.full_name || 'member'}`}
-                                  onClick={() => handleInviteUser(candidate)}
-                                  disabled={invitingUserId !== null}
-                                  pendingLabel={invitingUserId === candidate.user_id && 'Inviting'}
-                                >
-                                  Invite
-                                </Button>
-                              )}
-                            </li>
-                          ))}
-                        </ul>
-                      )
-                    )}
+      {showMemberModal && (
+        <Dialog
+          title="Members"
+          onClose={closeMembers}
+          footer={<Link href="/directory" className={buttonClasses('secondary')}>Open the directory</Link>}
+        >
+          <ul className="divide-y divide-rule">
+            {members.map((member) => {
+              const name = member.full_name || 'Unknown member';
+              return (
+                <li key={member.user_id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-3 first:pt-0">
+                  <Avatar name={name} src={member.avatar_url} size={44} />
+                  <div className="min-w-0 flex-1">
+                    <p className="font-semibold break-words">
+                      {name}
+                      {member.user_id === currentUserId && ' (you)'}
+                    </p>
+                    {member.user_id === group.created_by && <p className="text-sm text-ink-muted">Leads this group</p>}
                   </div>
-                )}
-                <a
-                  href="/directory"
-                  className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-accent text-white rounded-control hover:bg-accent-hover transition font-semibold"
-                >
-                  Invite Members from Directory
-                </a>
-              </div>
+                  {group.created_by === currentUserId && member.user_id !== currentUserId && (
+                    <div className="flex w-full gap-1 sm:w-auto">
+                      <Button
+                        size="sm"
+                        variant="quiet"
+                        aria-label={`Make ${name} the leader`}
+                        onClick={() => handleTransferOwnership(member.user_id)}
+                      >
+                        Make leader
+                      </Button>
+                      <Button size="sm" variant="quiet" aria-label={`Remove ${name}`} onClick={() => handleRemoveMember(member.user_id)}>
+                        Remove
+                      </Button>
+                    </div>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+
+          {group.created_by === currentUserId && (
+            <div className="mt-4 border-t border-rule pt-5">
+              <TextField
+                label="Invite someone"
+                type="search"
+                value={inviteSearch}
+                onChange={(e) => setInviteSearch(e.target.value)}
+                placeholder="Search by name"
+                autoComplete="off"
+              />
+              {inviteSearch.trim() && (
+                inviteResults.length === 0 ? (
+                  <p role="status" className="py-3 text-ink-muted">No matching members found.</p>
+                ) : (
+                  <ul className="mt-2 divide-y divide-rule">
+                    {inviteResults.map((candidate) => (
+                      <li key={candidate.user_id} className="flex items-center gap-3 py-2">
+                        <Avatar name={candidate.full_name || 'Member'} src={candidate.avatar_url} size={36} />
+                        <span className="min-w-0 flex-1 font-semibold break-words">{candidate.full_name || 'Member'}</span>
+                        {pendingInviteUserIds.includes(candidate.user_id) || sentInviteUserIds.has(candidate.user_id) ? (
+                          <span className="px-3 text-ink-muted">Invited</span>
+                        ) : (
+                          <Button
+                            size="sm"
+                            variant="secondary"
+                            aria-label={`Invite ${candidate.full_name || 'member'}`}
+                            onClick={() => handleInviteUser(candidate)}
+                            disabled={invitingUserId !== null}
+                            pendingLabel={invitingUserId === candidate.user_id && 'Inviting'}
+                          >
+                            Invite
+                          </Button>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                )
+              )}
             </div>
-          </div>
-        )
-      }
+          )}
+        </Dialog>
+      )}
 
-      {/* Edit Target Modal */}
-      {
-        showEditTargetModal && (
-          <div className="fixed inset-0 bg-ink/60 flex items-center justify-center z-50 p-4">
-            <div className="bg-surface rounded-panel max-w-lg w-full overflow-hidden">
-              <div className="p-6 border-b border-rule flex justify-between items-center">
-                <h2 className="text-2xl tracking-tight font-bold">
-                  Edit group
-                </h2>
-                <button
-                  onClick={() => setShowEditTargetModal(false)}
-                  aria-label="Close"
-                  className="p-2 hover:bg-accent-wash rounded-control transition"
-                >
-                  <X className="w-5 h-5" />
-                </button>
-              </div>
-
-              <form
-                onSubmit={async (e) => {
-                  e.preventDefault();
-                  if (!editGroupName.trim() || !editTargetObjective.trim()) return;
-
-                  setIsSavingTarget(true);
-                  const formData = new FormData();
-                  formData.append('group_id', group.id);
-                  formData.append('name', editGroupName);
-                  formData.append('target_objective', editTargetObjective);
-
-                  const result = await updateGroup(formData);
-
-                  if (result?.error) {
-                    showToast(result.error, 'error');
-                  } else {
-                    showToast('Group updated successfully!', 'success');
-                    setShowEditTargetModal(false);
-                    router.refresh();
-                  }
-                  setIsSavingTarget(false);
-                }}
-                className="p-6 space-y-4"
-              >
-                <div>
-                  <label className="block text-sm font-medium text-ink mb-1">
-                    Group Name
-                  </label>
-                  <input
-                    type="text"
-                    value={editGroupName}
-                    onChange={(e) => setEditGroupName(e.target.value)}
-                    className="w-full rounded-control border border-rule-strong bg-surface px-4 py-2.5 focus-visible:outline-2 focus-visible:outline-accent"
-                    placeholder="Group name"
-                    required
-                    disabled={isSavingTarget}
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium text-ink mb-1">
-                    Primary Objective
-                  </label>
-                  <textarea
-                    value={editTargetObjective}
-                    onChange={(e) => setEditTargetObjective(e.target.value)}
-                    className="w-full rounded-control border border-rule-strong bg-surface px-4 py-2.5 focus-visible:outline-2 focus-visible:outline-accent resize-none min-h-[100px]"
-                    placeholder="What is your group working towards?"
-                    required
-                    disabled={isSavingTarget}
-                  />
-                </div>
-
-                <div className="flex gap-3 pt-2">
-                  <button
-                    type="submit"
-                    disabled={isSavingTarget}
-                    className="flex-1 bg-accent text-white py-2.5 rounded-control font-semibold hover:bg-accent-hover transition disabled:opacity-50 disabled:cursor-not-allowed"
-                  >
-                    {isSavingTarget ? 'Saving...' : 'Save Changes'}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setShowEditTargetModal(false)}
-                    disabled={isSavingTarget}
-                    className="px-4 py-2.5 bg-rule text-ink rounded-control hover:bg-rule transition font-medium disabled:opacity-50"
-                  >
-                    Cancel
-                  </button>
-                </div>
-              </form>
-            </div>
-          </div>
-        )
-      }
-    </div >
+      {showEditTargetModal && (
+        <Dialog
+          title="Edit group"
+          onClose={() => setShowEditTargetModal(false)}
+          footer={
+            <Button type="submit" form="edit-group" pendingLabel={isSavingTarget && 'Saving…'}>
+              Save
+            </Button>
+          }
+        >
+          <form id="edit-group" onSubmit={saveGroup} className="space-y-4">
+            <TextField
+              label="Group name"
+              value={editGroupName}
+              onChange={(e) => setEditGroupName(e.target.value)}
+              required
+              disabled={isSavingTarget}
+            />
+            <TextField
+              label="What are you working towards?"
+              multiline
+              rows={4}
+              value={editTargetObjective}
+              onChange={(e) => setEditTargetObjective(e.target.value)}
+              required
+              disabled={isSavingTarget}
+            />
+          </form>
+        </Dialog>
+      )}
+    </div>
   );
 }

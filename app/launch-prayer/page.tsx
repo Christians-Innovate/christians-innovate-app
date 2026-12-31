@@ -1,5 +1,6 @@
 import { createClient } from '@/utils/supabase/server'
 import { redirect } from 'next/navigation'
+import Message from '@/components/Message/Message'
 import { CreatePostForm } from './create-post-form'
 import { PostList } from './post-list'
 
@@ -33,15 +34,9 @@ export default async function LaunchPrayerPage() {
     `)
     .order('created_at', { ascending: false })
 
-  // Log any fetch errors for debugging
   if (fetchError) {
     console.error('Error fetching launch prayer posts:', fetchError)
   }
-
-  // Log the raw data for debugging
-  console.log('Fetched posts count:', allPosts?.length || 0)
-  console.log('User ID:', user.id)
-  console.log('Is Admin:', isAdmin)
 
   // Fetch user's own posts (including inactive ones)
   const userPosts = allPosts?.filter(post => post.user_id === user.id) || []
@@ -53,20 +48,15 @@ export default async function LaunchPrayerPage() {
     !post.is_hidden
   ) || []
 
-  console.log('User posts:', userPosts.length)
-  console.log('Community posts:', communityPosts.length)
-
   // If admin, show all posts
   const displayPosts = isAdmin ? (allPosts || []) : [...userPosts, ...communityPosts]
-
-  console.log('Display posts:', displayPosts.length)
 
   return (
     <div className="min-h-screen bg-page">
       <div className="max-w-4xl mx-auto px-4 sm:px-8 py-6 sm:py-8">
         {/* Header */}
         <div className="mb-8">
-          <h1 className="font-title text-5xl sm:text-6xl tracking-tighter font-extrabold text-ink mb-2">Launch & Prayer</h1>
+          <h1 className="font-title text-4xl sm:text-6xl tracking-tighter font-extrabold text-ink mb-2">Launch & Prayer</h1>
           <p className="text-ink-muted">
             Ask for prayer, share what you are building, and give thanks together.
           </p>
@@ -79,9 +69,7 @@ export default async function LaunchPrayerPage() {
 
         {/* Load error */}
         {fetchError && (
-          <div className="mb-4 p-4 bg-danger-wash border border-danger/40 rounded-control">
-            <p className="text-sm text-danger font-semibold">We couldn&apos;t load the posts. Refresh the page to try again.</p>
-          </div>
+          <Message className="mb-4">We could not load the posts. Refresh the page to try again.</Message>
         )}
 
         {/* Posts List */}

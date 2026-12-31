@@ -5,6 +5,7 @@ import { createClient } from '@/utils/supabase/client'
 import Button from '@/components/Button/Button'
 import Post from '@/components/Post/Post'
 import TextField from '@/components/TextField/TextField'
+import { showToast } from '@/components/toast'
 
 interface Comment {
   id: string
@@ -23,34 +24,7 @@ export function CommentSection({ dayId, userId }: { dayId: string; userId: strin
   const [submitting, setSubmitting] = useState(false)
   const supabase = createClient()
 
-  useEffect(() => {
-    loadComments()
-
-    // Subscribe to real-time updates
-    const channel = supabase
-      .channel('day_comments')
-      .on(
-        'postgres_changes',
-        {
-          event: '*',
-          schema: 'public',
-          table: 'day_comments',
-          filter: `day_id=eq.${dayId}`
-        },
-        () => {
-          loadComments()
-        }
-      )
-      .subscribe()
-
-    return () => {
-      supabase.removeChannel(channel)
-    }
-  }, [dayId])
-
   async function loadComments() {
-    setLoading(true)
-
     // First get comments
     const { data: commentsData, error: commentsError } = await supabase
       .from('day_comments')
@@ -88,6 +62,32 @@ export function CommentSection({ dayId, userId }: { dayId: string; userId: strin
     setLoading(false)
   }
 
+  useEffect(() => {
+    loadComments()
+
+    // Subscribe to real-time updates
+    const channel = supabase
+      .channel('day_comments')
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'day_comments',
+          filter: `day_id=eq.${dayId}`
+        },
+        () => {
+          loadComments()
+        }
+      )
+      .subscribe()
+
+    return () => {
+      supabase.removeChannel(channel)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dayId]) // The client is shared, and loadComments only depends on the day
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     if (!newComment.trim()) return
@@ -106,14 +106,15 @@ export function CommentSection({ dayId, userId }: { dayId: string; userId: strin
       setNewComment('')
       loadComments()
     } else {
-      alert('Error posting comment: ' + error.message)
+      console.error('Failed to post the comment:', error)
+      showToast("Your comment wasn't posted. Please try again.", 'error')
     }
 
     setSubmitting(false)
   }
 
   async function handleDelete(commentId: string) {
-    if (!confirm('Are you sure you want to delete this comment?')) return
+    if (!confirm('Delete this comment?')) return
 
     const { error } = await supabase
       .from('day_comments')
@@ -123,7 +124,8 @@ export function CommentSection({ dayId, userId }: { dayId: string; userId: strin
     if (!error) {
       loadComments()
     } else {
-      alert('Error deleting comment: ' + error.message)
+      console.error('Failed to delete the comment:', error)
+      showToast("The comment wasn't deleted. Please try again.", 'error')
     }
   }
 

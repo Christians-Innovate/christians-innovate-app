@@ -1,7 +1,11 @@
 'use client'
 
-import { createGroup } from '../actions'
+import Link from 'next/link'
 import { useRef, useState, type FormEvent } from 'react'
+import Button, { buttonClasses } from '@/components/Button/Button'
+import Message from '@/components/Message/Message'
+import TextField from '@/components/TextField/TextField'
+import { createGroup } from '../actions'
 
 export function CreateGroupForm() {
   const [error, setError] = useState<string | null>(null)
@@ -32,76 +36,31 @@ export function CreateGroupForm() {
         setIsSubmitting(false)
       }
       // On success the action redirects; keep the form locked so it can't be resubmitted
-    } catch (err: any) {
-      setError(err?.message || 'Failed to create group')
+    } catch (err) {
+      setError((err instanceof Error && err.message) || 'Failed to create group')
       submittingRef.current = false
       setIsSubmitting(false)
     }
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6">
-      {error && (
-        <div className="bg-danger-wash border border-danger/40 text-danger px-4 py-3 rounded-control">
-          {error}
-        </div>
-      )}
-
-      <div>
-        <label htmlFor="name" className="block text-sm font-medium text-ink mb-2">
-          Group Name *
-        </label>
-        <input
-          type="text"
-          id="name"
-          name="name"
-          required
-          disabled={isSubmitting}
-          placeholder="e.g., Morning Warriors, Business Builders"
-          className="w-full px-4 py-2 border border-rule-strong rounded-control focus-visible:outline-2 focus-visible:outline-accent disabled:opacity-50"
-        />
-      </div>
-
-      <div>
-        <label htmlFor="target_objective" className="block text-sm font-medium text-ink mb-2">
-          Target Objective *
-        </label>
-        <textarea
-          id="target_objective"
-          name="target_objective"
-          required
-          disabled={isSubmitting}
-          rows={4}
-          placeholder="What is your group working towards? (e.g., Launch our businesses by Q3, Build consistent spiritual habits, Complete certification programs)"
-          className="w-full px-4 py-2 border border-rule-strong rounded-control focus-visible:outline-2 focus-visible:outline-accent resize-none disabled:opacity-50"
-        />
-        <p className="text-sm text-ink-muted mt-1">This shared goal will guide your group's commitments and check-ins</p>
-      </div>
-
-      <div className="bg-accent-wash border border-rule rounded-control p-4">
-        <h3 className="text-sm font-semibold text-ink mb-2">Group Guidelines</h3>
-        <ul className="text-sm text-ink-muted space-y-1">
-          <li>• You can belong to multiple accountability groups at once</li>
-          <li>• As the creator, you can invite members from the directory</li>
-          <li>• All members can add commitments and schedule meetings</li>
-          <li>• You can leave the group at any time</li>
-        </ul>
-      </div>
-
-      <div className="flex gap-3">
-        <button
-          type="submit"
-          disabled={isSubmitting}
-          className="flex-1 px-4 py-2 bg-accent text-white rounded-control hover:bg-accent-hover font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
-        >
-          {isSubmitting ? 'Creating...' : 'Create Group'}
-        </button>
-        <a
-          href="/accountability"
-          className="px-4 py-2 bg-rule text-ink rounded-control hover:bg-rule font-medium"
-        >
-          Cancel
-        </a>
+    <form onSubmit={handleSubmit} className="space-y-5">
+      {error && <Message>{error}</Message>}
+      <TextField label="Group name" name="name" required disabled={isSubmitting} placeholder="Tuesday Founders" />
+      <TextField
+        label="What are you working towards?"
+        name="target_objective"
+        multiline
+        rows={4}
+        required
+        disabled={isSubmitting}
+        placeholder="Launch our businesses by the summer"
+        hint="Everyone in the group sees this, and so do people looking for a group to join."
+      />
+      <p className="text-ink-muted">You can invite people once the group is made, and you can be in more than one group.</p>
+      <div className="flex flex-col gap-2 sm:flex-row">
+        <Button type="submit" pendingLabel={isSubmitting && 'Creating...'}>Create Group</Button>
+        <Link href="/accountability" className={buttonClasses('quiet')}>Cancel</Link>
       </div>
     </form>
   )
