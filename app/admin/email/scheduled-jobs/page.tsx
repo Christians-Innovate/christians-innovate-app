@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation'
+import Message from '@/components/Message/Message'
+import { AdminHeader } from '../../admin-header'
 import { createClient } from '@/utils/supabase/server'
-import Link from 'next/link'
-import { ChevronLeft } from 'lucide-react'
 import { getScheduledJobs } from './actions'
 import { getTemplates } from '../templates/actions'
 import ScheduledJobsList from './scheduled-jobs-list'
@@ -33,34 +33,17 @@ export default async function ScheduledJobsPage() {
 
   if (jobsResult.error || templatesResult.error) {
     return (
-      <div className="p-8">
-        <div className="bg-red-50 border border-red-200 rounded-lg p-4 text-red-900">
-          Error loading data: {jobsResult.error || templatesResult.error}
-        </div>
-      </div>
+      <Message>We couldn&apos;t load this page. {jobsResult.error || templatesResult.error}</Message>
     )
   }
 
   return (
-    <div className="p-8">
-      {/* Breadcrumb */}
-      <Link
-        href="/admin/email"
-        className="inline-flex items-center gap-2 text-blue-600 hover:text-blue-700 mb-6 transition"
-      >
-        <ChevronLeft className="w-4 h-4" />
-        Back to Email Dashboard
-      </Link>
-
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold text-gray-900 mb-2">
-          Scheduled Jobs
-        </h1>
-        <p className="text-gray-600">
-          Manage automated email schedules with timezone control and custom templates
-        </p>
-      </div>
-
+    <div className="space-y-6">
+      <AdminHeader
+        back={{ href: '/admin/email', label: 'Email' }}
+        title="Scheduled emails"
+        intro="What is sent automatically, to whom, and when."
+      />
       <ScheduledJobsList
         jobs={jobsResult.jobs || []}
         templates={templatesResult.templates || []}

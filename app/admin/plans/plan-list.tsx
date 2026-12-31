@@ -1,8 +1,11 @@
 'use client'
 
+import Link from 'next/link'
+import Button, { buttonClasses } from '@/components/Button/Button'
 import { deletePlan, setDefaultPlan } from './actions'
 import { useState } from 'react'
-import { Trash2, Calendar, FileText, Star } from 'lucide-react'
+import LocalTime from '@/components/LocalTime/LocalTime'
+import { showToast } from '@/components/toast'
 
 type Plan = {
   id: string
@@ -21,14 +24,14 @@ export function PlanList({ plans }: { plans: Plan[] }) {
     const result = await setDefaultPlan(planId)
 
     if (result?.error) {
-      alert('Error setting default plan: ' + result.error)
+      showToast(`The default plan wasn't changed. ${result.error}`, 'error')
     }
 
     setUpdatingID(null)
   }
 
   async function handleDelete(planId: string, planTitle: string) {
-    if (!confirm(`Are you sure you want to delete "${planTitle}"? This will also delete all associated daily readings.`)) {
+    if (!confirm(`Delete "${planTitle}" and all of its readings? This cannot be undone.`)) {
       return
     }
 
@@ -36,7 +39,7 @@ export function PlanList({ plans }: { plans: Plan[] }) {
     const result = await deletePlan(planId)
 
     if (result?.error) {
-      alert('Error deleting plan: ' + result.error)
+      showToast(`The plan wasn't deleted. ${result.error}`, 'error')
     }
 
     setDeletingId(null)
@@ -44,73 +47,55 @@ export function PlanList({ plans }: { plans: Plan[] }) {
 
   if (plans.length === 0) {
     return (
-      <div className="bg-white border border-gray-200 rounded-lg p-12 text-center">
-        <Calendar className="mx-auto h-12 w-12 text-gray-400 mb-4" />
-        <h3 className="text-lg font-medium text-gray-900 mb-2">No reading plans yet</h3>
-        <p className="text-gray-600">Create your first reading plan to get started.</p>
-      </div>
+      <p className="rounded-panel bg-surface p-5 text-ink-muted sm:p-8">No plans yet. Create the first one above.</p>
     )
   }
 
   return (
-    <div className="bg-white border border-gray-200 rounded-lg overflow-hidden">
-      <div className="px-4 sm:px-6 py-3 sm:py-4 border-b border-gray-200 bg-gray-50">
-        <h3 className="text-base sm:text-lg font-semibold text-gray-900">All Reading Plans</h3>
+    <div className="bg-surface rounded-panel overflow-hidden">
+      <div className="px-5 pt-5 pb-3 sm:px-8 sm:pt-8">
+        <h2 className="text-2xl font-bold tracking-tight">All plans</h2>
       </div>
 
-      <div className="divide-y divide-gray-200">
+      <div className="divide-y divide-rule">
         {plans.map((plan) => (
-          <div key={plan.id} className="px-4 sm:px-6 py-4 hover:bg-gray-50 transition">
+          <div key={plan.id} className="px-5 sm:px-8 py-4">
             <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 sm:gap-4">
               <div className="flex-1 min-w-0">
-                <div className='flex items-center gap-2'>
-                  <button
-                    onClick={ () => handleSetDefault(plan.id)}
-                    disabled={updatingID === plan.id}
-                    className={`transition-colors p-1 rounded-full hover:bg-gray-200 ${
-                      plan.is_default ? 'text-yellow-500' : 'text-gray-300'
-                    }`}
-                    title={plan.is_default ? "This is the default plan" : "Make default"}
-                  >
-                    <Star className={`h-5 w-5 ${plan.is_default ? 'fill-current' : ''}`} />
-                  </button>
-                <a
-                  href={`/admin/plans/${plan.id}`}
-                  className="block group"
-                >
-                  <h4 className="text-base sm:text-lg font-semibold text-gray-900 group-hover:text-blue-600 transition">
-                    {plan.title}
-                  </h4>
-                </a>  
-                </div>
+                <h3 className="text-lg font-semibold break-words">{plan.title}</h3>
 
                   {plan.description && (
-                    <p className="text-sm sm:text-base text-gray-600 mt-1">{plan.description}</p>
+                    <p className="mt-1 text-ink-muted">{plan.description}</p>
                   )}
-                  <p className="text-xs sm:text-sm text-gray-500 mt-2">
-                    Created {new Date(plan.created_at).toLocaleDateString()}
+                  <p className="mt-1 text-ink-muted">
+                    {plan.is_default && <span className="font-semibold text-accent">New members start with this plan. </span>}Created <LocalTime date={plan.created_at} format={(date) => new Date(date).toLocaleDateString('en-US', { dateStyle: 'medium' })} />
                   </p>
                 
               </div>
 
-              <div className="flex items-center gap-2">
-                <a
-                  href={`/admin/plans/${plan.id}`}
-                  className="inline-flex items-center gap-2 px-3 sm:px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition font-medium text-sm"
-                >
-                  <FileText className="h-4 w-4" />
-                  <span className="hidden sm:inline">Manage Days</span>
-                  <span className="sm:hidden">Days</span>
-                </a>
-
-                <button
+              <div className="-ml-3 flex flex-wrap items-center gap-1 sm:ml-0">
+                {!plan.is_default && (
+                  <Button
+                    variant="quiet"
+                    size="sm"
+                    pendingLabel={updatingID === plan.id && 'Saving'}
+                    onClick={() => handleSetDefault(plan.id)}
+                    aria-label={`Make ${plan.title} the default`}
+                  >
+                    Make default
+                  </Button>
+                )}
+                <Link href={`/admin/plans/${plan.id}`} className={`${buttonClasses('secondary', 'sm')} ml-3 sm:ml-0`}>
+                  Manage days
+                </Link>
+                <Button
+                  variant="quiet"
+                  size="sm"
+                  pendingLabel={deletingId === plan.id && 'Deleting'}
                   onClick={() => handleDelete(plan.id, plan.title)}
-                  disabled={deletingId === plan.id}
-                  className="inline-flex items-center gap-2 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed transition font-medium"
                 >
-                  <Trash2 className="h-4 w-4" />
-                  {deletingId === plan.id ? 'Deleting...' : 'Delete'}
-                </button>
+                  Delete
+                </Button>
               </div>
             </div>
           </div>

@@ -1,6 +1,7 @@
 import { createClient } from '@/utils/supabase/server'
 import { notFound } from 'next/navigation'
-import { ArrowLeft } from 'lucide-react'
+import Message from '@/components/Message/Message'
+import { AdminHeader } from '../../admin-header'
 import { CreateDayForm } from './create-day-form'
 import { DayList } from './day-list'
 
@@ -32,38 +33,24 @@ export default async function PlanDetailPage({
 
   if (daysError) {
     return (
-      <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded">
-        Error loading days: {daysError.message}
-      </div>
+      <Message>We couldn&apos;t load the days. {daysError.message}</Message>
     )
   }
 
   return (
-    <div className="space-y-6 sm:space-y-8">
-      {/* Header */}
-      <div>
-        <a
-          href="/admin/plans"
-          className="inline-flex items-center gap-2 text-blue-600 hover:text-blue-800 mb-4 font-medium text-sm sm:text-base"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          Back to Plans
-        </a>
-
-        <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
-          <div>
-            <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-2">{plan.title}</h2>
-            {plan.description && (
-              <p className="text-sm sm:text-base text-gray-600">{plan.description}</p>
-            )}
-            <p className="text-xs sm:text-sm text-gray-500 mt-2">
-              {days?.length || 0} day{days?.length !== 1 ? 's' : ''} in this plan
-            </p>
-          </div>
-        </div>
+    <div className="space-y-2 sm:space-y-4">
+      <div className="pb-2">
+        <AdminHeader
+          back={{ href: '/admin/plans', label: 'Reading plans' }}
+          title={plan.title}
+          intro={
+            <>
+              {plan.description && <>{plan.description} </>}
+              {days?.length || 0} {days?.length === 1 ? 'day' : 'days'} so far.
+            </>
+          }
+        />
       </div>
-
-      {/* Create Day Form */}
       <CreateDayForm planId={id} />
 
       {/* Days List */}

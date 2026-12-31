@@ -1,7 +1,5 @@
 'use client'
 
-import { ArrowUpDown, ArrowUp, ArrowDown } from 'lucide-react'
-
 type SortOption = 'newest' | 'oldest' | 'day-asc' | 'day-desc'
 
 interface SortControlsProps {
@@ -11,48 +9,18 @@ interface SortControlsProps {
 
 export function SortControls({ currentSort, onSortChange }: SortControlsProps) {
   return (
-    <div className="flex items-center gap-2 mb-4">
-      <span className="text-sm font-medium text-gray-700">Sort by:</span>
-      <div className="flex gap-2">
-        <button
-          onClick={() => onSortChange('newest')}
-          className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-sm font-medium transition ${currentSort === 'newest'
-              ? 'bg-blue-600 text-white'
-              : 'bg-white border border-gray-300 text-gray-700 hover:bg-gray-50'
-            }`}
-        >
-          <ArrowDown className="h-3.5 w-3.5" />
-          Newest
-        </button>
-        <button
-          onClick={() => onSortChange('oldest')}
-          className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-sm font-medium transition ${currentSort === 'oldest'
-              ? 'bg-blue-600 text-white'
-              : 'bg-white border border-gray-300 text-gray-700 hover:bg-gray-50'
-            }`}
-        >
-          <ArrowUp className="h-3.5 w-3.5" />
-          Oldest
-        </button>
-        <button
-          onClick={() => onSortChange('day-asc')}
-          className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-sm font-medium transition ${currentSort === 'day-asc'
-              ? 'bg-blue-600 text-white'
-              : 'bg-white border border-gray-300 text-gray-700 hover:bg-gray-50'
-            }`}
-        >
-          Day 1→
-        </button>
-        <button
-          onClick={() => onSortChange('day-desc')}
-          className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-sm font-medium transition ${currentSort === 'day-desc'
-              ? 'bg-blue-600 text-white'
-              : 'bg-white border border-gray-300 text-gray-700 hover:bg-gray-50'
-            }`}
-        >
-          Day →30
-        </button>
-      </div>
-    </div>
+    <label className="mb-4 flex items-center gap-3 px-2">
+      <span className="text-ink-muted">Sort by</span>
+      <select
+        value={currentSort}
+        onChange={(event) => onSortChange(event.target.value as SortOption)}
+        className="min-h-11 min-w-0 flex-1 rounded-control border border-rule-strong bg-surface px-3 text-base sm:flex-none font-semibold focus-visible:outline-2 focus-visible:outline-accent"
+      >
+        <option value="day-asc">First day first</option>
+        <option value="day-desc">Last day first</option>
+        <option value="newest">Newest added</option>
+        <option value="oldest">Oldest added</option>
+      </select>
+    </label>
   )
 }

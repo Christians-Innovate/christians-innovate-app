@@ -1,8 +1,7 @@
 import { createClient } from '@/utils/supabase/server'
 import { redirect } from 'next/navigation'
+import { AdminHeader } from '../../admin-header'
 import { EmailLogsList } from './email-logs-list'
-import Link from 'next/link'
-import { ChevronLeft } from 'lucide-react'
 
 export default async function EmailLogsPage() {
   const supabase = await createClient()
@@ -34,23 +33,12 @@ export default async function EmailLogsPage() {
     .limit(100)
 
   return (
-    <div className="max-w-7xl mx-auto px-4 py-8">
-      {/* Breadcrumb */}
-      <Link
-        href="/admin/email"
-        className="inline-flex items-center gap-2 text-sm text-gray-600 hover:text-blue-600 transition mb-4"
-      >
-        <ChevronLeft className="w-4 h-4" />
-        Back to Email Dashboard
-      </Link>
-
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold text-gray-900">Email Logs</h1>
-        <p className="mt-2 text-gray-600">
-          Track and monitor all emails sent from the application
-        </p>
-      </div>
-
+    <div className="space-y-6">
+      <AdminHeader
+        back={{ href: '/admin/email', label: 'Email' }}
+        title="Email logs"
+        intro="The last 100 emails the app sent. Choose one to read it."
+      />
       <EmailLogsList logs={logs || []} />
     </div>
   )

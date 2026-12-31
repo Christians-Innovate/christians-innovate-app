@@ -1,9 +1,9 @@
 'use client'
 
+import Avatar from '@/components/Avatar/Avatar'
+import Button, { buttonClasses } from '@/components/Button/Button'
 import { useState } from 'react'
 import { deleteResource, toggleResourceActive, adminHideResource, adminDeleteResource } from './actions'
-import { FileText, Link as LinkIcon, Download, Trash2, Loader2, Power, Eye, EyeOff, ExternalLink } from 'lucide-react'
-import Image from 'next/image'
 import ReactMarkdown from 'react-markdown'
 
 interface Resource {
@@ -29,17 +29,6 @@ interface ResourceCardProps {
   isAdmin: boolean
 }
 
-const categoryColors: Record<string, { bg: string; text: string }> = {
-  'Tools': { bg: 'bg-blue-100', text: 'text-blue-700' },
-  'Documents': { bg: 'bg-green-100', text: 'text-green-700' },
-  'Templates': { bg: 'bg-purple-100', text: 'text-purple-700' },
-  'Guides': { bg: 'bg-orange-100', text: 'text-orange-700' },
-  'Books': { bg: 'bg-red-100', text: 'text-red-700' },
-  'Videos': { bg: 'bg-pink-100', text: 'text-pink-700' },
-  'Podcasts': { bg: 'bg-indigo-100', text: 'text-indigo-700' },
-  'Other': { bg: 'bg-gray-100', text: 'text-gray-700' }
-}
-
 export function ResourceCard({ resource, currentUserId, isAdmin }: ResourceCardProps) {
   const [loadingId, setLoadingId] = useState<string | null>(null)
   const [actionType, setActionType] = useState<string | null>(null)
@@ -47,9 +36,7 @@ export function ResourceCard({ resource, currentUserId, isAdmin }: ResourceCardP
   const isOwner = resource.user_id === currentUserId
   const isLoading = loadingId === resource.id
   const userName = resource.user_profiles?.full_name || 'Anonymous'
-  const userInitials = userName.split(' ').map(n => n[0]).join('').toUpperCase()
 
-  const categoryStyle = categoryColors[resource.category] || categoryColors['Other']
 
   const handleToggleActive = async () => {
     setLoadingId(resource.id)
@@ -93,165 +80,64 @@ export function ResourceCard({ resource, currentUserId, isAdmin }: ResourceCardP
 
   const isFileResource = !!resource.file_url
 
-  return (
-    <div
-      className={`bg-white border rounded-lg p-6 shadow-sm hover:shadow-md transition flex flex-col ${resource.is_hidden ? 'opacity-60 border-orange-300' : 'border-gray-200'
-        }`}
-    >
-      {/* Header */}
-      <div className="flex items-start gap-4 mb-4">
-        {/* Resource Type Icon */}
-        <div className={`p-3 rounded-lg ${isFileResource ? 'bg-blue-100' : 'bg-green-100'}`}>
-          {isFileResource ? (
-            <FileText className="h-6 w-6 text-blue-600" />
-          ) : (
-            <LinkIcon className="h-6 w-6 text-green-600" />
-          )}
-        </div>
+  const pending = (action: string, label: string) => isLoading && actionType === action && label
 
-        <div className="flex-1 min-w-0">
-          <div className="flex items-start justify-between gap-2">
-            <div className="flex-1">
-              <h3 className="font-semibold text-gray-900 line-clamp-2" title={resource.title}>{resource.title}</h3>
-              <div className="flex items-center gap-2 mt-1 flex-wrap">
-                <span className={`text-xs font-medium px-2 py-1 rounded-full ${categoryStyle.bg} ${categoryStyle.text}`}>
-                  {resource.category}
-                </span>
-                {!resource.is_active && (
-                  <span className="text-xs font-medium px-2 py-1 rounded-full bg-gray-100 text-gray-600">
-                    Inactive
-                  </span>
-                )}
-                {resource.is_hidden && (
-                  <span className="text-xs font-medium px-2 py-1 rounded-full bg-orange-100 text-orange-700">
-                    Hidden
-                  </span>
-                )}
-              </div>
-            </div>
-          </div>
-        </div>
+  return (
+    <article className="flex flex-col gap-4 rounded-panel bg-surface p-5 sm:p-6">
+      <div>
+        <p className="text-sm text-ink-muted">{resource.category}</p>
+        <h3 className="mt-1 line-clamp-2 text-2xl leading-tight font-bold tracking-tight break-words" title={resource.title}>
+          {resource.title}
+        </h3>
       </div>
 
-      {/* Description */}
+      {(resource.is_hidden || !resource.is_active) && (
+        <p className="text-sm font-semibold text-danger">
+          {resource.is_hidden ? 'Hidden from members by an admin' : 'Not shown to members'}
+        </p>
+      )}
+
       {resource.description && (
-        <div className="prose prose-sm max-w-none text-gray-600 mb-4 line-clamp-3">
+        <div className="rich-text line-clamp-3">
           <ReactMarkdown>{resource.description}</ReactMarkdown>
         </div>
       )}
 
-      {/* Author & Date */}
-      <div className="flex items-center gap-2 mb-4 text-sm text-gray-500">
-        {resource.user_profiles?.avatar_url ? (
-          <Image
-            src={resource.user_profiles.avatar_url}
-            alt={userName}
-            width={24}
-            height={24}
-            className="rounded-full"
-          />
-        ) : (
-          <div className="h-6 w-6 rounded-full bg-blue-600 flex items-center justify-center text-white text-xs font-semibold">
-            {userInitials}
-          </div>
-        )}
-        <span>{userName}</span>
-        <span>•</span>
-        <span>{new Date(resource.created_at).toLocaleDateString()}</span>
+      <div className="flex items-center gap-2 text-sm text-ink-muted">
+        <Avatar name={userName} src={resource.user_profiles?.avatar_url} size={36} />
+        {userName}, {new Date(resource.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
       </div>
 
-      {/* Actions */}
-      <div className="flex items-center justify-between pt-4 border-t border-gray-100 mt-auto">
-        {/* View/Download Button */}
+      <div className="mt-auto flex flex-wrap items-center gap-1">
         <a
           href={getResourceUrl()}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium text-sm transition"
+          className={`${buttonClasses('secondary')} mr-2`}
         >
-          {isFileResource ? (
-            <>
-              <Download className="h-4 w-4" />
-              Download
-            </>
-          ) : (
-            <>
-              <ExternalLink className="h-4 w-4" />
-              View Link
-            </>
-          )}
+          {isFileResource ? 'Download' : 'Open link'}
         </a>
-
-        {/* Owner/Admin Actions */}
-        {(isOwner || isAdmin) && (
-          <div className="flex gap-2">
-            {isOwner && (
-              <>
-                <button
-                  onClick={handleToggleActive}
-                  disabled={isLoading && actionType === 'toggle'}
-                  className={`p-2 rounded-lg text-sm font-medium ${resource.is_active
-                      ? 'bg-orange-100 text-orange-700 hover:bg-orange-200'
-                      : 'bg-green-100 text-green-700 hover:bg-green-200'
-                    } disabled:opacity-50`}
-                  title={resource.is_active ? 'Deactivate' : 'Activate'}
-                >
-                  {isLoading && actionType === 'toggle' ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                  ) : (
-                    <Power className="h-4 w-4" />
-                  )}
-                </button>
-
-                <button
-                  onClick={handleDelete}
-                  disabled={isLoading && actionType === 'delete'}
-                  className="p-2 bg-red-100 text-red-700 rounded-lg hover:bg-red-200 disabled:opacity-50"
-                  title="Delete"
-                >
-                  {isLoading && actionType === 'delete' ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                  ) : (
-                    <Trash2 className="h-4 w-4" />
-                  )}
-                </button>
-              </>
-            )}
-
-            {isAdmin && !isOwner && (
-              <>
-                <button
-                  onClick={handleAdminHide}
-                  disabled={isLoading && actionType === 'hide'}
-                  className="p-2 bg-orange-100 text-orange-700 rounded-lg hover:bg-orange-200 disabled:opacity-50"
-                  title={resource.is_hidden ? 'Unhide' : 'Hide'}
-                >
-                  {isLoading && actionType === 'hide' ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                  ) : resource.is_hidden ? (
-                    <Eye className="h-4 w-4" />
-                  ) : (
-                    <EyeOff className="h-4 w-4" />
-                  )}
-                </button>
-
-                <button
-                  onClick={handleAdminDelete}
-                  disabled={isLoading && actionType === 'adminDelete'}
-                  className="p-2 bg-red-100 text-red-700 rounded-lg hover:bg-red-200 disabled:opacity-50"
-                  title="Delete as Admin"
-                >
-                  {isLoading && actionType === 'adminDelete' ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                  ) : (
-                    <Trash2 className="h-4 w-4" />
-                  )}
-                </button>
-              </>
-            )}
-          </div>
+        {isOwner && (
+          <>
+            <Button variant="quiet" size="sm" pendingLabel={pending('toggle', 'Saving')} onClick={handleToggleActive}>
+              {resource.is_active ? 'Stop sharing' : 'Share again'}
+            </Button>
+            <Button variant="quiet" size="sm" pendingLabel={pending('delete', 'Deleting')} onClick={handleDelete}>
+              Delete
+            </Button>
+          </>
+        )}
+        {isAdmin && !isOwner && (
+          <>
+            <Button variant="quiet" size="sm" pendingLabel={pending('hide', 'Saving')} onClick={handleAdminHide}>
+              {resource.is_hidden ? 'Show to members' : 'Hide from members'}
+            </Button>
+            <Button variant="quiet" size="sm" pendingLabel={pending('adminDelete', 'Deleting')} onClick={handleAdminDelete}>
+              Delete
+            </Button>
+          </>
         )}
       </div>
-    </div>
+    </article>
   )
 }

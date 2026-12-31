@@ -2,7 +2,7 @@ import { createClient } from '@/utils/supabase/server'
 import { redirect } from 'next/navigation'
 import { ConversationList } from '@/components/messages/ConversationList'
 import { MessagingLayout } from '@/components/messages/MessagingLayout'
-import { PenSquare } from 'lucide-react'
+import { buttonClasses } from '@/components/Button/Button'
 import Link from 'next/link'
 
 export default async function MessagesLayout({ children }: { children: React.ReactNode }) {
@@ -59,21 +59,15 @@ export default async function MessagesLayout({ children }: { children: React.Rea
   })
 
   const sidebar = (
-    <div className="flex flex-col h-full">
-      <div className="flex items-center justify-between px-4 py-[14px] border-b border-gray-100">
-        <h1 className="text-base font-bold text-gray-900">Messaging</h1>
-        <Link
-          href="/directory"
-          className="p-1.5 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition"
-          title="Start a new conversation"
-        >
-          <PenSquare className="h-[18px] w-[18px]" />
-        </Link>
+    <>
+      <div className="flex items-center justify-between gap-3 border-b border-rule py-2 pr-2 pl-5">
+        <h1 className="font-title text-2xl font-extrabold tracking-tight">Messages</h1>
+        <Link href="/directory" className={buttonClasses('quiet', 'sm')}>New message</Link>
       </div>
-      <div className="flex-1 overflow-y-auto">
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-24 md:pb-4">
         <ConversationList conversations={enrichedConversations} currentUserId={user.id} />
       </div>
-    </div>
+    </>
   )
 
   return (

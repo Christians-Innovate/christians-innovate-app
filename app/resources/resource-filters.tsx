@@ -2,7 +2,8 @@
 
 import { useState, useMemo } from 'react'
 import { ResourceCard } from './resource-card'
-import { Search, Filter, FileText, FolderOpen } from 'lucide-react'
+import SelectField from '@/components/SelectField/SelectField'
+import TextField from '@/components/TextField/TextField'
 
 interface Resource {
   id: string
@@ -90,55 +91,49 @@ export function ResourceFilters({ resources, currentUserId, isAdmin }: ResourceF
 
   return (
     <div className="space-y-6">
-      {/* Search and Sort Controls */}
-      <div className="flex flex-col sm:flex-row gap-4">
-        {/* Search */}
-        <div className="flex-1 relative">
-          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search resources..."
-            className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-          />
-        </div>
-
-        {/* Sort */}
-        <div className="flex items-center gap-2">
-          <Filter className="h-5 w-5 text-gray-400" />
-          <select
-            value={sortBy}
-            onChange={(e) => setSortBy(e.target.value as 'newest' | 'oldest' | 'title')}
-            className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white"
-          >
-            <option value="newest">Newest First</option>
-            <option value="oldest">Oldest First</option>
-            <option value="title">Title A-Z</option>
-          </select>
-        </div>
+      <div className="grid gap-3 sm:grid-cols-[1fr_auto]">
+        <TextField
+          label="Search resources"
+          labelHidden
+          type="search"
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          placeholder="Search resources"
+        />
+        <SelectField
+          label="Sort by"
+          labelHidden
+          value={sortBy}
+          onChange={(e) => setSortBy(e.target.value as 'newest' | 'oldest' | 'title')}
+        >
+          <option value="newest">Newest first</option>
+          <option value="oldest">Oldest first</option>
+          <option value="title">Title, A to Z</option>
+        </SelectField>
       </div>
 
       {/* Category Pills */}
       <div className="flex flex-wrap gap-2">
-        {CATEGORIES.map((category) => {
+        {CATEGORIES.filter((category) => category === 'All' || categoryCounts[category]).map((category) => {
           const count = categoryCounts[category] || 0
           const isSelected = selectedCategory === category
           
           return (
             <button
               key={category}
+              type="button"
+              aria-pressed={isSelected}
               onClick={() => setSelectedCategory(category)}
-              className={`px-3 py-1.5 rounded-full text-sm font-medium transition-all flex items-center gap-1 ${
+              className={`flex min-h-11 items-center gap-1.5 rounded-control px-4 font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
                 isSelected
-                  ? 'bg-blue-600 text-white'
-                  : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                  ? 'bg-accent text-white'
+                  : 'bg-surface text-ink-muted hover:text-ink'
               }`}
             >
               {category}
               {count > 0 && (
-                <span className={`text-xs ${isSelected ? 'text-blue-200' : 'text-gray-400'}`}>
-                  ({count})
+                <span className={`text-xs ${isSelected ? 'text-white' : 'text-ink-muted'}`}>
+                  {count}
                 </span>
               )}
             </button>
@@ -147,29 +142,27 @@ export function ResourceFilters({ resources, currentUserId, isAdmin }: ResourceF
       </div>
 
       {/* Results Count */}
-      <div className="text-sm text-gray-500">
+      <div role="status" className="text-ink-muted">
         Showing {filteredResources.length} of {resources.length} resources
       </div>
 
       {/* Resource Grid */}
       {filteredResources.length === 0 ? (
-        <div className="text-center py-12 bg-white border border-gray-200 rounded-lg">
+        <div className="rounded-panel bg-surface p-8">
           {resources.length === 0 ? (
             <>
-              <FolderOpen className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">No resources yet</h3>
-              <p className="text-gray-600 mb-4">Be the first to share a valuable resource with the community!</p>
+              <h3 className="text-lg font-semibold text-ink mb-2">No resources yet</h3>
+              <p className="text-ink-muted mb-4">Share the first one: a template, a book, or a tool that helped you.</p>
             </>
           ) : (
             <>
-              <FileText className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">No matching resources</h3>
-              <p className="text-gray-600">Try adjusting your search or filters.</p>
+              <h3 className="text-lg font-semibold text-ink mb-2">No matching resources</h3>
+              <p className="text-ink-muted">Try another word or category.</p>
             </>
           )}
         </div>
       ) : (
-        <div className="grid gap-6 md:grid-cols-2">
+        <div className="grid gap-2 sm:gap-4 md:grid-cols-2">
           {filteredResources.map((resource) => (
             <ResourceCard
               key={resource.id}

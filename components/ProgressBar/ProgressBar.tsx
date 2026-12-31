@@ -36,11 +36,11 @@ const ProgressBar: React.FC<ProgressBarProps> = ({
       aria-valuemin={0}
       aria-valuemax={max}
       aria-label={label}
-      className={`h-2.5 w-full bg-gray-200 rounded-full overflow-hidden ${className}`}
+      className={`h-2.5 w-full bg-rule rounded-full overflow-hidden ${className}`}
     >
       <div
         data-testid="progress-fill"
-        className="h-full bg-blue-600 transition-all duration-300 ease-in-out rounded-full"
+        className="h-full bg-accent transition-all duration-300 ease-in-out rounded-full"
         style={{ width: `${percentage}%` }}
       />
     </div>

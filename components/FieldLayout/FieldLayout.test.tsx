@@ -90,8 +90,8 @@ describe('FieldLayout Component', () => {
       />
     );
     const input = screen.getByTestId('styled-input');
-    expect(input).toHaveClass('border-red-600');
-    expect(input).toHaveClass('focus:ring-red-600');
+    expect(input).toHaveClass('border-danger');
+    expect(input).toHaveClass('focus:ring-danger');
   });
 
   it('does not render error message if error prop is null or undefined', () => {

@@ -13,19 +13,19 @@ interface CardProps {
  */
 const Card = ({ children, title, footer, className }: CardProps) => {
   return (
-    <div className={`bg-white border border-gray-200 rounded-lg shadow-sm flex flex-col overflow-hidden transition-shadow duration-200 ${className || ''}`}>
+    <div className={`bg-surface rounded-panel flex flex-col overflow-hidden ${className || ''}`}>
       {title && (
-        <header className="px-6 py-4 border-b border-gray-200 font-semibold text-lg">
+        <header className="px-6 pt-6 sm:px-8 sm:pt-8 font-bold text-2xl tracking-tight">
           {title}
         </header>
       )}
       
-      <div className="p-6 flex-1">
+      <div className="p-6 sm:p-8 flex-1">
         {children}
       </div>
 
       {footer && (
-        <footer className="px-6 py-4 bg-gray-50 border-t border-gray-200">
+        <footer className="px-6 py-4 sm:px-8 border-t border-rule">
           {footer}
         </footer>
       )}

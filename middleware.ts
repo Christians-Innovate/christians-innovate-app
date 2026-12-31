@@ -18,41 +18,27 @@ export async function middleware(request: NextRequest) {
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
     {
       cookies: {
-        get(name: string) {
-          return request.cookies.get(name)?.value
-        },
-        set(name: string, value: string, options: CookieOptions) {
-          // Update request cookies so subsequent logic in this request sees the change
-          request.cookies.set({
-            name,
-            value,
-            ...options,
-          })
-          // Create a new response to ensure cookies are set in the headers
-          response = NextResponse.next({
-            request: {
-              headers: requestHeaders,
-            },
-          })
-          response.cookies.set({
-            name,
-            value,
-            ...options,
-          })
-        },
-        remove(name: string, options: CookieOptions) {
-          // Pillar: Maintenance - Use native Next.js delete method
-          request.cookies.delete(name)
-          response = NextResponse.next({
-            request: {
-              headers: requestHeaders,
-            },
-          })
-          response.cookies.delete(name)
+        getAll: () => request.cookies.getAll(),
+        // A session can span several cookies, so they are all written to one response.
+        setAll(cookiesToSet: { name: string; value: string; options: CookieOptions }[]) {
+          cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value))
+          // Pages read the refreshed session from the request, so its Cookie header has to match.
+          requestHeaders.set('cookie', request.cookies.toString())
+          response = NextResponse.next({ request: { headers: requestHeaders } })
+          cookiesToSet.forEach(({ name, value, options }) => response.cookies.set(name, value, options))
         },
       },
     }
   )
+
+  // A redirect must also carry a refreshed session, or the person is signed out on the next page
+  const redirectTo = (path: string | URL) => {
+    const redirectResponse = NextResponse.redirect(new URL(path, request.url))
+    response.cookies.getAll().forEach((cookie) => {
+      redirectResponse.cookies.set(cookie.name, cookie.value, cookie)
+    })
+    return redirectResponse
+  }
 
   // Refresh the session if it exists/is expired
   const { data: { user } } = await supabase.auth.getUser()
@@ -60,29 +46,28 @@ export async function middleware(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
 
   // 1. Define Route Categories
-  const isPublicAuthPage = ['/login', '/signup', '/forgot-password'].some(path => pathname.startsWith(path));
-  const isPublicRoute = isPublicAuthPage || pathname.startsWith('/auth/confirm');
+  const isPublicAuthPage = ['/login', '/signup'].some(path => pathname.startsWith(path));
+  // Opened from emails, often in a browser that is not signed in. Each page checks its own link.
+  const isEmailLinkRoute = ['/auth/confirm', '/forgot-password', '/reset-password', '/unsubscribe/'].some(path => pathname.startsWith(path));
+  const isPublicRoute = isPublicAuthPage || isEmailLinkRoute;
   const isOnboardingRoute = pathname.startsWith('/onboarding');
   const isSuccessPage = pathname === '/onboarding/success';
-  // Reset password requires a valid session (set by exchangeCodeForSession) but bypasses the onboarding gate
-  const isResetPasswordRoute = pathname.startsWith('/reset-password');
 
   // 2. Authentication Gate: Redirect to login if no user
   if (!user && !isPublicRoute) {
-    return NextResponse.redirect(new URL('/login', request.url));
+    return redirectTo('/login');
   }
 
-  // 2b. Redirect logged-in users away from auth pages (login, signup, forgot-password)
+  // 2b. Redirect logged-in users away from auth pages (login, signup)
   if (user && isPublicAuthPage) {
-    return NextResponse.redirect(new URL('/dashboard', request.url));
+    return redirectTo('/dashboard');
   }
 
   // 3. Onboarding "Iron Gate" Funnel: Force onboarding if not completed
-  // Reset password is exempt — users arrive here mid-session from an email link
-  if (user && !isPublicRoute && !isOnboardingRoute && !isSuccessPage && !isResetPasswordRoute) {
+  if (user && !isPublicRoute && !isOnboardingRoute && !isSuccessPage) {
     const hasCompletedOnboarding = user.user_metadata?.has_completed_onboarding === true;
     if (!hasCompletedOnboarding) {
-      return NextResponse.redirect(new URL('/onboarding', request.url));
+      return redirectTo('/onboarding');
     }
   }
 
@@ -94,7 +79,7 @@ export async function middleware(request: NextRequest) {
       if (!isNaN(step) && step >= 0) {
         const url = request.nextUrl.clone();
         url.searchParams.set('step', stepCookie);
-        return NextResponse.redirect(url);
+        return redirectTo(url);
       }
     }
   }
@@ -110,13 +95,8 @@ export async function middleware(request: NextRequest) {
     const isReenteringFunnel = !isSuccessPage && hasCompletedOnboarding;
 
     if (isUnauthorizedSuccess || isReenteringFunnel) {
-      const redirectResponse = NextResponse.redirect(new URL('/dashboard', request.url));
+      const redirectResponse = redirectTo('/dashboard');
       
-      // Pillar: Reliability - Sync Supabase cookies to the redirect response
-      response.cookies.getAll().forEach((cookie) => {
-        redirectResponse.cookies.set(cookie.name, cookie.value, cookie);
-      });
-
       // Pillar: Security - Use a server-set cookie instead of forgeable URL params
       redirectResponse.cookies.set('next_notice', 'onboarding_complete', { path: '/', sameSite: 'lax', httpOnly: false });
       return redirectResponse;
@@ -135,6 +115,6 @@ export const config = {
      * - favicon.ico (favicon file)
      * - public assets (svg, png, etc)
      */
-    '/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
+    '/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|webmanifest)$).*)',
   ],
 }

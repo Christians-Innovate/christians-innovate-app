@@ -63,8 +63,8 @@ describe('NoticeHandler Component', () => {
     expect(screen.getByText('Success Message')).toBeInTheDocument();
 
     // Pillar: Maintenance - Verify success-specific styling
-    expect(container.firstChild).toHaveClass('bg-green-50');
-    expect(container.querySelector('.animate-shrink')).toHaveClass('bg-green-500');
+    expect(container.firstChild).toHaveClass('bg-success-wash');
+    expect(container.querySelector('.animate-shrink')).toHaveClass('bg-success');
   });
 
   it('should render correct content and style for an error notice (role="alert")', () => {
@@ -77,8 +77,8 @@ describe('NoticeHandler Component', () => {
     expect(screen.getByText('Error Title')).toBeInTheDocument();
 
     // Pillar: Maintenance - Verify error-specific styling
-    expect(container.firstChild).toHaveClass('bg-red-50');
-    expect(container.querySelector('.animate-shrink')).toHaveClass('bg-red-500');
+    expect(container.firstChild).toHaveClass('bg-danger-wash');
+    expect(container.querySelector('.animate-shrink')).toHaveClass('bg-danger');
   });
 
   it('should dismiss the notice when the progress bar animation ends', () => {

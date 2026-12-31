@@ -3,8 +3,8 @@ import { redirect } from 'next/navigation'
 import AccountabilityHub from '@/components/accountability-hub'
 import { PendingInvitations } from '@/components/pending-invitations'
 import { PendingJoinRequests } from '@/components/pending-join-requests'
+import { buttonClasses } from '@/components/Button/Button'
 import Link from 'next/link'
-import { Target } from 'lucide-react'
 
 export default async function AccountabilityPage({
   searchParams,
@@ -59,113 +59,81 @@ export default async function AccountabilityPage({
     : { data: [] as { user_id: string; full_name: string | null; avatar_url: string | null }[] }
   const requesterProfilesById = new Map((requesterProfiles || []).map(p => [p.user_id, p]))
 
-  // If user is not in any group, show onboarding + pending invitations
+  // Invitations to this user's next group. Members of one group can be invited to another.
+  const { data: rawInvitations } = await supabase
+    .from('group_invitations')
+    .select('*')
+    .eq('invited_user_id', user.id)
+    .eq('status', 'pending')
+    .order('created_at', { ascending: false })
+
+  const invitationsList = rawInvitations || []
+
+  // Batch-fetch groups and inviters to avoid N+1 queries
+  const groupIds = [...new Set(invitationsList.map(inv => inv.group_id).filter(Boolean))]
+  const inviterIds = [...new Set(invitationsList.map(inv => inv.invited_by).filter(Boolean))]
+
+  const [groupsResult, invitersResult] = await Promise.all([
+    groupIds.length > 0
+      ? supabase.from('accountability_groups').select('id, name, target_objective').in('id', groupIds)
+      : Promise.resolve({ data: [] }),
+    inviterIds.length > 0
+      ? supabase.from('user_profiles').select('user_id, full_name, avatar_url').in('user_id', inviterIds)
+      : Promise.resolve({ data: [] }),
+  ])
+
+  const groupsById = (groupsResult.data || []).reduce<Record<string, { name: string; target_objective: string }>>((acc, g) => {
+    acc[g.id] = g
+    return acc
+  }, {})
+  const invitersById = (invitersResult.data || []).reduce<Record<string, { full_name: string | null; avatar_url: string | null }>>((acc, u) => {
+    acc[u.user_id] = u
+    return acc
+  }, {})
+
+  const invitations = invitationsList.map(inv => ({
+    ...inv,
+    group: groupsById[inv.group_id] || { name: 'Unknown Group', target_objective: '' },
+    inviter: invitersById[inv.invited_by] || { full_name: null, avatar_url: null },
+  }))
+
   if (userGroups.length === 0) {
-    const { data: rawInvitations } = await supabase
-      .from('group_invitations')
-      .select('*')
-      .eq('invited_user_id', user.id)
-      .eq('status', 'pending')
-      .order('created_at', { ascending: false })
-
-    const invitationsList = rawInvitations || []
-
-    // Batch-fetch groups and inviters to avoid N+1 queries
-    const groupIds = [...new Set(invitationsList.map(inv => inv.group_id).filter(Boolean))]
-    const inviterIds = [...new Set(invitationsList.map(inv => inv.invited_by).filter(Boolean))]
-
-    const [groupsResult, invitersResult] = await Promise.all([
-      groupIds.length > 0
-        ? supabase.from('accountability_groups').select('id, name, target_objective').in('id', groupIds)
-        : Promise.resolve({ data: [] }),
-      inviterIds.length > 0
-        ? supabase.from('user_profiles').select('user_id, full_name, avatar_url').in('user_id', inviterIds)
-        : Promise.resolve({ data: [] }),
-    ])
-
-    const groupsById = (groupsResult.data || []).reduce<Record<string, { name: string; target_objective: string }>>((acc, g) => {
-      acc[g.id] = g
-      return acc
-    }, {})
-    const invitersById = (invitersResult.data || []).reduce<Record<string, { full_name: string | null; avatar_url: string | null }>>((acc, u) => {
-      acc[u.user_id] = u
-      return acc
-    }, {})
-
-    const invitations = invitationsList.map(inv => ({
-      ...inv,
-      group: groupsById[inv.group_id] || { name: 'Unknown Group', target_objective: '' },
-      inviter: invitersById[inv.invited_by] || { full_name: null, avatar_url: null },
-    }))
-
     return (
-      <div className="min-h-screen bg-gray-50">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+      <div className="min-h-screen bg-page">
+        <div className="max-w-4xl mx-auto px-4 sm:px-8 py-6 sm:py-8">
           <header className="mb-8">
-            <h1 className="text-3xl font-bold text-gray-900 flex items-center gap-2">
-              <Target className="h-8 w-8 text-blue-600" />
-              Accountability Hub
+            <h1 className="font-title text-4xl sm:text-6xl tracking-tighter font-extrabold text-ink">
+              Accountability
             </h1>
-            <p className="text-gray-600 mt-2">Join or create an accountability group to stay on track together</p>
+            <p className="text-ink-muted mt-2">Set goals with a few other believers who will pray for you and ask how it is going.</p>
           </header>
 
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            <div className="bg-white border border-gray-200 rounded-lg p-6 shadow-sm">
-              <h2 className="text-xl font-semibold text-gray-900 mb-3">Create a Group</h2>
-              <p className="text-gray-600 mb-4 line-clamp-2">Start your own accountability group and invite others to join</p>
-              <Link
-                href="/accountability/create"
-                className="inline-block px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium"
-              >
-                Create Group
-              </Link>
-            </div>
+          <div className="space-y-2 sm:space-y-4">
+            <PendingInvitations invitations={invitations} />
 
-            <div className="bg-white border border-gray-200 rounded-lg p-6 shadow-sm">
-              <h2 className="text-xl font-semibold text-gray-900 mb-3">Find Partners</h2>
-              <p className="text-gray-600 mb-4 line-clamp-2">Browse the directory to find accountability partners</p>
-              <Link
-                href="/directory"
-                className="inline-block px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 font-medium"
-              >
-                Browse Directory
-              </Link>
-            </div>
-
-            <div className="bg-white border border-gray-200 rounded-lg p-6 shadow-sm">
-              <h2 className="text-xl font-semibold text-gray-900 mb-3">Discover Groups</h2>
-              <p className="text-gray-600 mb-4 line-clamp-2">Browse existing groups and request to join one that fits your goals</p>
+            <section className="rounded-panel bg-accent p-6 text-white sm:p-8">
+              <h2 className="text-2xl font-bold tracking-tight">Join a group</h2>
+              <p className="mt-1 mb-5 text-lg">Find one whose goal you share and ask to join.</p>
               <Link
                 href="/accountability/discover"
-                className="inline-block px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 font-medium"
+                className="inline-flex min-h-11 items-center rounded-control bg-white px-5 font-semibold text-accent hover:bg-accent-wash focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
               >
-                Browse Groups
+                Find a group
               </Link>
+            </section>
+
+            <div className="grid gap-2 sm:gap-4 md:grid-cols-2">
+              <section className="rounded-panel bg-surface p-6 sm:p-8">
+                <h2 className="text-2xl font-bold tracking-tight">Start your own</h2>
+                <p className="mt-1 mb-5 text-ink-muted">Name a goal and invite people you trust.</p>
+                <Link href="/accountability/create" className={buttonClasses('secondary')}>Start a group</Link>
+              </section>
+              <section className="rounded-panel bg-surface p-6 sm:p-8">
+                <h2 className="text-2xl font-bold tracking-tight">Find one person</h2>
+                <p className="mt-1 mb-5 text-ink-muted">Some members are looking for an accountability partner.</p>
+                <Link href="/directory" className={buttonClasses('secondary')}>Open the directory</Link>
+              </section>
             </div>
-          </div>
-
-          <PendingInvitations invitations={invitations} />
-
-          <div className="mt-8 bg-white border border-gray-200 rounded-lg p-6">
-            <h3 className="text-lg font-semibold text-gray-900 mb-3">What is an Accountability Group?</h3>
-            <ul className="space-y-2 text-gray-600">
-              <li className="flex gap-2">
-                <span>✓</span>
-                <span>Make and track commitments with your group members</span>
-              </li>
-              <li className="flex gap-2">
-                <span>✓</span>
-                <span>Schedule regular check-in meetings</span>
-              </li>
-              <li className="flex gap-2">
-                <span>✓</span>
-                <span>Reflect on progress and support each other</span>
-              </li>
-              <li className="flex gap-2">
-                <span>✓</span>
-                <span>Build momentum toward shared goals</span>
-              </li>
-            </ul>
           </div>
         </div>
       </div>
@@ -175,12 +143,18 @@ export default async function AccountabilityPage({
   // Determine active group from query param, defaulting to first group
   const activeGroup = userGroups.find(g => g.id === selectedGroupId) ?? userGroups[0]
 
-  const joinRequestsForActiveGroup = pendingJoinRequests
-    .filter(r => r.group_id === activeGroup.id)
-    .map(r => ({
-      ...r,
-      requester: requesterProfilesById.get(r.requester_id) ?? { full_name: null, avatar_url: null },
+  // Requests for every group this user leads, so none waits unseen behind another group
+  const joinRequestsByGroup = userGroups
+    .map(group => ({
+      group,
+      requests: pendingJoinRequests
+        .filter(r => r.group_id === group.id)
+        .map(r => ({
+          ...r,
+          requester: requesterProfilesById.get(r.requester_id) ?? { full_name: null, avatar_url: null },
+        })),
     }))
+    .filter(({ requests }) => requests.length > 0)
 
   // Fetch members of the active group via junction table
   const { data: memberMemberships } = await supabase
@@ -252,48 +226,32 @@ export default async function AccountabilityPage({
   }))
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      {/* Group switcher — always shown so users can navigate between groups or create a new one */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-        <div className="flex items-center gap-2 flex-wrap">
-          <span className="text-sm text-gray-500 font-medium mr-1">My Groups:</span>
-          {userGroups.map(g => (
-            <Link
-              key={g.id}
-              href={`/accountability?group=${g.id}`}
-              className={`px-3 py-1.5 rounded-lg text-sm font-medium transition ${
-                g.id === activeGroup.id
-                  ? 'bg-blue-600 text-white'
-                  : 'bg-white border border-gray-200 text-gray-700 hover:bg-gray-50'
-              }`}
-            >
-              {g.name}
-            </Link>
-          ))}
-          <Link
-            href="/accountability/create"
-            className="px-3 py-1.5 rounded-lg text-sm font-medium bg-white border border-dashed border-gray-300 text-gray-500 hover:bg-gray-50 transition"
-          >
-            + New Group
-          </Link>
-          <Link
-            href="/accountability/discover"
-            className="px-3 py-1.5 rounded-lg text-sm font-medium bg-white border border-gray-200 text-blue-600 hover:bg-blue-50 transition ml-auto"
-          >
-            Discover Groups
-          </Link>
+    <div className="min-h-screen bg-page">
+      <div className="mx-auto max-w-6xl space-y-2 px-2 pt-2 sm:space-y-4 sm:px-8 sm:pt-6">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <nav aria-label="Your groups" className="flex min-w-0 flex-wrap gap-2">
+            {userGroups.map(g => (
+              <Link
+                key={g.id}
+                href={`/accountability?group=${g.id}`}
+                aria-current={g.id === activeGroup.id ? 'page' : undefined}
+                className={`${buttonClasses(g.id === activeGroup.id ? 'primary' : 'secondary')} min-w-0 break-words`}
+              >
+                {g.name}
+              </Link>
+            ))}
+          </nav>
+          <div className="flex flex-wrap">
+            <Link href="/accountability/create" className={buttonClasses('quiet')}>Start a group</Link>
+            <Link href="/accountability/discover" className={buttonClasses('quiet')}>Find a group</Link>
+          </div>
         </div>
-      </div>
 
-      {/* Pending join requests for group creators */}
-      {joinRequestsForActiveGroup.length > 0 && (
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-2">
-          <PendingJoinRequests
-            requests={joinRequestsForActiveGroup}
-            groupName={activeGroup.name}
-          />
-        </div>
-      )}
+        <PendingInvitations invitations={invitations} />
+        {joinRequestsByGroup.map(({ group, requests }) => (
+          <PendingJoinRequests key={group.id} requests={requests} groupName={group.name} />
+        ))}
+      </div>
 
       <AccountabilityHub
         group={activeGroup}

@@ -2,10 +2,10 @@
 
 import { useState } from 'react'
 import { togglePostActive, deletePost, adminHidePost, adminDeletePost } from './actions'
-import { Rocket, Heart, Trophy, Eye, EyeOff, Trash2, Loader2, Power } from 'lucide-react'
-import Image from 'next/image'
+import Button from '@/components/Button/Button'
+import Post from '@/components/Post/Post'
 
-interface Post {
+interface CommunityPost {
   id: string
   user_id: string
   type: 'launch' | 'prayer' | 'win'
@@ -20,8 +20,10 @@ interface Post {
   }
 }
 
+const KIND = { launch: 'Launch', prayer: 'Prayer request', win: 'Win' }
+
 interface PostListProps {
-  posts: Post[]
+  posts: CommunityPost[]
   currentUserId: string
   isAdmin: boolean
 }
@@ -66,165 +68,65 @@ export function PostList({ posts, currentUserId, isAdmin }: PostListProps) {
     setActionType(null)
   }
 
-  const getTypeConfig = (type: string) => {
-    switch (type) {
-      case 'launch':
-        return { icon: Rocket, color: 'blue', label: 'Launch Alert' }
-      case 'prayer':
-        return { icon: Heart, color: 'red', label: 'Prayer Request' }
-      case 'win':
-        return { icon: Trophy, color: 'yellow', label: 'Win/Praise' }
-      default:
-        return { icon: Heart, color: 'gray', label: 'Post' }
-    }
-  }
-
   if (posts.length === 0) {
-    return (
-      <div className="text-center py-12 bg-white border border-gray-200 rounded-lg">
-        <Heart className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-        <h3 className="text-lg font-semibold text-gray-900 mb-2">No posts yet</h3>
-        <p className="text-gray-600">Be the first to share!</p>
-      </div>
-    )
+    return <p className="rounded-panel bg-surface p-8 text-lg">No posts yet. Share the first one.</p>
   }
 
   return (
-    <div className="space-y-4">
+    <div className="divide-y divide-rule rounded-panel bg-surface px-5 sm:px-8">
       {posts.map((post) => {
-        const typeConfig = getTypeConfig(post.type)
-        const Icon = typeConfig.icon
         const isOwner = post.user_id === currentUserId
-        const isLoading = loadingId === post.id
-        const userName = post.user_profiles?.full_name || 'Anonymous'
-        const userInitials = userName.split(' ').map(n => n[0]).join('').toUpperCase()
+        const pending = (action: string, label: string) => loadingId === post.id && actionType === action && label
+        const state = [!post.is_active && 'no longer active', post.is_hidden && 'hidden by an admin'].filter(Boolean)
 
         return (
-          <div
+          <Post
             key={post.id}
-            className={`bg-white border rounded-lg p-6 shadow-sm ${post.is_hidden ? 'opacity-60 border-orange-300' : 'border-gray-200'
-              }`}
+            author={post.user_profiles?.full_name || 'Anonymous'}
+            avatarUrl={post.user_profiles?.avatar_url}
+            kind={KIND[post.type] ?? 'Post'}
+            when={new Date(post.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+            actions={
+              isOwner ? (
+                <>
+                  <Button
+                    variant="quiet"
+                    size="sm"
+                    pendingLabel={pending('toggle', 'Saving')}
+                    onClick={() => handleToggleActive(post.id, post.is_active)}
+                  >
+                    {post.is_active ? 'Mark as finished' : 'Make active again'}
+                  </Button>
+                  <Button variant="quiet" size="sm" pendingLabel={pending('delete', 'Deleting')} onClick={() => handleDelete(post.id)}>
+                    Delete
+                  </Button>
+                </>
+              ) : isAdmin ? (
+                <>
+                  <Button
+                    variant="quiet"
+                    size="sm"
+                    pendingLabel={pending('hide', 'Saving')}
+                    onClick={() => handleAdminHide(post.id, !post.is_hidden)}
+                  >
+                    {post.is_hidden ? 'Show to members' : 'Hide from members'}
+                  </Button>
+                  <Button
+                    variant="quiet"
+                    size="sm"
+                    pendingLabel={pending('adminDelete', 'Deleting')}
+                    onClick={() => handleAdminDelete(post.id)}
+                  >
+                    Delete
+                  </Button>
+                </>
+              ) : null
+            }
           >
-            <div className="flex items-start gap-4">
-              {/* Avatar */}
-              <div className="flex-shrink-0">
-                {post.user_profiles?.avatar_url ? (
-                  <Image
-                    src={post.user_profiles.avatar_url}
-                    alt={userName}
-                    width={48}
-                    height={48}
-                    className="rounded-full"
-                  />
-                ) : (
-                  <div className="h-12 w-12 rounded-full bg-blue-600 flex items-center justify-center text-white font-semibold">
-                    {userInitials}
-                  </div>
-                )}
-              </div>
-
-              <div className="flex-1 min-w-0">
-                {/* Header */}
-                <div className="flex items-start justify-between gap-4 mb-3">
-                  <div className="flex-1">
-                    <div className="flex items-center gap-2 mb-1">
-                      <Icon className={`h-5 w-5 text-${typeConfig.color}-600`} />
-                      <span className={`text-xs font-medium px-2 py-1 rounded-full bg-${typeConfig.color}-100 text-${typeConfig.color}-700`}>
-                        {typeConfig.label}
-                      </span>
-                      {!post.is_active && (
-                        <span className="text-xs font-medium px-2 py-1 rounded-full bg-gray-100 text-gray-600">
-                          Inactive
-                        </span>
-                      )}
-                      {post.is_hidden && (
-                        <span className="text-xs font-medium px-2 py-1 rounded-full bg-orange-100 text-orange-700">
-                          Hidden by Admin
-                        </span>
-                      )}
-                    </div>
-                    <p className="text-sm text-gray-600">
-                      {userName} • {new Date(post.created_at).toLocaleDateString()}
-                    </p>
-                  </div>
-
-                  {/* Actions */}
-                  {(isOwner || isAdmin) && (
-                    <div className="flex gap-2">
-                      {isOwner && (
-                        <>
-                          <button
-                            onClick={() => handleToggleActive(post.id, post.is_active)}
-                            disabled={isLoading && actionType === 'toggle'}
-                            className={`p-2 rounded-lg text-sm font-medium ${post.is_active
-                                ? 'bg-orange-100 text-orange-700 hover:bg-orange-200'
-                                : 'bg-green-100 text-green-700 hover:bg-green-200'
-                              } disabled:opacity-50`}
-                            title={post.is_active ? 'Deactivate' : 'Activate'}
-                          >
-                            {isLoading && actionType === 'toggle' ? (
-                              <Loader2 className="h-4 w-4 animate-spin" />
-                            ) : (
-                              <Power className="h-4 w-4" />
-                            )}
-                          </button>
-
-                          <button
-                            onClick={() => handleDelete(post.id)}
-                            disabled={isLoading && actionType === 'delete'}
-                            className="p-2 bg-red-100 text-red-700 rounded-lg hover:bg-red-200 disabled:opacity-50"
-                            title="Delete"
-                          >
-                            {isLoading && actionType === 'delete' ? (
-                              <Loader2 className="h-4 w-4 animate-spin" />
-                            ) : (
-                              <Trash2 className="h-4 w-4" />
-                            )}
-                          </button>
-                        </>
-                      )}
-
-                      {isAdmin && !isOwner && (
-                        <>
-                          <button
-                            onClick={() => handleAdminHide(post.id, !post.is_hidden)}
-                            disabled={isLoading && actionType === 'hide'}
-                            className="p-2 bg-orange-100 text-orange-700 rounded-lg hover:bg-orange-200 disabled:opacity-50"
-                            title={post.is_hidden ? 'Unhide' : 'Hide'}
-                          >
-                            {isLoading && actionType === 'hide' ? (
-                              <Loader2 className="h-4 w-4 animate-spin" />
-                            ) : post.is_hidden ? (
-                              <Eye className="h-4 w-4" />
-                            ) : (
-                              <EyeOff className="h-4 w-4" />
-                            )}
-                          </button>
-
-                          <button
-                            onClick={() => handleAdminDelete(post.id)}
-                            disabled={isLoading && actionType === 'adminDelete'}
-                            className="p-2 bg-red-100 text-red-700 rounded-lg hover:bg-red-200 disabled:opacity-50"
-                            title="Delete (Admin)"
-                          >
-                            {isLoading && actionType === 'adminDelete' ? (
-                              <Loader2 className="h-4 w-4 animate-spin" />
-                            ) : (
-                              <Trash2 className="h-4 w-4" />
-                            )}
-                          </button>
-                        </>
-                      )}
-                    </div>
-                  )}
-                </div>
-
-                {/* Content */}
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">{post.title}</h3>
-                <p className="text-gray-700 whitespace-pre-wrap">{post.content}</p>
-              </div>
-            </div>
-          </div>
+            <h3 className="text-xl leading-snug font-bold">{post.title}</h3>
+            <p className="mt-1 text-lg whitespace-pre-wrap">{post.content}</p>
+            {state.length > 0 && <p className="mt-2 text-sm font-semibold text-danger">This post is {state.join(' and ')}.</p>}
+          </Post>
         )
       })}
     </div>

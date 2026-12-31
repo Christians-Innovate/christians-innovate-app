@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import Button from '@/components/Button/Button';
 import Card from '@/components/Card/Card';
 import Cookies from 'js-cookie';
 import confetti from 'canvas-confetti';
@@ -35,7 +36,7 @@ export default function SuccessPage() {
           particleCount: 150,
           spread: 70,
           origin: { y: 0.6 },
-          colors: ['#2563eb', '#16a34a', '#ffffff'], // Blue, Green, White
+          colors: ['#1f45e0', '#ffb524', '#f08fbd', '#3fa7e8'], // The window glass
           disableForReducedMotion: true
         });
       }
@@ -54,25 +55,19 @@ export default function SuccessPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-gray-50 p-4">
+    <div className="min-h-dvh flex flex-col items-center justify-center bg-page p-2 sm:p-4">
       <div className="max-w-md w-full">
-        <Card title="Success!">
+        <Card>
           <div className="flex flex-col items-center text-center space-y-6 py-6">
-            <div className="w-16 h-16 bg-green-100 text-green-600 rounded-full flex items-center justify-center text-3xl">
-              ✓
-            </div>
-            <h1 tabIndex={-1} className="text-2xl font-bold text-gray-900 outline-none">
-              Thank You for Joining!
+            <h1 tabIndex={-1} className="font-title text-4xl tracking-tighter font-extrabold text-ink outline-none">
+              Welcome in
             </h1>
-            <p className="text-gray-600">
-              Your profile has been set up successfully. You are now ready to explore the community and start innovating.
+            <p className="text-ink-muted">
+              Your profile is ready. Start with today&apos;s reading.
             </p>
-            <button
-              onClick={handleGoToDashboard}
-              className="w-full py-3 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 transition-colors"
-            >
-              Go to Dashboard
-            </button>
+            <Button onClick={handleGoToDashboard} className="w-full">
+              Go to today
+            </Button>
           </div>
         </Card>
       </div>

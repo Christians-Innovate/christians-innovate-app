@@ -1,0 +1,30 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title="Introduction" />
+
+# Christians Innovate design system
+
+Each day has three parts: read, pray and build. Each reading lights a pane of glass, and a full month
+completes a window.
+
+- **Map** draws which pages use which components. It reads the code, so it is always current.
+- **Screens** shows whole pages of the app with sample data.
+- **Components** are the building blocks those pages share. Look here before writing a new one.
+- **Foundations** lists the colors and type. The values live in `app/tokens.css`, so changing one there
+  changes it everywhere.
+
+## Rules
+
+1. Scripture always has its own typeface, set larger than the interface around it.
+2. Separate things with space and thin rules before reaching for a card. Shadows are for menus and dialogs.
+3. Red (`christ`) is only for the words of Christ. Errors are brown, with an explanation in words.
+   Avoid star patterns and monthly symbols, which can look like horoscopes.
+4. Status always has a word, not only a color.
+5. Use an icon only when it helps someone recognize something faster. No emoji in the interface.
+6. Pink (`pray`) means prayer and yellow (`build`) means work. Don't use them as decoration.
+7. Plans last a year. Lead with today and this month, and offer to catch up instead of counting days behind.
+8. Use the tokens, not Tailwind's default palette, everywhere.
+
+## Adding a component
+
+Put it in `components/Name/Name.tsx`, with `Name.stories.tsx` and `Name.test.tsx` beside it.

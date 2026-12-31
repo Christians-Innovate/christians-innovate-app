@@ -1,7 +1,6 @@
 import { createClient } from '@/utils/supabase/server'
 import { redirect } from 'next/navigation'
-import Link from 'next/link'
-import { ChevronLeft } from 'lucide-react'
+import { AdminHeader } from '../../admin-header'
 import { ExternalContactsPanel } from './external-contacts-panel'
 
 export default async function MailingListPage() {
@@ -30,21 +29,12 @@ export default async function MailingListPage() {
     .select('*', { count: 'exact', head: true })
 
   return (
-    <div className="max-w-5xl mx-auto px-4 py-8">
-      <div className="mb-8">
-        <Link
-          href="/admin/email"
-          className="inline-flex items-center gap-1 text-sm text-gray-500 hover:text-gray-800 transition mb-4"
-        >
-          <ChevronLeft className="w-4 h-4" />
-          Email Management
-        </Link>
-        <h1 className="text-3xl font-bold text-gray-900">Mailing List</h1>
-        <p className="mt-2 text-gray-600">
-          Track and sync external contacts who receive meeting reminders but aren&apos;t yet app members.
-        </p>
-      </div>
-
+    <div className="space-y-6">
+      <AdminHeader
+        back={{ href: '/admin/email', label: 'Email' }}
+        title="Mailing list"
+        intro="People outside the app who get meeting reminders, and everyone synced to Resend."
+      />
       <ExternalContactsPanel
         contacts={externalContacts ?? []}
         appMemberCount={appMemberCount ?? 0}

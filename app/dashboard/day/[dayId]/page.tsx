@@ -2,7 +2,7 @@ import { createClient } from '@/utils/supabase/server'
 import { redirect } from 'next/navigation'
 import { VerseDisplay } from '../../verse-display'
 import ReactMarkdown from 'react-markdown'
-import { ArrowLeft, Calendar, BookOpen } from 'lucide-react'
+import { ArrowLeft } from 'lucide-react'
 import { CommentSection } from './comment-section'
 import { MarkCompleteButton } from './mark-complete-button'
 import { DayNavigation } from './day-navigation'
@@ -85,88 +85,69 @@ export default async function DayViewPage({
   const nextDay = nextResult.data ?? null
   const totalDays = countResult.count ?? 0
 
+  const [first, ...others] = (day.scripture_reference as string).split(',').map((part) => part.trim())
+  const date = day.date_assigned
+    ? new Date(`${day.date_assigned.slice(0, 10)}T00:00:00Z`).toLocaleDateString('en-US', {
+        weekday: 'long',
+        month: 'long',
+        day: 'numeric',
+        timeZone: 'UTC',
+      })
+    : `Day ${day.day_number}`
+
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-surface">
       <DayNavigation
         prevDay={prevDay}
         nextDay={nextDay}
         currentDayNumber={day.day_number}
-        totalDays={totalDays}
       />
-      <div className="max-w-4xl mx-auto p-4 sm:p-6 pt-6 sm:pt-8 pb-24 xl:pb-6">
-        {/* Back button */}
+      <main className="mx-auto max-w-measure px-4 pt-6 pb-32 sm:px-0 sm:pt-10 xl:pb-20">
         <Link
           href="/dashboard"
-          className="inline-flex items-center gap-2 text-blue-600 hover:text-blue-800 mb-6 font-medium"
+          className="inline-flex items-center gap-1.5 py-2 font-semibold text-accent hover:text-accent-hover focus-visible:outline-2 focus-visible:outline-accent"
         >
-          <ArrowLeft className="h-4 w-4" />
-          Back to Dashboard
+          <ArrowLeft aria-hidden="true" className="h-4 w-4" />
+          Today
         </Link>
 
-        {/* Header */}
-        <div className="bg-white border border-gray-200 rounded-lg p-6 sm:p-8 mb-6 shadow-sm">
-          <div className="flex items-start justify-between gap-4 mb-4">
-            <div className="flex-1">
-              <p className="text-sm text-gray-600 mb-2">{day.reading_plans.title}</p>
-              <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">
-                Day {day.day_number}
-              </h1>
-            </div>
-            <div className="flex flex-col sm:flex-row items-end sm:items-center gap-3">
-              <span
-                className={`px-4 py-2 rounded-full font-medium text-sm whitespace-nowrap ${isCompleted
-                  ? 'bg-green-100 text-green-800'
-                  : 'bg-gray-100 text-gray-800'
-                  }`}
-              >
-                {isCompleted ? 'Completed' : 'Not Completed'}
-              </span>
-              <MarkCompleteButton dayId={dayId} isCompleted={isCompleted} />
-            </div>
-          </div>
+        <h1
+          className={`mt-6 font-title font-extrabold tracking-tighter text-balance ${
+            first.length > 14 ? 'text-5xl sm:text-6xl' : 'text-6xl sm:text-8xl'
+          }`}
+        >
+          {first}
+        </h1>
+        {others.length > 0 && <p className="mt-3 text-xl">and {others.join(', ')}</p>}
+        <p className="mt-3 mb-8 text-ink-muted">
+          {date}, {day.reading_plans.title}
+          {isCompleted ? '. You have read this.' : ''}
+        </p>
 
-          <div className="flex items-center gap-4 text-sm text-gray-600">
-            <div className="flex items-center gap-2">
-              <BookOpen className="h-4 w-4" />
-              <span className="font-medium">{day.scripture_reference}</span>
-            </div>
-            {day.date_assigned && (
-              <div className="flex items-center gap-2">
-                <Calendar className="h-4 w-4" />
-                <span>{new Date(day.date_assigned).toLocaleDateString()}</span>
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* Devotional Content */}
         {day.content_markdown && (
-          <div className="bg-white border border-gray-200 rounded-lg p-6 sm:p-8 mb-6 shadow-sm">
-            <h2 className="text-xl font-bold text-gray-900 mb-4">Devotional</h2>
-            <div className="prose prose-sm sm:prose max-w-none">
+          <section aria-labelledby="devotional-title" className="mb-10 rounded-panel bg-page p-6 sm:p-8">
+            <h2 id="devotional-title" className="mb-3 text-2xl font-bold tracking-tight">Devotional</h2>
+            <div className="rich-text">
               <ReactMarkdown>{day.content_markdown}</ReactMarkdown>
             </div>
-          </div>
+          </section>
         )}
 
-        {/* Bible Verse */}
-        <div className="bg-white border border-gray-200 rounded-lg p-6 sm:p-8 mb-6 shadow-sm">
-          <h2 className="text-xl font-bold text-gray-900 mb-4">Scripture</h2>
-          <VerseDisplay
-            reference={day.scripture_reference}
-            translation="KJV"
-            showVersionSelector={true}
-            showViewModeToggle={true}
-            defaultViewMode="verse-by-verse"
-            usePreferredTranslation={true}
-          />
+        <VerseDisplay
+          reference={day.scripture_reference}
+          translation="KJV"
+          showVersionSelector={true}
+          showViewModeToggle={true}
+          defaultViewMode="verse-by-verse"
+          usePreferredTranslation={true}
+        />
+
+        <div className="mt-12 mb-16">
+          <MarkCompleteButton dayId={dayId} isCompleted={isCompleted} />
         </div>
 
-        {/* Comments Section */}
-        <div className="bg-white border border-gray-200 rounded-lg p-6 sm:p-8 shadow-sm">
-          <CommentSection dayId={dayId} userId={user.id} />
-        </div>
-      </div>
+        <CommentSection dayId={dayId} userId={user.id} />
+      </main>
     </div>
   )
 }

@@ -14,14 +14,12 @@ interface DayNavigationProps {
   prevDay: SiblingDay | null
   nextDay: SiblingDay | null
   currentDayNumber: number
-  totalDays: number
 }
 
 export function DayNavigation({
   prevDay,
   nextDay,
   currentDayNumber,
-  totalDays,
 }: DayNavigationProps) {
   const router = useRouter()
 
@@ -60,15 +58,15 @@ export function DayNavigation({
           {prevHref ? (
             <Link
               href={prevHref}
-              className="group flex items-center justify-center w-12 h-12 rounded-full bg-white border border-gray-200 shadow-md hover:shadow-lg hover:bg-gray-50 hover:border-gray-300 transition-all"
+              className="group flex items-center justify-center w-12 h-12 rounded-control bg-page hover:bg-accent-wash focus-visible:outline-2 focus-visible:outline-accent"
               aria-label={`Go to Day ${prevDay!.day_number}`}
               title={`Day ${prevDay!.day_number}`}
             >
-              <ChevronLeft className="h-5 w-5 text-gray-500 group-hover:text-gray-800 transition-colors" />
+              <ChevronLeft aria-hidden="true" className="h-5 w-5 text-ink-muted group-hover:text-ink" />
             </Link>
           ) : (
-            <div className="flex items-center justify-center w-12 h-12 rounded-full bg-white border border-gray-100 opacity-30 cursor-not-allowed">
-              <ChevronLeft className="h-5 w-5 text-gray-400" />
+            <div className="flex items-center justify-center w-12 h-12 rounded-control bg-page opacity-40">
+              <ChevronLeft aria-hidden="true" className="h-5 w-5 text-ink-muted" />
             </div>
           )}
         </div>
@@ -78,15 +76,15 @@ export function DayNavigation({
           {nextHref ? (
             <Link
               href={nextHref}
-              className="group flex items-center justify-center w-12 h-12 rounded-full bg-white border border-gray-200 shadow-md hover:shadow-lg hover:bg-gray-50 hover:border-gray-300 transition-all"
+              className="group flex items-center justify-center w-12 h-12 rounded-control bg-page hover:bg-accent-wash focus-visible:outline-2 focus-visible:outline-accent"
               aria-label={`Go to Day ${nextDay!.day_number}`}
               title={`Day ${nextDay!.day_number}`}
             >
-              <ChevronRight className="h-5 w-5 text-gray-500 group-hover:text-gray-800 transition-colors" />
+              <ChevronRight aria-hidden="true" className="h-5 w-5 text-ink-muted group-hover:text-ink" />
             </Link>
           ) : (
-            <div className="flex items-center justify-center w-12 h-12 rounded-full bg-white border border-gray-100 opacity-30 cursor-not-allowed">
-              <ChevronRight className="h-5 w-5 text-gray-400" />
+            <div className="flex items-center justify-center w-12 h-12 rounded-control bg-page opacity-40">
+              <ChevronRight aria-hidden="true" className="h-5 w-5 text-ink-muted" />
             </div>
           )}
         </div>
@@ -94,57 +92,52 @@ export function DayNavigation({
 
       {/* Mobile/Tablet: Sticky bottom navigation bar */}
       <div className="fixed bottom-0 inset-x-0 xl:hidden z-50">
-        <div className="bg-white/95 backdrop-blur-sm border-t border-gray-200 shadow-[0_-2px_10px_rgba(0,0,0,0.06)]">
-          <div className="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between">
+        <div className="border-t border-rule bg-surface">
+          <div className="max-w-4xl mx-auto px-4 py-2 flex items-center justify-between">
             {/* Previous button */}
             {prevHref ? (
               <Link
                 href={prevHref}
-                className="flex items-center gap-2 px-4 py-2.5 rounded-full bg-gray-100 hover:bg-gray-200 transition-colors"
+                className="flex focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent items-center gap-2 min-h-11 px-4 rounded-control bg-accent-wash hover:bg-rule"
                 aria-label={`Go to Day ${prevDay!.day_number}`}
               >
-                <ChevronLeft className="h-4 w-4 text-gray-700" />
-                <span className="text-sm font-medium text-gray-700 hidden sm:inline">
+                <ChevronLeft aria-hidden="true" className="h-4 w-4 text-ink" />
+                <span className="font-semibold text-ink">
                   Day {prevDay!.day_number}
                 </span>
               </Link>
             ) : (
-              <div className="flex items-center gap-2 px-4 py-2.5 rounded-full bg-gray-50 opacity-40 cursor-not-allowed">
-                <ChevronLeft className="h-4 w-4 text-gray-400" />
-                <span className="text-sm font-medium text-gray-400 hidden sm:inline">
-                  Prev
+              <div className="flex items-center gap-2 min-h-11 px-4 rounded-control bg-page opacity-40">
+                <ChevronLeft aria-hidden="true" className="h-4 w-4 text-ink-muted" />
+                <span className="font-semibold text-ink-muted">
+                  First day
                 </span>
               </div>
             )}
 
             {/* Center: Day indicator */}
             <div className="flex flex-col items-center">
-              <span className="text-sm font-semibold text-gray-900">
-                Day {currentDayNumber}
-              </span>
-              <span className="text-xs text-gray-500">
-                of {totalDays}
-              </span>
+              <span className="hidden font-semibold text-ink sm:inline">Day {currentDayNumber}</span>
             </div>
 
             {/* Next button */}
             {nextHref ? (
               <Link
                 href={nextHref}
-                className="flex items-center gap-2 px-4 py-2.5 rounded-full bg-blue-600 hover:bg-blue-700 transition-colors"
+                className="flex focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent items-center gap-2 min-h-11 px-4 rounded-control bg-accent hover:bg-accent-hover"
                 aria-label={`Go to Day ${nextDay!.day_number}`}
               >
-                <span className="text-sm font-medium text-white hidden sm:inline">
+                <span className="font-semibold text-white">
                   Day {nextDay!.day_number}
                 </span>
-                <ChevronRight className="h-4 w-4 text-white" />
+                <ChevronRight aria-hidden="true" className="h-4 w-4 text-white" />
               </Link>
             ) : (
-              <div className="flex items-center gap-2 px-4 py-2.5 rounded-full bg-gray-50 opacity-40 cursor-not-allowed">
-                <span className="text-sm font-medium text-gray-400 hidden sm:inline">
-                  Next
+              <div className="flex items-center gap-2 min-h-11 px-4 rounded-control bg-page opacity-40">
+                <span className="font-semibold text-ink-muted">
+                  Last day
                 </span>
-                <ChevronRight className="h-4 w-4 text-gray-400" />
+                <ChevronRight aria-hidden="true" className="h-4 w-4 text-ink-muted" />
               </div>
             )}
           </div>

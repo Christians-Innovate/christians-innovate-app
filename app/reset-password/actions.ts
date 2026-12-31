@@ -1,26 +1,26 @@
 'use server'
 
 import { redirect } from 'next/navigation'
+import { isStrongPassword } from '@/utils/password-rules'
 import { createClient } from '@/utils/supabase/server'
 
-const PASSWORD_RULES = /^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[!@#$%^&*(),.?":{}|<>]).{8,}$/
+export async function resetPassword(formData: FormData): Promise<{ error: string }> {
+  const password = String(formData.get('password') ?? '')
 
-export async function resetPassword(formData: FormData): Promise<{ error: string } | never> {
-  const password = formData.get('password') as string
-  const confirmPassword = formData.get('confirm_password') as string
-
-  if (password !== confirmPassword) {
-    return { error: 'Passwords do not match.' }
+  if (password !== formData.get('confirm_password')) {
+    return { error: 'The two passwords do not match.' }
   }
-
-  if (!PASSWORD_RULES.test(password)) {
-    return { error: 'Password must be at least 8 characters and contain uppercase, lowercase, a number, and a special character.' }
+  if (!isStrongPassword(password)) {
+    return { error: 'The password does not meet every requirement yet.' }
   }
 
   const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) {
+    return { error: 'This link has expired. Ask for a new one to continue.' }
+  }
 
   const { error } = await supabase.auth.updateUser({ password })
-
   if (error) {
     return { error: error.message }
   }
@@ -28,5 +28,5 @@ export async function resetPassword(formData: FormData): Promise<{ error: string
   // Sign out so the user logs in fresh with their new password
   await supabase.auth.signOut()
 
-  redirect('/login?message=' + encodeURIComponent('Password updated successfully. Please log in with your new password.'))
+  redirect('/login?message=' + encodeURIComponent('Password updated. Log in with your new password.'))
 }

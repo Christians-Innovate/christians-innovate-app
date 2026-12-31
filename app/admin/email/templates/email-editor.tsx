@@ -1,9 +1,14 @@
 'use client'
 
-import { useState, useEffect, useRef, useCallback } from 'react'
-import { Code2, Eye, LayoutGrid, AlertTriangle } from 'lucide-react'
-import { BlockEditor } from './block-editor'
+import { useState } from 'react'
+import Button from '@/components/Button/Button'
+import EmailPreview from '@/components/EmailPreview/EmailPreview'
+import SegmentedControl from '@/components/SegmentedControl/SegmentedControl'
+import TextField from '@/components/TextField/TextField'
 import { decomposeEmail } from '@/utils/email/compose'
+import { BlockEditor } from './block-editor'
+import { insertAtCursor } from './insert-at-cursor'
+import { VariablePicker } from './variable-picker'
 
 type EditorMode = 'blocks' | 'html' | 'preview'
 
@@ -12,152 +17,99 @@ interface EmailEditorProps {
   onChange: (html: string) => void
 }
 
+/** The block builder can only open emails it made itself. */
+const isMadeOfBlocks = (html: string) => !html.trim() || decomposeEmail(html) !== null
+
 export function EmailEditor({ content, onChange }: EmailEditorProps) {
-  const [mode, setMode] = useState<EditorMode>('blocks')
-  const [rawHtml, setRawHtml] = useState(content)
-  const [showHtmlWarning, setShowHtmlWarning] = useState(false)
-  const iframeRef = useRef<HTMLIFrameElement>(null)
+  const [mode, setMode] = useState<EditorMode>(() => (isMadeOfBlocks(content) ? 'blocks' : 'html'))
+  // Blocks are stored beside the HTML, so they don't see changes made to the HTML by hand
+  const [isEditedByHand, setIsEditedByHand] = useState(false)
+  const [isWarning, setIsWarning] = useState(false)
 
-  // Sync when parent updates content (e.g. switching templates)
-  useEffect(() => {
-    setRawHtml(content)
-  }, [content])
-
-  // Auto-resize iframe to fit its content
-  useEffect(() => {
-    if (mode !== 'preview' || !iframeRef.current) return
-    const iframe = iframeRef.current
-    const resize = () => {
-      try {
-        const body = iframe.contentDocument?.body
-        if (body) {
-          iframe.style.height = body.scrollHeight + 'px'
-        }
-      } catch {
-        // cross-origin guard (shouldn't happen with srcDoc)
-      }
-    }
-    iframe.addEventListener('load', resize)
-    return () => iframe.removeEventListener('load', resize)
-  }, [mode, rawHtml])
-
-  const handleChange = useCallback(
-    (value: string) => {
-      setRawHtml(value)
-      onChange(value)
-    },
-    [onChange],
-  )
-
-  /** Switch to a new tab, with safety checks */
   const switchMode = (next: EditorMode) => {
-    // If switching from HTML → Blocks, check if we can decompose
-    if (mode === 'html' && next === 'blocks') {
-      const blocks = decomposeEmail(rawHtml)
-      if (!blocks && rawHtml.trim().length > 0) {
-        // Raw HTML that wasn't composed from blocks — warn user
-        setShowHtmlWarning(true)
-        return
-      }
-    }
-    setMode(next)
+    const wouldLoseHtml = next === 'blocks' && content.trim() !== '' && (isEditedByHand || !isMadeOfBlocks(content))
+    setIsWarning(wouldLoseHtml)
+    if (!wouldLoseHtml) setMode(next)
   }
 
-  const confirmSwitchToBlocks = () => {
-    setShowHtmlWarning(false)
-    setMode('blocks')
-  }
-
-  const tabHint: Record<EditorMode, string> = {
-    blocks: 'Drag-and-drop block builder — compose emails visually',
-    html: 'Write HTML with inline styles — this is what gets sent',
-    preview: 'Exact render of what recipients will see',
+  const changeHtml = (html: string) => {
+    setIsEditedByHand(true)
+    onChange(html)
   }
 
   return (
-    <div className="border border-gray-200 rounded-lg overflow-hidden">
-      {/* Tab bar */}
-      <div className="bg-gray-100 border-b border-gray-200 p-2 flex items-center gap-2">
-        {([
-          { id: 'blocks' as const, icon: LayoutGrid, label: 'Blocks' },
-          { id: 'html' as const, icon: Code2, label: 'HTML' },
-          { id: 'preview' as const, icon: Eye, label: 'Preview' },
-        ]).map((tab) => (
-          <button
-            key={tab.id}
-            type="button"
-            onClick={() => switchMode(tab.id)}
-            className={`px-3 py-1.5 text-xs font-medium rounded transition flex items-center gap-1.5 ${mode === tab.id
-              ? 'bg-blue-600 text-white'
-              : 'bg-white text-gray-700 hover:bg-gray-50'
-              }`}
-          >
-            <tab.icon className="w-3.5 h-3.5" />
-            {tab.label}
-          </button>
-        ))}
-        <span className="text-xs text-gray-500 ml-2">{tabHint[mode]}</span>
+    <div className="overflow-hidden rounded-control border border-rule-strong">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-rule p-2">
+        <SegmentedControl
+          label="How to edit"
+          value={mode}
+          onChange={switchMode}
+          options={[
+            { value: 'blocks', label: 'Blocks' },
+            { value: 'html', label: 'HTML' },
+            { value: 'preview', label: 'Preview' },
+          ]}
+        />
+        {mode === 'blocks' && <VariablePicker label="Copy a detail" />}
+        {mode === 'html' && (
+          <VariablePicker onInsert={(variable) => changeHtml(insertAtCursor('email-html', content, variable))} />
+        )}
       </div>
 
-      {/* Warning dialog: switching from HTML to Blocks with non-block HTML */}
-      {showHtmlWarning && (
-        <div className="bg-amber-50 border-b border-amber-200 p-4 flex items-start gap-3">
-          <AlertTriangle className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
-          <div className="flex-1">
-            <p className="text-sm font-medium text-amber-800">
-              This HTML wasn&apos;t created with the block builder
-            </p>
-            <p className="text-xs text-amber-700 mt-1">
-              Switching to Blocks mode will start a fresh canvas. Your current
-              HTML is preserved in the HTML tab.
-            </p>
-            <div className="flex gap-2 mt-3">
-              <button
-                type="button"
-                onClick={confirmSwitchToBlocks}
-                className="px-3 py-1.5 text-xs font-medium bg-amber-600 text-white rounded hover:bg-amber-700 transition"
-              >
-                Switch to Blocks anyway
-              </button>
-              <button
-                type="button"
-                onClick={() => setShowHtmlWarning(false)}
-                className="px-3 py-1.5 text-xs font-medium bg-white text-gray-700 rounded border border-gray-300 hover:bg-gray-50 transition"
-              >
-                Stay in HTML
-              </button>
-            </div>
+      {isWarning && (
+        <div role="alert" className="space-y-3 border-b border-rule bg-caution-wash p-4">
+          <p>
+            <strong>Blocks can&apos;t read HTML written by hand.</strong> If you go to blocks, your HTML is replaced as
+            soon as you change something there.
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <Button variant="secondary" onClick={() => setIsWarning(false)}>
+              Keep my HTML
+            </Button>
+            <Button
+              variant="quiet"
+              onClick={() => {
+                setIsWarning(false)
+                setMode('blocks')
+              }}
+            >
+              Go to blocks
+            </Button>
           </div>
         </div>
       )}
 
-      {/* Editor panes */}
       {mode === 'blocks' && (
-        <BlockEditor initialContent={rawHtml} onChange={handleChange} />
-      )}
-
-      {mode === 'html' && (
-        <textarea
-          value={rawHtml}
-          onChange={(e) => handleChange(e.target.value)}
-          className="w-full min-h-[400px] p-4 font-mono text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 resize-y bg-white"
-          placeholder="Enter HTML with inline styles..."
-          spellCheck={false}
+        <BlockEditor
+          initialContent={content}
+          onChange={(html) => {
+            setIsEditedByHand(false)
+            onChange(html)
+          }}
         />
       )}
-
+      {mode === 'html' && (
+        <div className="p-2 sm:p-4">
+          <TextField
+            id="email-html"
+            label="Email HTML"
+            labelHidden
+            multiline
+            rows={16}
+            value={content}
+            onChange={(e) => changeHtml(e.target.value)}
+            spellCheck={false}
+            autoCapitalize="none"
+          />
+        </div>
+      )}
       {mode === 'preview' && (
-        <div className="bg-gray-50 p-4">
-          <div className="bg-white rounded border border-gray-200 overflow-hidden">
-            <iframe
-              ref={iframeRef}
-              srcDoc={rawHtml}
-              title="Email preview"
-              sandbox="allow-same-origin"
-              className="w-full min-h-[400px] block"
-              style={{ border: 'none' }}
-            />
-          </div>
+        <div className="p-2 sm:p-4">
+          {content ? (
+            <EmailPreview html={content} title="Email preview" />
+          ) : (
+            <p className="p-2 text-ink-muted">Nothing to show yet.</p>
+          )}
         </div>
       )}
     </div>

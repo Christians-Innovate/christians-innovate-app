@@ -1,9 +1,11 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { UserPlus, Check, X, Loader2 } from 'lucide-react'
 import { approveJoinRequest, rejectJoinRequest } from '@/app/accountability/actions'
+import Avatar from '@/components/Avatar/Avatar'
+import Button from '@/components/Button/Button'
+import { showToast } from '@/components/toast'
 
 export interface JoinRequest {
   id: string
@@ -24,93 +26,68 @@ interface PendingJoinRequestsProps {
 export function PendingJoinRequests({ requests: initialRequests, groupName }: PendingJoinRequestsProps) {
   const router = useRouter()
   const [requests, setRequests] = useState(initialRequests)
-  const [loadingId, setLoadingId] = useState<string | null>(null)
-  const [toast, setToast] = useState<{ text: string; type: 'success' | 'error' } | null>(null)
+  const [pending, setPending] = useState<{ id: string; choice: 'approve' | 'decline' } | null>(null)
 
-  const showToast = (text: string, type: 'success' | 'error') => {
-    setToast({ text, type })
-    setTimeout(() => setToast(null), 3000)
-  }
+  useEffect(() => {
+    setRequests(initialRequests)
+  }, [initialRequests])
 
-  const handleApprove = async (requestId: string, name: string) => {
-    setLoadingId(requestId)
-    const result = await approveJoinRequest(requestId)
-    if (result.error) {
-      showToast(result.error, 'error')
-    } else {
-      setRequests(prev => prev.filter(r => r.id !== requestId))
-      showToast(`${name} has been added to ${groupName}!`, 'success')
-      router.refresh()
+  const answer = async (id: string, name: string, choice: 'approve' | 'decline') => {
+    setPending({ id, choice })
+    try {
+      const result = await (choice === 'approve' ? approveJoinRequest : rejectJoinRequest)(id)
+      if (result.error) {
+        showToast(result.error, 'error')
+      } else {
+        setRequests((prev) => prev.filter((request) => request.id !== id))
+        showToast(choice === 'approve' ? `${name} joined ${groupName}` : 'Request declined', 'success')
+        router.refresh()
+      }
+    } catch {
+      showToast('That did not go through. Please try again.', 'error')
+    } finally {
+      setPending(null)
     }
-    setLoadingId(null)
-  }
-
-  const handleReject = async (requestId: string) => {
-    setLoadingId(requestId)
-    const result = await rejectJoinRequest(requestId)
-    if (result.error) {
-      showToast(result.error, 'error')
-    } else {
-      setRequests(prev => prev.filter(r => r.id !== requestId))
-      showToast('Request declined', 'success')
-    }
-    setLoadingId(null)
   }
 
   if (requests.length === 0) return null
 
   return (
-    <>
-      <div className="bg-white border border-amber-200 rounded-xl p-5 shadow-sm">
-        <h3 className="text-sm font-semibold text-gray-900 mb-3 flex items-center gap-2">
-          <UserPlus className="h-4 w-4 text-amber-600" />
-          Join Requests
-          <span className="ml-auto px-2 py-0.5 bg-amber-100 text-amber-700 text-xs font-bold rounded-full">{requests.length}</span>
-        </h3>
-        <div className="space-y-3">
-          {requests.map(req => (
-            <div key={req.id} className="flex items-center justify-between gap-3">
-              <div className="flex items-center gap-2 min-w-0">
-                {req.requester.avatar_url ? (
-                  <img src={req.requester.avatar_url} alt="" className="w-8 h-8 rounded-full object-cover flex-shrink-0" />
-                ) : (
-                  <div className="w-8 h-8 rounded-full bg-blue-500 flex items-center justify-center text-white text-xs font-semibold flex-shrink-0">
-                    {(req.requester.full_name || '?').charAt(0).toUpperCase()}
-                  </div>
-                )}
+    <section aria-label={`Requests to join ${groupName}`} className="rounded-panel bg-surface p-5 sm:p-8">
+      <h2 className="text-2xl font-bold tracking-tight break-words">
+        {requests.length} {requests.length === 1 ? 'person wants' : 'people want'} to join {groupName}
+      </h2>
+      <ul className="mt-2 divide-y divide-rule">
+        {requests.map((request) => {
+          const name = request.requester.full_name || 'Unknown member'
+          return (
+            <li key={request.id} className="flex flex-col gap-3 py-4 last:pb-0 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex min-w-0 items-center gap-3">
+                <Avatar name={name} src={request.requester.avatar_url} size={44} />
                 <div className="min-w-0">
-                  <p className="text-sm font-medium text-gray-900 truncate">{req.requester.full_name || 'Unknown'}</p>
-                  {req.message && <p className="text-xs text-gray-500 truncate">{req.message}</p>}
+                  <p className="font-semibold break-words">{name}</p>
+                  {request.message && <p className="break-words text-ink-muted">{request.message}</p>}
                 </div>
               </div>
-              <div className="flex gap-2 flex-shrink-0">
-                <button
-                  onClick={() => handleApprove(req.id, req.requester.full_name || 'This person')}
-                  disabled={loadingId === req.id}
-                  className="flex items-center gap-1 px-3 py-1.5 bg-green-600 text-white rounded-lg text-xs font-medium hover:bg-green-700 transition disabled:opacity-50"
-                >
-                  {loadingId === req.id ? <Loader2 className="h-3 w-3 animate-spin" /> : <Check className="h-3 w-3" />}
-                  Approve
-                </button>
-                <button
-                  onClick={() => handleReject(req.id)}
-                  disabled={loadingId === req.id}
-                  className="flex items-center gap-1 px-3 py-1.5 bg-white border border-gray-300 text-gray-700 rounded-lg text-xs font-medium hover:bg-gray-50 transition disabled:opacity-50"
-                >
-                  <X className="h-3 w-3" />
-                  Decline
-                </button>
+              <div className="flex shrink-0 gap-2">
+                {(['approve', 'decline'] as const).map((choice) => (
+                  <Button
+                    key={choice}
+                    variant={choice === 'approve' ? 'primary' : 'secondary'}
+                    className="flex-1 sm:flex-none"
+                    aria-label={`${choice === 'approve' ? 'Approve' : 'Decline'} ${name}`}
+                    disabled={pending !== null}
+                    pendingLabel={pending?.id === request.id && pending.choice === choice && 'Saving…'}
+                    onClick={() => answer(request.id, name, choice)}
+                  >
+                    {choice === 'approve' ? 'Approve' : 'Decline'}
+                  </Button>
+                ))}
               </div>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {toast && (
-        <div className={`fixed bottom-6 right-6 z-50 px-4 py-3 rounded-xl shadow-lg text-sm font-medium text-white ${toast.type === 'success' ? 'bg-green-600' : 'bg-red-600'}`}>
-          {toast.text}
-        </div>
-      )}
-    </>
+            </li>
+          )
+        })}
+      </ul>
+    </section>
   )
 }

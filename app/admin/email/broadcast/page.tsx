@@ -1,8 +1,7 @@
 import { createClient } from '@/utils/supabase/server'
 import { redirect } from 'next/navigation'
+import { AdminHeader } from '../../admin-header'
 import { BroadcastForm } from './broadcast-form'
-import Link from 'next/link'
-import { ChevronLeft } from 'lucide-react'
 
 export default async function BroadcastPage() {
   const supabase = await createClient()
@@ -41,23 +40,12 @@ export default async function BroadcastPage() {
     .order('email_address')
 
   return (
-    <div className="max-w-4xl mx-auto px-4 py-8">
-      {/* Breadcrumb */}
-      <Link
-        href="/admin/email"
-        className="inline-flex items-center gap-2 text-sm text-gray-600 hover:text-blue-600 transition mb-4"
-      >
-        <ChevronLeft className="w-4 h-4" />
-        Back to Email Dashboard
-      </Link>
-
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold text-gray-900">Send Broadcast Email</h1>
-        <p className="mt-2 text-gray-600">
-          Send an email to members using a template or compose a custom message
-        </p>
-      </div>
-
+    <div className="space-y-6">
+      <AdminHeader
+        back={{ href: '/admin/email', label: 'Email' }}
+        title="Send a broadcast"
+        intro="Email many members at once, from a template or in your own words."
+      />
       <BroadcastForm templates={templates || []} senderAddresses={senderAddresses || []} />
     </div>
   )

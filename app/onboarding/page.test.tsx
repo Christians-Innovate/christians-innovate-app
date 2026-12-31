@@ -209,7 +209,7 @@ describe('OnboardingPage Orchestrator', () => {
     expect(mockSubmit).toHaveBeenCalled();
   });
 
-  it('handles loading state by disabling buttons and showing spinner', () => {
+  it('handles loading state by disabling the button and saying so', () => {
     mockedUseOnboarding.mockReturnValue({
       ...baseMock,
       currentStep: 1,
@@ -218,9 +218,7 @@ describe('OnboardingPage Orchestrator', () => {
     
     render(<OnboardingPage />);
     
-    const nextBtn = screen.getByRole('button', { name: /next/i });
-    expect(nextBtn).toBeDisabled();
-    expect(nextBtn.querySelector('.animate-spin')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Saving' })).toBeDisabled();
   });
 
   it('displays error messages with role="alert" (A11y Pillar)', () => {

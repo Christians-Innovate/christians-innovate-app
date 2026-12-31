@@ -12,6 +12,60 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+---
+
+## [0.7.0] - Unreleased
+
+### Victor Crispin — [@vcjr](https://github.com/vcjr)
+
+**App Redesign, Phone First** — [PR #65](https://github.com/Christians-Innovate/christians-innovate-app/pull/65)
+
+Every screen now shares one look and is built for phones first, from the daily reading to messages, accountability, settings and all of admin.
+
+- Colors, type and corner sizes come from the tokens in `app/tokens.css`. Red text is kept for the words of Christ
+- Dialogs rise from the bottom edge on phones, controls are at least 44px, fields don't zoom, and nothing scrolls sideways at 320px
+- Shared parts for buttons, fields, dialogs, messages, posts, reading rows and email previews replace one-off versions
+- Navigation keeps its sub-menus, and phones list the same links directly
+
+**Storybook Design System** — [PR #65](https://github.com/Christians-Innovate/christians-innovate-app/pull/65)
+
+A catalogue of the app's screens and reusable components, for designing and checking changes without a database.
+
+- Run `npm run storybook` and open port 6007
+- The Map section shows which screens use which components, read from the code itself
+
+**Bug Fixes** — [PR #65](https://github.com/Christians-Innovate/christians-innovate-app/pull/65)
+
+- Password reset links open the change password screen, and reset and unsubscribe links work in any browser
+- Profile photos no longer stretch to the height of a post
+- Saving an email template that wasn't made with blocks no longer erases it
+- Editing a scheduled email keeps midnight and Sunday
+- The new meeting form no longer sticks on "Creating…", and attendee lists update straight away
+- Forms keep what you typed when saving fails
+
+**Security** — [PR #65](https://github.com/Christians-Innovate/christians-innovate-app/pull/65)
+
+- Incoming and logged emails are shown in a sandboxed frame, so their HTML can't run code in the admin pages
+
+---
+
+### Summary
+
+| Category          | Details                                                                                      |
+| ----------------- | -------------------------------------------------------------------------------------------- |
+| **New features**  | Phone-first redesign of every screen, Storybook catalogue with a component map               |
+| **Bug fixes**     | Password reset, stretched photos, template data loss, scheduled emails, meeting forms        |
+| **Security**      | Sandboxed email previews                                                                     |
+| **Accessibility** | Larger touch targets, labelled fields, focus handling in dialogs, statuses written in words  |
+| **Tests**         | Guards for pages that can't be reached and for the design rules                              |
+| **Migrations**    | None                                                                                         |
+
+---
+
+## [0.6.0] - 2026-12-30
+
+All merged pull requests are listed in the [GitHub release](https://github.com/Christians-Innovate/christians-innovate-app/releases/tag/0.6.0).
+
 ### Victor Crispin — [@vcjr](https://github.com/vcjr)
 
 **Feedback Widget with Screenshot Upload** — CI-35
@@ -577,7 +631,9 @@ Added automated TypeScript type-checking to the CI workflow, catching type error
 
 ---
 
-[Unreleased]: https://github.com/vcjr/christians-innovate-app/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/Christians-Innovate/christians-innovate-app/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/Christians-Innovate/christians-innovate-app/compare/0.6.0...v0.7.0
+[0.6.0]: https://github.com/Christians-Innovate/christians-innovate-app/compare/v0.5.0...0.6.0
 [0.5.0]: https://github.com/vcjr/christians-innovate-app/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/vcjr/christians-innovate-app/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/vcjr/christians-innovate-app/compare/v0.2.0...v0.3.0

@@ -17,9 +17,15 @@ export async function GET(request: NextRequest) {
   if (code) {
     const { error } = await supabase.auth.exchangeCodeForSession(code)
     if (error) {
-      return NextResponse.redirect(
-        new URL('/login?message=' + encodeURIComponent('This link has expired or is invalid. Please request a new one.'), request.url)
-      )
+      if (type === 'recovery') {
+        return NextResponse.redirect(new URL('/reset-password?link=expired', request.url))
+      }
+      // Supabase only sends a code once the address is confirmed. The code itself fails when the
+      // link opens in a different browser from the one that asked for it.
+      const message = type === 'signup' || type === 'invite' || type === 'email_change'
+        ? 'Your email address is confirmed. Please log in to continue.'
+        : 'This link has expired or is invalid. Please request a new one.'
+      return NextResponse.redirect(new URL('/login?message=' + encodeURIComponent(message), request.url))
     }
     // type is embedded in the redirectTo URL (e.g. ?type=recovery&code=xxx)
     if (type === 'recovery') {
@@ -27,7 +33,7 @@ export async function GET(request: NextRequest) {
     }
     if (type === 'email_change') {
       return NextResponse.redirect(
-        new URL('/settings?message=' + encodeURIComponent('Email address updated successfully.'), request.url)
+        new URL('/settings?notice=email-updated', request.url)
       )
     }
     if (type === 'signup' || type === 'invite') {
@@ -40,18 +46,26 @@ export async function GET(request: NextRequest) {
     return NextResponse.redirect(new URL(next, request.url))
   }
 
+  // Without a code or token, a reset link has expired or was already used
+  if (type === 'recovery' && !token_hash) {
+    return NextResponse.redirect(new URL('/reset-password?link=expired', request.url))
+  }
+
   // Token hash flow (non-PKCE)
   if (!token_hash || !type) {
     return NextResponse.redirect(
-      new URL('/login?message=' + encodeURIComponent('Invalid confirmation link. Please try again.'), request.url)
+      new URL('/login?error=' + encodeURIComponent('Invalid confirmation link. Please try again.'), request.url)
     )
   }
 
   const { error } = await supabase.auth.verifyOtp({ type, token_hash })
 
   if (error) {
+    if (type === 'recovery') {
+      return NextResponse.redirect(new URL('/reset-password?link=expired', request.url))
+    }
     return NextResponse.redirect(
-      new URL('/login?message=' + encodeURIComponent('This link has expired or is invalid. Please request a new one.'), request.url)
+      new URL('/login?error=' + encodeURIComponent('This link has expired or is invalid. Please request a new one.'), request.url)
     )
   }
 
@@ -63,7 +77,7 @@ export async function GET(request: NextRequest) {
   // Email change confirmed — send to settings
   if (type === 'email_change') {
     return NextResponse.redirect(
-      new URL('/settings?message=' + encodeURIComponent('Email address updated successfully.'), request.url)
+      new URL('/settings?notice=email-updated', request.url)
     )
   }
 

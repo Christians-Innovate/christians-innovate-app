@@ -32,6 +32,18 @@ export async function createClient() {
   )
 }
 
+/**
+ * Client for asking Supabase to email a link that must work in any browser. The usual client's links
+ * only work in the browser that asked for them, which fails when a phone's mail app opens its own.
+ */
+export function createEmailLinkClient() {
+  return createSupabaseClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    { auth: { flowType: 'implicit', autoRefreshToken: false, persistSession: false, detectSessionInUrl: false } }
+  )
+}
+
 // Service role client for server-side operations that need to bypass RLS
 // Use with caution - only for trusted server-side operations like webhooks
 export function createServiceClient() {

@@ -1,4 +1,6 @@
 import { createClient } from '@/utils/supabase/server'
+import Message from '@/components/Message/Message'
+import { AdminHeader } from '../admin-header'
 import { CreatePlanForm } from './create-plan-form'
 import { PlanList } from './plan-list'
 
@@ -12,17 +14,14 @@ export default async function PlansPage() {
 
   if (error) {
     return (
-      <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded">
-        Error loading plans: {error.message}
-      </div>
+      <Message>We couldn&apos;t load the plans. {error.message}</Message>
     )
   }
 
   return (
-    <div className="space-y-6 sm:space-y-8">
-      <div>
-        <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-2">Reading Plans</h2>
-        <p className="text-sm sm:text-base text-gray-600">Manage your reading plans and daily content</p>
+    <div className="space-y-2 sm:space-y-4">
+      <div className="pb-2">
+        <AdminHeader title="Reading plans" intro="Create a plan, then add what to read each day." />
       </div>
 
       <CreatePlanForm />

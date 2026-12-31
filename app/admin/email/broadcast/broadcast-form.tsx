@@ -1,439 +1,226 @@
 'use client'
 
-import { useState, useEffect } from 'react'
-import { useFormStatus } from 'react-dom'
-import { Loader2, Send, Users, Mail, FlaskConical } from 'lucide-react'
-import type { EmailTemplate } from '@/utils/email/types'
+import { useEffect, useState, type FormEvent } from 'react'
+import Button from '@/components/Button/Button'
+import EmailPreview from '@/components/EmailPreview/EmailPreview'
+import Message from '@/components/Message/Message'
+import SelectField from '@/components/SelectField/SelectField'
+import TextField from '@/components/TextField/TextField'
+import { composeEmail } from '@/utils/email/compose'
 import type { SenderAddress } from '@/utils/email/scheduled-jobs'
-import { sendBroadcast, getRecipientCount, sendTestEmail } from './actions'
+import type { EmailTemplate } from '@/utils/email/types'
+import { useSaveForm } from '../../use-save-form'
 import { EmailEditor } from '../templates/email-editor'
+import { insertAtCursor } from '../templates/insert-at-cursor'
 import { VariablePicker } from '../templates/variable-picker'
+import { getRecipientCount, sendBroadcast, sendTestEmail } from './actions'
+
+const AUDIENCES = [
+  { value: 'email_enabled', label: 'Members with email turned on', description: 'Recommended' },
+  { value: 'all', label: 'Every member', description: 'Even those who turned email off' },
+  { value: 'ci_updates', label: 'CI updates', description: 'Members who asked for community news' },
+  { value: 'bible_year', label: 'Bible in a year', description: 'Members who asked about reading plans' },
+  { value: 'skill_share', label: 'Skill share', description: 'Members who asked about sharing skills and workshops' },
+]
 
 interface BroadcastFormProps {
   templates: EmailTemplate[]
   senderAddresses: SenderAddress[]
 }
 
-function SubmitButton({ recipientCount }: { recipientCount: number }) {
-  const { pending } = useFormStatus()
-
-  return (
-    <button
-      type="submit"
-      disabled={pending || recipientCount === 0}
-      className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 text-lg font-medium"
-    >
-      {pending ? (
-        <>
-          <Loader2 className="w-5 h-5 animate-spin" />
-          Sending...
-        </>
-      ) : (
-        <>
-          <Send className="w-5 h-5" />
-          Send to {recipientCount} {recipientCount === 1 ? 'Member' : 'Members'}
-        </>
-      )}
-    </button>
-  )
-}
+const members = (count: number) => `${count} ${count === 1 ? 'member' : 'members'}`
 
 export function BroadcastForm({ templates, senderAddresses }: BroadcastFormProps) {
-  const defaultFrom =
-    senderAddresses.find((s) => s.purpose === 'noreply')?.email_address ||
-    senderAddresses[0]?.email_address ||
-    'noreply@christiansinnovate.com'
-  const [selectedFrom, setSelectedFrom] = useState(defaultFrom)
-  const [recipientFilter, setRecipientFilter] = useState('email_enabled')
-  const [selectedTemplate, setSelectedTemplate] = useState<string>('custom')
-  const [customSubject, setCustomSubject] = useState('')
-  const [customBody, setCustomBody] = useState('<p>Hello {{user.name}},</p><p></p>')
-  const [recipientCount, setRecipientCount] = useState(0)
-  const [error, setError] = useState<string | null>(null)
-  const [success, setSuccess] = useState<{
-    sent: number
-    failed: number
-    total: number
-    warning?: string
-  } | null>(null)
+  const [from, setFrom] = useState(
+    (senderAddresses.find((s) => s.purpose === 'noreply') ?? senderAddresses[0])?.email_address ||
+      'noreply@christiansinnovate.com',
+  )
+  const [audience, setAudience] = useState('email_enabled')
+  const [recipientCount, setRecipientCount] = useState<number | null>(null)
+  const [countFailed, setCountFailed] = useState(false)
+  const [templateKey, setTemplateKey] = useState('custom')
+  const [subject, setSubject] = useState('')
+  const [body, setBody] = useState(() => composeEmail([{ type: 'hero', heading: 'Hello {{user.name}}', body: '' }]))
+  const [sent, setSent] = useState<{ sent: number; failed: number; warning?: string } | null>(null)
   const [testEmail, setTestEmail] = useState('')
-  const [testSending, setTestSending] = useState(false)
+  const [isTesting, setIsTesting] = useState(false)
   const [testResult, setTestResult] = useState<{ success?: boolean; error?: string } | null>(null)
+  const template = templates.find((t) => t.template_key === templateKey)
 
-  // Fetch recipient count when filter changes
   useEffect(() => {
-    async function fetchCount() {
-      const result = await getRecipientCount(recipientFilter)
-      if (result.count !== undefined) {
-        setRecipientCount(result.count)
-      }
-    }
-    fetchCount()
-  }, [recipientFilter])
-
-  async function handleTestSend() {
-    setTestResult(null)
-    setTestSending(true)
-    const fd = new FormData()
-    fd.set('test_email', testEmail)
-    fd.set('template_id', selectedTemplate)
-    fd.set('from_email', selectedFrom)
-    if (customSubject) fd.set('custom_subject', customSubject)
-    if (selectedTemplate === 'custom') fd.set('custom_body', customBody)
-    const result = await sendTestEmail(fd)
-    setTestResult(result ?? { error: 'Unknown error' })
-    setTestSending(false)
-  }
-
-  async function handleSubmit(formData: FormData) {
-    setError(null)
-    setSuccess(null)
-
-    // Add custom body to form data if using custom template
-    if (selectedTemplate === 'custom') {
-      formData.set('custom_body', customBody)
-    }
-
-    const result = await sendBroadcast(formData)
-
-    if (result?.error) {
-      setError(result.error)
-    } else if (result && 'success' in result && result.success) {
-      setSuccess({
-        sent: result.sent || 0,
-        failed: result.failed || 0,
-        total: result.total || 0,
-        warning: result.warning,
+    // A slow answer for an earlier choice must not replace the count for this one
+    let isCurrent = true
+    getRecipientCount(audience)
+      .then(({ count }) => {
+        if (!isCurrent) return
+        setRecipientCount(count ?? null)
+        setCountFailed(count === undefined)
       })
+      .catch(() => {
+        if (isCurrent) setCountFailed(true)
+      })
+    return () => {
+      isCurrent = false
     }
+  }, [audience])
+
+  const addContent = (data: FormData) => {
+    data.set('template_id', templateKey)
+    data.set('from_email', from)
+    if (subject) data.set('custom_subject', subject)
+    if (templateKey === 'custom') data.set('custom_body', body)
+    return data
   }
 
-  const selectedTemplateData = templates.find(
-    (t) => t.template_key === selectedTemplate
+  const { error, isSaving, handleSubmit } = useSaveForm(
+    async (data) => {
+      if (templateKey === 'custom' && !body.trim()) return { error: 'Add something to the email before sending.' }
+      const result = await sendBroadcast(addContent(data))
+      if ('success' in result && result.success) {
+        setSent({ sent: result.sent || 0, failed: result.failed || 0, warning: result.warning })
+      }
+      return { error: result.error }
+    },
+    () => {},
   )
 
+  const confirmAndSend = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    if (!recipientCount) return
+    setSent(null)
+    if (confirm(`Send this email to ${members(recipientCount)} now? You can't take it back.`)) handleSubmit(event)
+  }
+
+  const handleTestSend = async () => {
+    setTestResult(null)
+    setIsTesting(true)
+    const data = addContent(new FormData())
+    data.set('test_email', testEmail)
+    try {
+      setTestResult(await sendTestEmail(data))
+    } catch {
+      setTestResult({ error: "The test wasn't sent. Please try again." })
+    }
+    setIsTesting(false)
+  }
+
   return (
-    <form action={handleSubmit} className="space-y-8">
-      {error && (
-        <div className="p-4 bg-red-50 border border-red-200 rounded-lg text-red-800">
-          {error}
+    <form onSubmit={confirmAndSend} className="space-y-2 sm:space-y-4">
+      <section className="rounded-panel bg-surface p-5 sm:p-8">
+        <h2 id="audience" className="mb-4 text-2xl font-bold tracking-tight">
+          Who gets it
+        </h2>
+        <div role="radiogroup" aria-labelledby="audience" className="space-y-2">
+          {AUDIENCES.map(({ value, label, description }) => (
+            <label
+              key={value}
+              className="flex min-h-11 cursor-pointer items-start gap-3 rounded-control border border-rule-strong p-3 has-checked:border-accent has-checked:bg-accent-wash has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent"
+            >
+              <input
+                type="radio"
+                name="recipient_filter"
+                value={value}
+                checked={audience === value}
+                onChange={() => {
+                  setRecipientCount(null)
+                  setCountFailed(false)
+                  setAudience(value)
+                }}
+                className="mt-0.5 h-5 w-5 shrink-0 accent-accent outline-none"
+              />
+              <span>
+                <span className="block font-semibold">{label}</span>
+                <span className="block text-ink-muted">{description}</span>
+              </span>
+            </label>
+          ))}
         </div>
-      )}
+      </section>
 
-      {success && (
-        <div className="p-4 bg-green-50 border border-green-200 rounded-lg">
-          <div className="text-green-900 font-semibold mb-2">
-            ✓ Broadcast sent successfully!
-          </div>
-          <div className="text-green-800 text-sm">
-            Sent: {success.sent} | Failed: {success.failed} | Total:{' '}
-            {success.total}
-          </div>
-          {success.warning && (
-            <div className="text-amber-700 text-sm mt-2 border-t border-green-200 pt-2">
-              ⚠ {success.warning}
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* Recipient Selection */}
-      <div className="bg-white border border-gray-200 rounded-lg p-6">
-        <div className="flex items-center gap-2 mb-4">
-          <Users className="w-5 h-5 text-gray-600" />
-          <h2 className="text-lg font-semibold text-gray-900">Recipients</h2>
-        </div>
-
-        <div className="space-y-3">
-          <label className="flex items-start gap-3 p-4 border-2 border-gray-200 rounded-lg cursor-pointer hover:border-blue-500 transition">
-            <input
-              type="radio"
-              name="recipient_filter"
-              value="all"
-              checked={recipientFilter === 'all'}
-              onChange={(e) => setRecipientFilter(e.target.value)}
-              className="mt-1"
-            />
-            <div className="flex-1">
-              <div className="font-medium text-gray-900">All Members</div>
-              <div className="text-sm text-gray-600">
-                Send to every member in the community
-              </div>
-            </div>
-          </label>
-
-          <label className="flex items-start gap-3 p-4 border-2 border-gray-200 rounded-lg cursor-pointer hover:border-blue-500 transition">
-            <input
-              type="radio"
-              name="recipient_filter"
-              value="email_enabled"
-              checked={recipientFilter === 'email_enabled'}
-              onChange={(e) => setRecipientFilter(e.target.value)}
-              className="mt-1"
-            />
-            <div className="flex-1">
-              <div className="font-medium text-gray-900">
-                Email Notifications Enabled (Recommended)
-              </div>
-              <div className="text-sm text-gray-600">
-                Only send to members who have email notifications enabled
-              </div>
-            </div>
-          </label>
-
-          <label className="flex items-start gap-3 p-4 border-2 border-gray-200 rounded-lg cursor-pointer hover:border-blue-500 transition">
-            <input
-              type="radio"
-              name="recipient_filter"
-              value="ci_updates"
-              checked={recipientFilter === 'ci_updates'}
-              onChange={(e) => setRecipientFilter(e.target.value)}
-              className="mt-1"
-            />
-            <div className="flex-1">
-              <div className="font-medium text-gray-900">
-                CI Updates Subscribers
-              </div>
-              <div className="text-sm text-gray-600">
-                Members who opted in for Christians Innovate community updates
-              </div>
-            </div>
-          </label>
-
-          <label className="flex items-start gap-3 p-4 border-2 border-gray-200 rounded-lg cursor-pointer hover:border-blue-500 transition">
-            <input
-              type="radio"
-              name="recipient_filter"
-              value="bible_year"
-              checked={recipientFilter === 'bible_year'}
-              onChange={(e) => setRecipientFilter(e.target.value)}
-              className="mt-1"
-            />
-            <div className="flex-1">
-              <div className="font-medium text-gray-900">
-                Bible in a Year Subscribers
-              </div>
-              <div className="text-sm text-gray-600">
-                Members interested in Bible reading plan reminders
-              </div>
-            </div>
-          </label>
-
-          <label className="flex items-start gap-3 p-4 border-2 border-gray-200 rounded-lg cursor-pointer hover:border-blue-500 transition">
-            <input
-              type="radio"
-              name="recipient_filter"
-              value="skill_share"
-              checked={recipientFilter === 'skill_share'}
-              onChange={(e) => setRecipientFilter(e.target.value)}
-              className="mt-1"
-            />
-            <div className="flex-1">
-              <div className="font-medium text-gray-900">
-                Skill Share Subscribers
-              </div>
-              <div className="text-sm text-gray-600">
-                Members interested in skill-sharing opportunities and workshops
-              </div>
-            </div>
-          </label>
-        </div>
-
-        <div className="mt-4 p-3 bg-blue-50 rounded-lg">
-          <div className="text-sm text-blue-900">
-            <strong>{recipientCount}</strong> {recipientCount === 1 ? 'member' : 'members'} will receive
-            this email
-          </div>
-        </div>
-      </div>
-
-      {/* Sender Address */}
-      <div className="bg-white border border-gray-200 rounded-lg p-6">
-        <div className="flex items-center gap-2 mb-4">
-          <Mail className="w-5 h-5 text-gray-600" />
-          <h2 className="text-lg font-semibold text-gray-900">From Address</h2>
-        </div>
-        <select
-          name="from_email"
-          value={selectedFrom}
-          onChange={(e) => setSelectedFrom(e.target.value)}
-          className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-        >
-          {senderAddresses.map((addr) => (
-            <option key={addr.id} value={addr.email_address}>
-              {addr.display_name} &lt;{addr.email_address}&gt;
+      <section className="space-y-4 rounded-panel bg-surface p-4 sm:p-8">
+        <h2 className="text-2xl font-bold tracking-tight">The email</h2>
+        <SelectField label="From" value={from} onChange={(e) => setFrom(e.target.value)}>
+          {senderAddresses.map((address) => (
+            <option key={address.id} value={address.email_address}>
+              {address.display_name} ({address.email_address})
             </option>
           ))}
-        </select>
-      </div>
-
-      {/* Email Content */}
-      <div className="bg-white border border-gray-200 rounded-lg p-6">
-        <div className="flex items-center gap-2 mb-4">
-          <Mail className="w-5 h-5 text-gray-600" />
-          <h2 className="text-lg font-semibold text-gray-900">Email Content</h2>
-        </div>
-
-        {/* Template Selection */}
-        <div className="mb-6">
-          <label
-            htmlFor="template_id"
-            className="block text-sm font-medium text-gray-700 mb-2"
-          >
-            Email Template
-          </label>
-          <select
-            id="template_id"
-            name="template_id"
-            value={selectedTemplate}
-            onChange={(e) => setSelectedTemplate(e.target.value)}
-            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-          >
-            <option value="custom">Custom Email (Compose Below)</option>
-            {templates.map((template) => (
-              <option key={template.id} value={template.template_key}>
-                {template.name}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        {selectedTemplate === 'custom' ? (
-          <>
-            {/* Custom Subject */}
-            <div className="mb-4">
-              <div className="flex items-center justify-between mb-2">
-                <label
-                  htmlFor="custom_subject"
-                  className="block text-sm font-medium text-gray-700"
-                >
-                  Subject Line *
-                </label>
-                <VariablePicker
-                  onInsert={(variable) =>
-                    setCustomSubject((prev) => prev + variable)
-                  }
-                />
-              </div>
-              <input
-                type="text"
-                id="custom_subject"
-                name="custom_subject"
-                required
-                value={customSubject}
-                onChange={(e) => setCustomSubject(e.target.value)}
-                placeholder="e.g., Important Update from Christians Innovate"
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-              />
-            </div>
-
-            {/* Custom Body */}
-            <div>
-              <div className="flex items-center justify-between mb-2">
-                <label className="block text-sm font-medium text-gray-700">
-                  Email Body *
-                </label>
-                <VariablePicker
-                  onInsert={(variable) =>
-                    setCustomBody((prev) => prev + variable)
-                  }
-                />
-              </div>
-              <EmailEditor content={customBody} onChange={setCustomBody} />
-            </div>
-          </>
-        ) : selectedTemplateData ? (
-          <>
-            {/* Template Preview */}
-            <div className="bg-gray-50 border border-gray-200 rounded-lg p-4">
-              <h3 className="text-sm font-medium text-gray-700 mb-2">
-                Template Preview
-              </h3>
-              <div className="mb-3">
-                <strong className="text-sm text-gray-600">Subject:</strong>
-                <div className="text-gray-900 mt-1">
-                  {selectedTemplateData.subject}
-                </div>
-              </div>
-              <div>
-                <strong className="text-sm text-gray-600">Body:</strong>
-                <div
-                  className="prose prose-sm max-w-none mt-2 bg-white p-4 rounded border border-gray-200"
-                  dangerouslySetInnerHTML={{ __html: selectedTemplateData.body_html }}
-                />
-              </div>
-            </div>
-
-            {/* Optional Subject Override */}
-            <div className="mt-4">
-              <label
-                htmlFor="custom_subject"
-                className="block text-sm font-medium text-gray-700 mb-2"
-              >
-                Override Subject Line (Optional)
-              </label>
-              <input
-                type="text"
-                id="custom_subject"
-                name="custom_subject"
-                value={customSubject}
-                onChange={(e) => setCustomSubject(e.target.value)}
-                placeholder="Leave blank to use template subject"
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-              />
-            </div>
-          </>
-        ) : null}
-      </div>
-
-      {/* Test Send */}
-      <div className="bg-white border border-gray-200 rounded-lg p-6">
-        <div className="flex items-center gap-2 mb-1">
-          <FlaskConical className="w-5 h-5 text-gray-600" />
-          <h2 className="text-lg font-semibold text-gray-900">Send Test</h2>
-        </div>
-        <p className="text-sm text-gray-500 mb-4">
-          Send this email to a single address before broadcasting to the full list.
-        </p>
-
-        <div className="flex gap-3 items-start">
-          <input
-            type="email"
-            value={testEmail}
-            onChange={(e) => { setTestEmail(e.target.value); setTestResult(null) }}
-            placeholder="test@example.com"
-            className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent text-sm"
+        </SelectField>
+        <SelectField label="Template" value={templateKey} onChange={(e) => setTemplateKey(e.target.value)}>
+          <option value="custom">Write my own</option>
+          {templates.map((item) => (
+            <option key={item.id} value={item.template_key}>
+              {item.name}
+            </option>
+          ))}
+        </SelectField>
+        <div className="space-y-2">
+          <TextField
+            id="broadcast-subject"
+            label={template ? 'Subject (optional)' : 'Subject'}
+            required={!template}
+            value={subject}
+            onChange={(e) => setSubject(e.target.value)}
+            hint={template ? `Leave it empty to use "${template.subject}"` : undefined}
           />
-          <button
-            type="button"
-            onClick={handleTestSend}
-            disabled={testSending || !testEmail}
-            className="px-4 py-2 bg-amber-500 text-white rounded-lg hover:bg-amber-600 transition disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 text-sm font-medium whitespace-nowrap"
-          >
-            {testSending ? (
-              <>
-                <Loader2 className="w-4 h-4 animate-spin" />
-                Sending...
-              </>
-            ) : (
-              <>
-                <FlaskConical className="w-4 h-4" />
-                Send Test
-              </>
-            )}
-          </button>
+          <VariablePicker onInsert={(variable) => setSubject(insertAtCursor('broadcast-subject', subject, variable))} />
         </div>
-
-        {testResult && (
-          <div className={`mt-3 text-sm px-3 py-2 rounded-lg ${testResult.success ? 'bg-green-50 text-green-800' : 'bg-red-50 text-red-800'}`}>
-            {testResult.success ? `✓ Test email sent to ${testEmail}` : `✗ ${testResult.error}`}
-          </div>
+        {template ? (
+          <EmailPreview html={template.body_html} title="Template preview" />
+        ) : (
+          <EmailEditor content={body} onChange={setBody} />
         )}
-      </div>
+      </section>
 
-      {/* Send Button */}
-      <div className="flex justify-end">
-        <SubmitButton recipientCount={recipientCount} />
+      <section className="space-y-4 rounded-panel bg-surface p-5 sm:p-8">
+        <h2 className="text-2xl font-bold tracking-tight">Try it first</h2>
+        <TextField
+          label="Send a test to"
+          type="email"
+          inputMode="email"
+          autoComplete="email"
+          autoCapitalize="none"
+          value={testEmail}
+          onChange={(e) => {
+            setTestEmail(e.target.value)
+            setTestResult(null)
+          }}
+        />
+        <Button
+          variant="secondary"
+          disabled={!testEmail}
+          pendingLabel={isTesting && 'Sending…'}
+          onClick={handleTestSend}
+        >
+          Send a test
+        </Button>
+        {testResult && (
+          <Message tone={testResult.success ? 'success' : 'error'}>
+            {testResult.success ? `We sent a test to ${testEmail}.` : testResult.error}
+          </Message>
+        )}
+      </section>
+
+      <div className="space-y-3 px-3 py-3 sm:px-0">
+        {countFailed && <Message>We couldn&apos;t count the members. Reload the page to try again.</Message>}
+        {error && <Message>{error}</Message>}
+        {sent && (
+          <Message tone="success">
+            Sent to {members(sent.sent)}.{sent.failed > 0 && ` ${sent.failed} failed.`} {sent.warning}
+          </Message>
+        )}
+        <Button
+          type="submit"
+          disabled={!recipientCount}
+          pendingLabel={isSaving && 'Sending…'}
+          className="w-full sm:w-auto"
+        >
+          {recipientCount !== null
+            ? `Send to ${members(recipientCount)}`
+            : countFailed
+              ? 'Send'
+              : 'Counting members…'}
+        </Button>
       </div>
     </form>
   )
