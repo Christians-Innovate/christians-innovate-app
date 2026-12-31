@@ -97,7 +97,7 @@ const PhotoInput: React.FC<PhotoInputProps> = ({ label, name, onChange, error })
             accept="image/*"
             onChange={handleFileChange}
             ref={fileInputRef}
-            className={`block w-full min-w-0 text-ink-muted file:mr-4 file:min-h-11 file:rounded-control file:border-0 file:bg-accent-wash file:px-4 file:font-semibold file:text-accent-hover ${layoutProps.errorClassName}`}
+            className={`block min-h-11 w-full min-w-0 text-ink-muted file:mr-4 file:min-h-11 file:rounded-control file:border-0 file:bg-accent-wash file:px-4 file:font-semibold file:text-accent-hover ${layoutProps.errorClassName}`}
           />
         </div>
       )}

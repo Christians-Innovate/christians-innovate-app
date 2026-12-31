@@ -67,8 +67,10 @@ const Dialog = ({ title, description, onClose, children, footer, size = 'md' }: 
           <X aria-hidden="true" className="h-5 w-5" />
         </button>
       </div>
+      {/* Focusable, so that the arrow keys can scroll it in every browser */}
       <div
-        className={`min-h-0 flex-1 overflow-y-auto overscroll-contain p-5 sm:p-6 ${
+        tabIndex={0}
+        className={`min-h-0 flex-1 overflow-y-auto overscroll-contain p-5 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent sm:p-6 ${
           footer ? '' : 'pb-[max(1.25rem,env(safe-area-inset-bottom))]'
         }`}
       >
