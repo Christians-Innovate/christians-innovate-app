@@ -27,7 +27,7 @@ export const Colors: StoryObj = {
   render: () => (
     <ul className="max-w-2xl divide-y divide-rule border-y border-rule">
       {COLORS.map(([name, swatch, use]) => (
-        <li key={name} className="grid grid-cols-[4rem_8rem_1fr] items-center gap-4 py-2">
+        <li key={name} className="grid grid-cols-[3rem_6.5rem_1fr] items-center gap-3 sm:grid-cols-[4rem_8rem_1fr] sm:gap-4 py-2">
           <span className={`h-12 rounded-control border border-rule ${swatch}`} />
           <span className="font-semibold">{name}</span>
           <span className="text-ink-muted">{use}</span>

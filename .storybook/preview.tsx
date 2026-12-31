@@ -3,6 +3,7 @@ import './node-globals'
 // Next.js gives browser code a Buffer; the email editor relies on it
 import { Buffer } from 'next/dist/compiled/buffer'
 import { fontVariables } from '../app/fonts'
+import { ToastContainer } from '../components/toast'
 import { JOHN_14 } from '../stories/sample-data'
 import '../app/globals.css'
 
@@ -32,6 +33,7 @@ const preview: Preview = {
           parameters.layout === 'fullscreen' ? 'min-h-screen bg-page' : ''
         }`}
       >
+        <ToastContainer />
         <Story />
       </div>
     ),

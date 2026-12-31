@@ -6,7 +6,7 @@ import { SortControls } from '@/app/dashboard/sort-controls'
 import { ViewToggle } from '@/app/dashboard/view-toggle'
 import { localToday, PLAN_DAYS } from '../sample-data'
 import Button from '@/components/Button/Button'
-import { showToast, ToastContainer } from '@/components/toast'
+import { showToast } from '@/components/toast'
 
 const meta: Meta = { title: 'Components/Reading plan' }
 export default meta
@@ -37,13 +37,10 @@ export const DayArrows: StoryObj = {
 }
 export const Toasts: StoryObj = {
   render: () => (
-    <>
-      <ToastContainer />
-      <div className="flex gap-3">
-        <Button variant="secondary" onClick={() => showToast('Saved')}>Show success</Button>
-        <Button variant="secondary" onClick={() => showToast('Something went wrong', 'error')}>Show error</Button>
-        <Button variant="secondary" onClick={() => showToast('New reading available', 'info')}>Show info</Button>
-      </div>
-    </>
+    <div className="flex flex-wrap gap-3">
+      <Button variant="secondary" onClick={() => showToast('Saved')}>Show success</Button>
+      <Button variant="secondary" onClick={() => showToast('Something went wrong', 'error')}>Show error</Button>
+      <Button variant="secondary" onClick={() => showToast('New reading available', 'info')}>Show info</Button>
+    </div>
   ),
 }

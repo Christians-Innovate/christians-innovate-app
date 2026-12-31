@@ -2,6 +2,7 @@ import type { ComponentProps } from 'react'
 import type { Meta, StoryObj } from '@storybook/nextjs-vite'
 import { CreateGroupForm } from '@/app/accountability/create/create-group-form'
 import ForgotPasswordPage from '@/app/forgot-password/page'
+import LoginPage from '@/app/login/page'
 import OnboardingPage from '@/app/onboarding/page'
 import OnboardingSuccess from '@/app/onboarding/success/page'
 import { ResetPasswordForm } from '@/app/reset-password/reset-password-form'
@@ -17,6 +18,19 @@ export default meta
 const now = new Date().toISOString()
 const user = { id: '1', email: 'name@example.com', user_metadata: {} } as ComponentProps<typeof SettingsForm>['user']
 
+export const LogIn: StoryObj = {
+  // The page is made on the server, so it has to finish before Storybook can draw it
+  loaders: [async () => ({ page: await LoginPage({ searchParams: Promise.resolve({}) }) })],
+  render: (_, { loaded }) => loaded.page,
+}
+export const LogInFailed: StoryObj = {
+  loaders: [
+    async () => ({
+      page: await LoginPage({ searchParams: Promise.resolve({ error: 'That email and password do not match.' }) }),
+    }),
+  ],
+  render: (_, { loaded }) => loaded.page,
+}
 export const SignUp: StoryObj = { render: () => <SignupPage /> }
 export const ForgotPassword: StoryObj = { render: () => <ForgotPasswordPage /> }
 export const ResetPassword: StoryObj = { render: () => <ResetPasswordForm signedInEmail="name@example.com" /> }

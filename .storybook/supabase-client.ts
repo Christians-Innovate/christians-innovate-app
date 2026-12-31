@@ -11,7 +11,10 @@ export function createClient() {
       return channel
     },
     removeChannel: () => {},
-    auth: {},
+    auth: {
+      getUser: async () => ({ data: { user: null }, error: null }),
+      setSession: async () => ({ data: { session: null, user: null }, error: null }),
+    },
     storage: {},
   }
 }
