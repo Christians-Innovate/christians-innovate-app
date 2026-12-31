@@ -20,15 +20,15 @@ export function PlanStatsCard({ stats }: StatsCardsProps) {
   return (
     <>
       <div className="bg-surface rounded-panel overflow-hidden">
-        <div className="px-6 pt-6">
+        <div className="px-5 pt-5 sm:px-8 sm:pt-8">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="flex-1">
               <h3 className="text-2xl font-bold tracking-tight">{stats.title}</h3>
               {stats.description && (
-                <p className="text-sm text-ink-muted mt-1">{stats.description}</p>
+                <p className="mt-1 text-ink-muted">{stats.description}</p>
               )}
             </div>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               <Button variant="secondary" size="sm" onClick={() => setIsModalOpen(true)}>
                 See who is reading
               </Button>
@@ -39,7 +39,7 @@ export function PlanStatsCard({ stats }: StatsCardsProps) {
           </div>
         </div>
 
-        <div className="p-6">
+        <div className="p-5 sm:p-8">
           <dl className="grid grid-cols-2 gap-x-6 gap-y-8 md:grid-cols-3">
             {[
               ['Subscribers', stats.total_subscribers],
@@ -58,12 +58,9 @@ export function PlanStatsCard({ stats }: StatsCardsProps) {
         </div>
       </div>
 
-      <SubscribersModal
-        planId={stats.id}
-        planTitle={stats.title}
-        isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
-      />
+      {isModalOpen && (
+        <SubscribersModal planId={stats.id} planTitle={stats.title} onClose={() => setIsModalOpen(false)} />
+      )}
     </>
   )
 }
@@ -76,7 +73,7 @@ type OverallStatsProps = {
 
 export function OverallStatsCards({ totalUniqueSubscribers, totalPlans, recentCompletions }: OverallStatsProps) {
   return (
-    <dl className="grid gap-6 rounded-panel bg-accent p-6 text-white sm:grid-cols-3 sm:p-10">
+    <dl className="grid gap-6 rounded-panel bg-accent p-5 text-white sm:grid-cols-3 sm:p-10">
       {[
         ['Members reading a plan', totalUniqueSubscribers],
         ['Reading plans', totalPlans],

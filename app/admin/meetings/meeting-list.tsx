@@ -3,8 +3,9 @@
 import Button, { buttonClasses } from '@/components/Button/Button'
 import { useState } from 'react'
 import { toggleMeetingActive, deleteMeeting, duplicateMeeting } from './actions'
-import { Calendar, Users } from 'lucide-react'
-import { EditMeetingModal } from './edit-meeting-modal'
+import LocalTime from '@/components/LocalTime/LocalTime'
+import { showToast } from '@/components/toast'
+import { MeetingDialog } from './meeting-dialog'
 import { AttendeesModal } from './attendees-modal'
 
 interface Meeting {
@@ -27,12 +28,18 @@ export function MeetingList({ meetings }: MeetingListProps) {
   const [loadingId, setLoadingId] = useState<string | null>(null)
   const [actionType, setActionType] = useState<string | null>(null)
   const [editingMeeting, setEditingMeeting] = useState<Meeting | null>(null)
-  const [viewingAttendees, setViewingAttendees] = useState<Meeting | null>(null)
+  const [viewingAttendees, setViewingAttendees] = useState<string | null>(null)
+  // Looked up each time, so the list changes as people are added and removed
+  const viewed = meetings.find((meeting) => meeting.id === viewingAttendees)
+
+  const report = (result?: { error?: string }) => {
+    if (result?.error) showToast(result.error, 'error')
+  }
 
   const handleToggleActive = async (meetingId: string, currentStatus: boolean) => {
     setLoadingId(meetingId)
     setActionType('toggle')
-    await toggleMeetingActive(meetingId, currentStatus)
+    report(await toggleMeetingActive(meetingId, currentStatus))
     setLoadingId(null)
     setActionType(null)
   }
@@ -40,33 +47,29 @@ export function MeetingList({ meetings }: MeetingListProps) {
   const handleDuplicate = async (meetingId: string) => {
     setLoadingId(meetingId)
     setActionType('duplicate')
-    await duplicateMeeting(meetingId)
+    report(await duplicateMeeting(meetingId))
     setLoadingId(null)
     setActionType(null)
   }
 
   const handleDelete = async (meetingId: string) => {
-    if (!confirm('Are you sure you want to delete this meeting?')) return
+    if (!confirm('Delete this meeting? This cannot be undone.')) return
 
     setLoadingId(meetingId)
     setActionType('delete')
-    await deleteMeeting(meetingId)
+    report(await deleteMeeting(meetingId))
     setLoadingId(null)
     setActionType(null)
   }
 
   if (meetings.length === 0) {
     return (
-      <div className="text-center py-12 bg-surface rounded-panel">
-        <Calendar className="h-12 w-12 text-ink-muted mx-auto mb-4" />
-        <h3 className="text-lg font-semibold text-ink mb-2">No meetings yet</h3>
-        <p className="text-ink-muted">Create your first meeting to get started.</p>
-      </div>
+      <p className="rounded-panel bg-surface p-5 text-ink-muted sm:p-8">No meetings yet. Create the first one.</p>
     )
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-2 sm:space-y-4">
       {meetings.map((meeting) => {
         const meetingDate = new Date(meeting.meeting_date)
         const startOfToday = new Date()
@@ -77,57 +80,33 @@ export function MeetingList({ meetings }: MeetingListProps) {
         return (
           <div
             key={meeting.id}
-            className={`bg-surface border rounded-control p-6 ${meeting.is_active ? 'border-accent ring-1 ring-accent' : 'border-rule'
-              }`}
+            className={`rounded-panel bg-surface p-5 sm:p-8 ${meeting.is_active ? 'ring-2 ring-accent' : ''}`}
           >
-            <div className="flex flex-col items-start justify-between gap-4 mb-4 sm:flex-row">
-              <div className="flex-1">
-                <div className="flex items-center gap-3 mb-2">
-                  <h3 className="text-lg font-semibold text-ink">{meeting.title}</h3>
-                  {meeting.is_active && (
-                    <span className="px-2 py-1 bg-accent-wash text-accent-hover text-xs font-medium rounded-full">
-                      Active
-                    </span>
-                  )}
-                  {isPast && (
-                    <span className="px-2 py-1 bg-accent-wash text-ink-muted text-xs font-medium rounded-full">
-                      Past
-                    </span>
-                  )}
-                </div>
-                {meeting.description && (
-                  <p className="text-sm text-ink-muted mb-3">{meeting.description}</p>
-                )}
-                <div className="flex flex-wrap gap-4 text-sm text-ink-muted">
-                  <div className="flex items-center gap-2">
-                    <Calendar className="h-4 w-4" />
-                    <span>
-                      {meetingDate.toLocaleDateString('en-US', {
-                        weekday: 'long',
-                        month: 'short',
-                        day: 'numeric',
-                        year: 'numeric',
-                        hour: 'numeric',
-                        minute: '2-digit',
-                      })}
-                    </span>
-                  </div>
-                  {meeting.attendance_count !== undefined && (
-                    <button
-                      onClick={() => setViewingAttendees(meeting)}
-                      className="flex items-center gap-2 text-accent hover:text-accent-hover hover:underline cursor-pointer"
-                    >
-                      <Users className="h-4 w-4" />
-                      <span>{meeting.attendance_count} attendees</span>
-                    </button>
-                  )}
-                </div>
-              </div>
-
-              <div className="flex flex-wrap gap-1 sm:justify-end">
-                <a href={meeting.zoom_link} target="_blank" rel="noopener noreferrer" className={buttonClasses('secondary', 'sm')}>
-                  Open Zoom link
-                </a>
+            <p className={meeting.is_active ? 'font-semibold text-accent' : 'text-ink-muted'}>
+              {meeting.is_active ? 'Showing to members' : isPast ? 'Past' : 'Not showing to members'}
+            </p>
+            <h2 className="mt-1 text-2xl font-bold tracking-tight break-words">{meeting.title}</h2>
+            <p className="mt-1 text-lg">
+              <LocalTime
+                date={meeting.meeting_date}
+                format={(date) => new Date(date).toLocaleString('en-US', { dateStyle: 'full', timeStyle: 'short' })}
+              />
+            </p>
+            {meeting.description && <p className="mt-1 text-ink-muted">{meeting.description}</p>}
+            <div className="mt-4 flex flex-wrap items-center gap-1">
+                <a
+                href={meeting.zoom_link}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`${buttonClasses('secondary', 'sm')} mr-2`}
+              >
+                Open Zoom link
+              </a>
+              {meeting.attendance_count !== undefined && (
+                <Button variant="quiet" size="sm" onClick={() => setViewingAttendees(meeting.id)}>
+                  Who came ({meeting.attendance_count})
+                </Button>
+              )}
                 <Button variant="quiet" size="sm" onClick={() => setEditingMeeting(meeting)}>
                   Edit
                 </Button>
@@ -155,30 +134,18 @@ export function MeetingList({ meetings }: MeetingListProps) {
                 >
                   Delete
                 </Button>
-              </div>
-            </div>
-
-            <div className="pt-3 border-t border-rule">
-              <p className="text-xs text-ink-muted">
-                Created {new Date(meeting.created_at).toLocaleDateString()}
-              </p>
             </div>
           </div>
         )
       })}
 
-      {editingMeeting && (
-        <EditMeetingModal
-          meeting={editingMeeting}
-          onClose={() => setEditingMeeting(null)}
-        />
-      )}
+      {editingMeeting && <MeetingDialog meeting={editingMeeting} onClose={() => setEditingMeeting(null)} />}
 
-      {viewingAttendees && (
+      {viewed && (
         <AttendeesModal
-          meetingId={viewingAttendees.id}
-          meetingTitle={viewingAttendees.title}
-          attendees={viewingAttendees.attendees || []}
+          meetingId={viewed.id}
+          meetingTitle={viewed.title}
+          attendees={viewed.attendees || []}
           onClose={() => setViewingAttendees(null)}
         />
       )}

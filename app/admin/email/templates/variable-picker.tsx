@@ -1,28 +1,26 @@
 'use client'
 
 import { useState } from 'react'
-import { ChevronDown, Copy, Check } from 'lucide-react'
-
-interface VariablePickerProps {
-  onInsert: (variable: string) => void
-}
+import Button from '@/components/Button/Button'
+import Dialog from '@/components/Dialog/Dialog'
+import { showToast } from '@/components/toast'
 
 const AVAILABLE_VARIABLES = [
   {
-    category: 'User',
+    category: 'Member',
     variables: [
-      { key: '{{user.name}}', description: 'User full name' },
-      { key: '{{user.email}}', description: 'User email address' },
-      { key: '{{user.id}}', description: 'User ID' },
+      { key: '{{user.name}}', description: 'Full name' },
+      { key: '{{user.email}}', description: 'Email address' },
+      { key: '{{user.id}}', description: 'Member ID' },
     ],
   },
   {
-    category: 'Reading Day',
+    category: 'Reading day',
     variables: [
-      { key: '{{day.number}}', description: 'Day number in plan' },
+      { key: '{{day.number}}', description: 'Day number in the plan' },
       { key: '{{day.scripture}}', description: 'Scripture reference' },
       { key: '{{day.title}}', description: 'Reading plan title' },
-      { key: '{{day.link}}', description: 'Link to day page' },
+      { key: '{{day.link}}', description: 'Link to the day' },
     ],
   },
   {
@@ -36,7 +34,7 @@ const AVAILABLE_VARIABLES = [
     ],
   },
   {
-    category: 'Weekly Digest',
+    category: 'Weekly digest',
     variables: [
       { key: '{{digest.launches}}', description: 'Number of launches' },
       { key: '{{digest.prayers}}', description: 'Number of prayer requests' },
@@ -44,99 +42,72 @@ const AVAILABLE_VARIABLES = [
     ],
   },
   {
-    category: 'System',
+    category: 'Links',
     variables: [
-      { key: '{{unsubscribe_link}}', description: 'Unsubscribe URL' },
-      { key: '{{site_url}}', description: 'Base site URL' },
+      { key: '{{unsubscribe_link}}', description: 'Unsubscribe link' },
+      { key: '{{site_url}}', description: 'Address of the app' },
     ],
   },
 ]
 
-export function VariablePicker({ onInsert }: VariablePickerProps) {
+interface VariablePickerProps {
+  /** Puts the detail into a field. Without it, the detail is copied to paste anywhere. */
+  onInsert?: (variable: string) => void
+  label?: string
+}
+
+/** Details that are filled in for each person when the email is sent, such as their name. */
+export function VariablePicker({ onInsert, label = 'Insert a detail' }: VariablePickerProps) {
   const [isOpen, setIsOpen] = useState(false)
-  const [copiedVariable, setCopiedVariable] = useState<string | null>(null)
 
-  const handleCopy = (variable: string) => {
-    navigator.clipboard.writeText(variable)
-    setCopiedVariable(variable)
-    setTimeout(() => setCopiedVariable(null), 2000)
-  }
-
-  const handleInsert = (variable: string) => {
-    onInsert(variable)
+  const choose = async (variable: string) => {
     setIsOpen(false)
+    if (onInsert) {
+      onInsert(variable)
+      return
+    }
+    try {
+      await navigator.clipboard.writeText(variable)
+      showToast(`Copied ${variable}. Paste it where you want it.`)
+    } catch {
+      showToast(`We couldn't copy it. Type ${variable} where you want it.`, 'error')
+    }
   }
 
   return (
-    <div className="relative">
-      <button
-        type="button"
-        onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center gap-2 px-4 py-2 bg-accent-wash text-ink rounded-control hover:bg-rule transition"
-      >
-        Insert Variable
-        <ChevronDown
-          className={`w-4 h-4 transition-transform ${isOpen ? 'rotate-180' : ''}`}
-        />
-      </button>
-
+    <>
+      <Button variant="secondary" size="sm" onClick={() => setIsOpen(true)}>
+        {label}
+      </Button>
       {isOpen && (
-        <>
-          {/* Backdrop */}
-          <div
-            className="fixed inset-0 z-10"
-            onClick={() => setIsOpen(false)}
-          />
-
-          {/* Dropdown */}
-          <div className="absolute top-full left-0 mt-2 w-96 bg-surface border border-rule rounded-control shadow-xl z-20 max-h-96 overflow-y-auto">
-            {AVAILABLE_VARIABLES.map((category) => (
-              <div key={category.category} className="border-b border-rule last:border-b-0">
-                <div className="px-4 py-2 bg-page font-medium text-sm text-ink">
-                  {category.category}
-                </div>
-                <div className="divide-y divide-rule">
-                  {category.variables.map((variable) => (
-                    <div
-                      key={variable.key}
-                      className="px-4 py-3 hover:bg-accent-wash cursor-pointer group"
-                    >
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="flex-1 min-w-0">
-                          <div
-                            className="font-mono text-sm text-accent truncate"
-                            onClick={() => handleInsert(variable.key)}
-                          >
-                            {variable.key}
-                          </div>
-                          <div className="text-xs text-ink-muted mt-1">
-                            {variable.description}
-                          </div>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation()
-                            handleCopy(variable.key)
-                          }}
-                          className="flex-shrink-0 p-1 rounded-control hover:bg-rule opacity-0 group-hover:opacity-100 transition-opacity"
-                          title="Copy variable"
-                        >
-                          {copiedVariable === variable.key ? (
-                            <Check className="w-4 h-4 text-success" />
-                          ) : (
-                            <Copy className="w-4 h-4 text-ink-muted" />
-                          )}
-                        </button>
-                      </div>
-                    </div>
+        <Dialog
+          title={label}
+          description="It is filled in for each person when the email is sent."
+          onClose={() => setIsOpen(false)}
+        >
+          <div className="space-y-5">
+            {AVAILABLE_VARIABLES.map(({ category, variables }) => (
+              <section key={category}>
+                <h3 className="font-bold">{category}</h3>
+                <ul className="-mx-2">
+                  {variables.map(({ key, description }) => (
+                    <li key={key}>
+                      <button
+                        type="button"
+                        onClick={() => choose(key)}
+                        className="w-full rounded-control px-2 py-2.5 text-left hover:bg-accent-wash focus-visible:outline-2 focus-visible:outline-accent"
+                      >
+                        <span className="block">{description}</span>
+                        <span className="block text-sm break-all text-ink-muted">{key}</span>
+                      </button>
+                    </li>
                   ))}
-                </div>
-              </div>
+                </ul>
+              </section>
             ))}
           </div>
-        </>
+        </Dialog>
       )}
-    </div>
+    </>
   )
 }

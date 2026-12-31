@@ -1,607 +1,225 @@
 'use client'
 
-import { Trash2, Plus } from 'lucide-react'
-import type {
-  EmailBlock,
-  BadgeBlock,
-  BadgeColor,
-  HeroBlock,
-  PrimaryCtaBlock,
-  DetailCardBlock,
-  FeatureGridBlock,
-  TwoColumnBlock,
-  StatsRowBlock,
-  ScriptureBlock,
-} from '@/utils/email/blocks'
+import type { ReactNode } from 'react'
+import { Plus } from 'lucide-react'
+import Button from '@/components/Button/Button'
+import SelectField from '@/components/SelectField/SelectField'
+import TextField from '@/components/TextField/TextField'
+import type { BadgeColor, EmailBlock, StatsRowBlock, TwoColumnBlock } from '@/utils/email/blocks'
+
+interface FieldProps {
+  label: string
+  value: string
+  onChange: (value: string) => void
+  placeholder?: string
+  hint?: string
+}
+
+const Field = ({ onChange, ...props }: FieldProps) => (
+  <TextField {...props} onChange={(e) => onChange(e.target.value)} />
+)
+
+const LongField = ({ onChange, ...props }: FieldProps) => (
+  <TextField {...props} multiline rows={3} onChange={(e) => onChange(e.target.value)} />
+)
+
+const ColorField = ({ value, onChange }: { value: BadgeColor; onChange: (value: BadgeColor) => void }) => (
+  <SelectField label="Color" value={value} onChange={(e) => onChange(e.target.value as BadgeColor)}>
+    <option value="blue">Blue</option>
+    <option value="green">Green</option>
+    <option value="purple">Purple</option>
+    <option value="orange">Orange</option>
+  </SelectField>
+)
+
+function Item({ title, onRemove, children }: { title: string; onRemove?: () => void; children: ReactNode }) {
+  return (
+    <div role="group" aria-label={title} className="min-w-0 space-y-3 rounded-control bg-page p-3">
+      <div className="flex min-h-11 items-center justify-between gap-2">
+        <p className="font-semibold">{title}</p>
+        {onRemove && (
+          <Button variant="quiet" size="sm" onClick={onRemove} aria-label={`Remove ${title.toLowerCase()}`}>
+            Remove
+          </Button>
+        )}
+      </div>
+      {children}
+    </div>
+  )
+}
+
+const AddButton = ({ onClick, children }: { onClick: () => void; children: ReactNode }) => (
+  <Button variant="secondary" onClick={onClick}>
+    <Plus aria-hidden="true" className="h-5 w-5" />
+    {children}
+  </Button>
+)
+
+const replaceAt = <T,>(list: readonly T[], index: number, changes: Partial<T>): T[] =>
+  list.map((item, i) => (i === index ? { ...item, ...changes } : item))
 
 interface BlockConfigPanelProps {
   block: EmailBlock
   onChange: (updated: EmailBlock) => void
 }
 
-// ── Shared tiny components ──────────────────────────────────────────────────
-
-function Label({ children }: { children: React.ReactNode }) {
-  return (
-    <label className="block text-xs font-semibold text-ink-muted  mb-1.5">
-      {children}
-    </label>
-  )
-}
-
-function Input({
-  value,
-  onChange,
-  placeholder,
-  mono,
-}: {
-  value: string
-  onChange: (v: string) => void
-  placeholder?: string
-  mono?: boolean
-}) {
-  return (
-    <input
-      type="text"
-      value={value}
-      onChange={(e) => onChange(e.target.value)}
-      placeholder={placeholder}
-      className={`w-full px-3 py-2 border border-rule rounded-control text-sm focus-visible:outline-2 focus-visible:outline-accent ${mono ? 'font-mono' : ''}`}
-    />
-  )
-}
-
-function Textarea({
-  value,
-  onChange,
-  placeholder,
-  rows = 3,
-}: {
-  value: string
-  onChange: (v: string) => void
-  placeholder?: string
-  rows?: number
-}) {
-  return (
-    <textarea
-      value={value}
-      onChange={(e) => onChange(e.target.value)}
-      placeholder={placeholder}
-      rows={rows}
-      className="w-full px-3 py-2 border border-rule rounded-control text-sm focus-visible:outline-2 focus-visible:outline-accent resize-y"
-    />
-  )
-}
-
-function ColorRadio({
-  value,
-  onChange,
-}: {
-  value: BadgeColor
-  onChange: (v: BadgeColor) => void
-}) {
-  const options: { value: BadgeColor; color: string; label: string }[] = [
-    { value: 'blue', color: 'bg-accent', label: 'Blue' },
-    { value: 'green', color: 'bg-success', label: 'Green' },
-    { value: 'purple', color: 'bg-accent', label: 'Purple' },
-    { value: 'orange', color: 'bg-danger', label: 'Orange' },
-  ]
-  return (
-    <div className="flex gap-2">
-      {options.map((opt) => (
-        <button
-          key={opt.value}
-          type="button"
-          onClick={() => onChange(opt.value)}
-          className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-control border transition ${value === opt.value ? 'border-accent bg-accent-wash text-accent' : 'border-rule text-ink-muted hover:bg-accent-wash'}`}
-        >
-          <span className={`w-3 h-3 rounded-full ${opt.color}`} />
-          {opt.label}
-        </button>
-      ))}
-    </div>
-  )
-}
-
-// ── Per-block config forms ──────────────────────────────────────────────────
-
-function BadgeConfig({
-  block,
-  onChange,
-}: {
-  block: BadgeBlock
-  onChange: (b: BadgeBlock) => void
-}) {
-  return (
-    <div className="space-y-4">
-      <div>
-        <Label>Label Text</Label>
-        <Input
-          value={block.text}
-          onChange={(text) => onChange({ ...block, text })}
-          placeholder="e.g., This Week"
-        />
-      </div>
-      <div>
-        <Label>Color</Label>
-        <ColorRadio
-          value={block.color}
-          onChange={(color) => onChange({ ...block, color })}
-        />
-      </div>
-    </div>
-  )
-}
-
-function HeroConfig({
-  block,
-  onChange,
-}: {
-  block: HeroBlock
-  onChange: (b: HeroBlock) => void
-}) {
-  return (
-    <div className="space-y-4">
-      <div>
-        <Label>Heading</Label>
-        <Input
-          value={block.heading}
-          onChange={(heading) => onChange({ ...block, heading })}
-          placeholder="Your headline"
-        />
-      </div>
-      <div>
-        <Label>Body</Label>
-        <Textarea
-          value={block.body}
-          onChange={(body) => onChange({ ...block, body })}
-          placeholder="Hi {{user.name}}, your message here..."
-          rows={4}
-        />
-        <p className="mt-1 text-xs text-ink-muted">
-          Supports {'{{variables}}'}, &lt;strong&gt;, &lt;em&gt;, &lt;a href=&quot;...&quot;&gt;
-        </p>
-      </div>
-    </div>
-  )
-}
-
-function CtaConfig({
-  block,
-  onChange,
-}: {
-  block: PrimaryCtaBlock
-  onChange: (b: PrimaryCtaBlock) => void
-}) {
-  return (
-    <div className="space-y-4">
-      <div>
-        <Label>Button Label</Label>
-        <Input
-          value={block.label}
-          onChange={(label) => onChange({ ...block, label })}
-          placeholder="Get Started →"
-        />
-      </div>
-      <div>
-        <Label>URL</Label>
-        <Input
-          value={block.url}
-          onChange={(url) => onChange({ ...block, url })}
-          placeholder="{{site_url}}/dashboard"
-          mono
-        />
-      </div>
-    </div>
-  )
-}
-
-function DetailCardConfig({
-  block,
-  onChange,
-}: {
-  block: DetailCardBlock
-  onChange: (b: DetailCardBlock) => void
-}) {
-  const updateRow = (
-    idx: number,
-    field: 'emoji' | 'label' | 'value',
-    val: string
-  ) => {
-    const rows = [...block.rows]
-    rows[idx] = { ...rows[idx], [field]: val }
-    onChange({ ...block, rows })
-  }
-
-  const addRow = () => {
-    onChange({
-      ...block,
-      rows: [...block.rows, { emoji: '📌', label: 'Label', value: 'Value' }],
-    })
-  }
-
-  const removeRow = (idx: number) => {
-    onChange({ ...block, rows: block.rows.filter((_, i) => i !== idx) })
-  }
-
-  return (
-    <div className="space-y-3">
-      <Label>Detail Rows</Label>
-      {block.rows.map((row, idx) => (
-        <div
-          key={idx}
-          className="flex gap-2 items-start p-3 bg-page rounded-control"
-        >
-          <div className="w-12">
-            <Input
-              value={row.emoji}
-              onChange={(v) => updateRow(idx, 'emoji', v)}
-              placeholder="📅"
-            />
-          </div>
-          <div className="flex-1 space-y-1.5">
-            <Input
-              value={row.label}
-              onChange={(v) => updateRow(idx, 'label', v)}
-              placeholder="Label"
-            />
-            <Input
-              value={row.value}
-              onChange={(v) => updateRow(idx, 'value', v)}
-              placeholder="Value (supports {{variables}})"
-            />
-          </div>
-          <button
-            type="button"
-            onClick={() => removeRow(idx)}
-            className="p-1.5 text-danger hover:text-danger hover:bg-danger-wash rounded-control transition mt-1"
-          >
-            <Trash2 className="w-4 h-4" />
-          </button>
-        </div>
-      ))}
-      <button
-        type="button"
-        onClick={addRow}
-        className="flex items-center gap-1.5 text-sm text-accent hover:text-accent-hover font-medium"
-      >
-        <Plus className="w-4 h-4" />
-        Add Row
-      </button>
-    </div>
-  )
-}
-
-function FeatureGridConfig({
-  block,
-  onChange,
-}: {
-  block: FeatureGridBlock
-  onChange: (b: FeatureGridBlock) => void
-}) {
-  const updateFeature = (
-    idx: number,
-    field: 'emoji' | 'title' | 'description',
-    val: string
-  ) => {
-    const features = [...block.features]
-    features[idx] = { ...features[idx], [field]: val }
-    onChange({ ...block, features })
-  }
-
-  const addFeature = () => {
-    onChange({
-      ...block,
-      features: [
-        ...block.features,
-        { emoji: '✨', title: 'Feature', description: 'Description' },
-      ],
-    })
-  }
-
-  const removeFeature = (idx: number) => {
-    onChange({
-      ...block,
-      features: block.features.filter((_, i) => i !== idx),
-    })
-  }
-
-  return (
-    <div className="space-y-4">
-      <div>
-        <Label>Section Label (optional)</Label>
-        <Input
-          value={block.sectionLabel || ''}
-          onChange={(sectionLabel) =>
-            onChange({ ...block, sectionLabel: sectionLabel || undefined })
-          }
-          placeholder="e.g., What's waiting for you"
-        />
-      </div>
-      <div className="space-y-3">
-        <Label>Features</Label>
-        {block.features.map((feat, idx) => (
-          <div
-            key={idx}
-            className="flex gap-2 items-start p-3 bg-page rounded-control"
-          >
-            <div className="w-12">
-              <Input
-                value={feat.emoji}
-                onChange={(v) => updateFeature(idx, 'emoji', v)}
-                placeholder="📖"
-              />
-            </div>
-            <div className="flex-1 space-y-1.5">
-              <Input
-                value={feat.title}
-                onChange={(v) => updateFeature(idx, 'title', v)}
-                placeholder="Feature title"
-              />
-              <Textarea
-                value={feat.description}
-                onChange={(v) => updateFeature(idx, 'description', v)}
-                placeholder="Feature description"
-                rows={2}
-              />
-            </div>
-            <button
-              type="button"
-              onClick={() => removeFeature(idx)}
-              className="p-1.5 text-danger hover:text-danger hover:bg-danger-wash rounded-control transition mt-1"
-            >
-              <Trash2 className="w-4 h-4" />
-            </button>
-          </div>
-        ))}
-        <button
-          type="button"
-          onClick={addFeature}
-          className="flex items-center gap-1.5 text-sm text-accent hover:text-accent-hover font-medium"
-        >
-          <Plus className="w-4 h-4" />
-          Add Feature
-        </button>
-      </div>
-    </div>
-  )
-}
-
-function TwoColumnConfig({
-  block,
-  onChange,
-}: {
-  block: TwoColumnBlock
-  onChange: (b: TwoColumnBlock) => void
-}) {
-  const updateCol = (
-    idx: 0 | 1,
-    field: keyof TwoColumnBlock['columns'][0],
-    val: string
-  ) => {
-    const columns = [...block.columns] as TwoColumnBlock['columns']
-    columns[idx] = { ...columns[idx], [field]: val }
-    onChange({ ...block, columns })
-  }
-
-  return (
-    <div className="space-y-4">
-      <div>
-        <Label>Section Label (optional)</Label>
-        <Input
-          value={block.sectionLabel || ''}
-          onChange={(sectionLabel) =>
-            onChange({ ...block, sectionLabel: sectionLabel || undefined })
-          }
-          placeholder="e.g., Also this week"
-        />
-      </div>
-      {([0, 1] as const).map((idx) => (
-        <div key={idx} className="p-3 bg-page rounded-control space-y-2">
-          <p className="text-xs font-bold text-ink-muted">
-            {idx === 0 ? 'Left' : 'Right'} Column
-          </p>
-          <div className="flex gap-2">
-            <div className="flex-1">
-              <Input
-                value={block.columns[idx].badge}
-                onChange={(v) => updateCol(idx, 'badge', v)}
-                placeholder="Badge"
-              />
-            </div>
-            <ColorRadio
-              value={block.columns[idx].badgeColor}
-              onChange={(v) => updateCol(idx, 'badgeColor', v)}
-            />
-          </div>
-          <Input
-            value={block.columns[idx].title}
-            onChange={(v) => updateCol(idx, 'title', v)}
-            placeholder="Title"
-          />
-          <Textarea
-            value={block.columns[idx].description}
-            onChange={(v) => updateCol(idx, 'description', v)}
-            placeholder="Description"
-            rows={2}
-          />
-          <div className="flex gap-2">
-            <div className="flex-1">
-              <Input
-                value={block.columns[idx].linkText}
-                onChange={(v) => updateCol(idx, 'linkText', v)}
-                placeholder="Link text"
-              />
-            </div>
-            <div className="flex-1">
-              <Input
-                value={block.columns[idx].linkUrl}
-                onChange={(v) => updateCol(idx, 'linkUrl', v)}
-                placeholder="Link URL"
-                mono
-              />
-            </div>
-          </div>
-        </div>
-      ))}
-    </div>
-  )
-}
-
-function StatsRowConfig({
-  block,
-  onChange,
-}: {
-  block: StatsRowBlock
-  onChange: (b: StatsRowBlock) => void
-}) {
-  const updateStat = (
-    idx: 0 | 1 | 2,
-    field: 'emoji' | 'value' | 'label',
-    val: string
-  ) => {
-    const stats = [...block.stats] as StatsRowBlock['stats']
-    stats[idx] = { ...stats[idx], [field]: val }
-    onChange({ ...block, stats })
-  }
-
-  return (
-    <div className="space-y-3">
-      <Label>Stats (exactly 3)</Label>
-      {([0, 1, 2] as const).map((idx) => (
-        <div key={idx} className="flex gap-2 items-center p-3 bg-page rounded-control">
-          <div className="w-12">
-            <Input
-              value={block.stats[idx].emoji}
-              onChange={(v) => updateStat(idx, 'emoji', v)}
-              placeholder="🚀"
-            />
-          </div>
-          <div className="flex-1">
-            <Input
-              value={block.stats[idx].value}
-              onChange={(v) => updateStat(idx, 'value', v)}
-              placeholder="Value (e.g., {{digest.launches}})"
-            />
-          </div>
-          <div className="flex-1">
-            <Input
-              value={block.stats[idx].label}
-              onChange={(v) => updateStat(idx, 'label', v)}
-              placeholder="Label"
-            />
-          </div>
-        </div>
-      ))}
-    </div>
-  )
-}
-
-function ScriptureConfig({
-  block,
-  onChange,
-}: {
-  block: ScriptureBlock
-  onChange: (b: ScriptureBlock) => void
-}) {
-  return (
-    <div className="space-y-4">
-      <div>
-        <Label>Label</Label>
-        <Input
-          value={block.label}
-          onChange={(label) => onChange({ ...block, label })}
-          placeholder="e.g., Scripture of the Day"
-        />
-      </div>
-      <div>
-        <Label>Quote Text</Label>
-        <Textarea
-          value={block.text}
-          onChange={(text) => onChange({ ...block, text })}
-          placeholder="Enter the scripture text..."
-          rows={3}
-        />
-      </div>
-      <div>
-        <Label>Reference</Label>
-        <Input
-          value={block.reference}
-          onChange={(reference) => onChange({ ...block, reference })}
-          placeholder="e.g., Colossians 3:23"
-        />
-      </div>
-    </div>
-  )
-}
-
-// ── Main panel component ────────────────────────────────────────────────────
-
+/** The settings of one block of an email. */
 export function BlockConfigPanel({ block, onChange }: BlockConfigPanelProps) {
+  return <div className="space-y-4">{renderFields(block, onChange)}</div>
+}
+
+function renderFields(block: EmailBlock, onChange: BlockConfigPanelProps['onChange']): ReactNode {
   switch (block.type) {
     case 'badge':
       return (
-        <BadgeConfig
-          block={block}
-          onChange={(b) => onChange(b)}
-        />
+        <>
+          <Field
+            label="Text"
+            value={block.text}
+            onChange={(text) => onChange({ ...block, text })}
+            placeholder="This week"
+          />
+          <ColorField value={block.color} onChange={(color) => onChange({ ...block, color })} />
+        </>
       )
     case 'hero':
       return (
-        <HeroConfig
-          block={block}
-          onChange={(b) => onChange(b)}
-        />
+        <>
+          <Field label="Heading" value={block.heading} onChange={(heading) => onChange({ ...block, heading })} />
+          <LongField
+            label="Text"
+            value={block.body}
+            onChange={(body) => onChange({ ...block, body })}
+            hint="You can use <strong>, <em> and <a href>."
+          />
+        </>
       )
     case 'primary-cta':
       return (
-        <CtaConfig
-          block={block}
-          onChange={(b) => onChange(b)}
-        />
+        <>
+          <Field label="Button" value={block.label} onChange={(label) => onChange({ ...block, label })} />
+          <Field
+            label="Opens"
+            value={block.url}
+            onChange={(url) => onChange({ ...block, url })}
+            placeholder="{{site_url}}/dashboard"
+          />
+        </>
       )
     case 'detail-card':
       return (
-        <DetailCardConfig
-          block={block}
-          onChange={(b) => onChange(b)}
-        />
+        <>
+          {block.rows.map((row, i) => {
+            const set = (changes: Partial<typeof row>) => onChange({ ...block, rows: replaceAt(block.rows, i, changes) })
+            return (
+              <Item
+                key={i}
+                title={`Row ${i + 1}`}
+                onRemove={() => onChange({ ...block, rows: block.rows.filter((_, index) => index !== i) })}
+              >
+                <Field label="Emoji" value={row.emoji} onChange={(emoji) => set({ emoji })} />
+                <Field label="Label" value={row.label} onChange={(label) => set({ label })} />
+                <Field label="Value" value={row.value} onChange={(value) => set({ value })} />
+              </Item>
+            )
+          })}
+          <AddButton
+            onClick={() =>
+              onChange({ ...block, rows: [...block.rows, { emoji: '📌', label: 'Label', value: 'Value' }] })
+            }
+          >
+            Add a row
+          </AddButton>
+        </>
       )
     case 'feature-grid':
       return (
-        <FeatureGridConfig
-          block={block}
-          onChange={(b) => onChange(b)}
-        />
+        <>
+          <Field
+            label="Title above (optional)"
+            value={block.sectionLabel || ''}
+            onChange={(sectionLabel) => onChange({ ...block, sectionLabel: sectionLabel || undefined })}
+          />
+          {block.features.map((feature, i) => {
+            const set = (changes: Partial<typeof feature>) =>
+              onChange({ ...block, features: replaceAt(block.features, i, changes) })
+            return (
+              <Item
+                key={i}
+                title={`Feature ${i + 1}`}
+                onRemove={() => onChange({ ...block, features: block.features.filter((_, index) => index !== i) })}
+              >
+                <Field label="Emoji" value={feature.emoji} onChange={(emoji) => set({ emoji })} />
+                <Field label="Title" value={feature.title} onChange={(title) => set({ title })} />
+                <LongField
+                  label="Description"
+                  value={feature.description}
+                  onChange={(description) => set({ description })}
+                />
+              </Item>
+            )
+          })}
+          <AddButton
+            onClick={() =>
+              onChange({
+                ...block,
+                features: [...block.features, { emoji: '📖', title: 'Feature', description: 'Description' }],
+              })
+            }
+          >
+            Add a feature
+          </AddButton>
+        </>
       )
     case 'two-column':
       return (
-        <TwoColumnConfig
-          block={block}
-          onChange={(b) => onChange(b)}
-        />
+        <>
+          <Field
+            label="Title above (optional)"
+            value={block.sectionLabel || ''}
+            onChange={(sectionLabel) => onChange({ ...block, sectionLabel: sectionLabel || undefined })}
+          />
+          {block.columns.map((column, i) => {
+            const set = (changes: Partial<typeof column>) =>
+              onChange({ ...block, columns: replaceAt(block.columns, i, changes) as TwoColumnBlock['columns'] })
+            return (
+              <Item key={i} title={i === 0 ? 'Left' : 'Right'}>
+                <Field label="Badge" value={column.badge} onChange={(badge) => set({ badge })} />
+                <ColorField value={column.badgeColor} onChange={(badgeColor) => set({ badgeColor })} />
+                <Field label="Title" value={column.title} onChange={(title) => set({ title })} />
+                <LongField
+                  label="Description"
+                  value={column.description}
+                  onChange={(description) => set({ description })}
+                />
+                <Field label="Link" value={column.linkText} onChange={(linkText) => set({ linkText })} />
+                <Field label="Link opens" value={column.linkUrl} onChange={(linkUrl) => set({ linkUrl })} />
+              </Item>
+            )
+          })}
+        </>
       )
     case 'stats-row':
-      return (
-        <StatsRowConfig
-          block={block}
-          onChange={(b) => onChange(b)}
-        />
-      )
+      return block.stats.map((stat, i) => {
+        const set = (changes: Partial<typeof stat>) =>
+          onChange({ ...block, stats: replaceAt(block.stats, i, changes) as StatsRowBlock['stats'] })
+        return (
+          <Item key={i} title={`Number ${i + 1}`}>
+            <Field label="Emoji" value={stat.emoji} onChange={(emoji) => set({ emoji })} />
+            <Field label="Value" value={stat.value} onChange={(value) => set({ value })} />
+            <Field label="Label" value={stat.label} onChange={(label) => set({ label })} />
+          </Item>
+        )
+      })
     case 'scripture':
       return (
-        <ScriptureConfig
-          block={block}
-          onChange={(b) => onChange(b)}
-        />
-      )
-    case 'divider':
-      return (
-        <div className="py-6 text-center text-sm text-ink-muted">
-          No configuration needed — this is a simple divider line.
-        </div>
+        <>
+          <Field label="Title" value={block.label} onChange={(label) => onChange({ ...block, label })} />
+          <LongField label="Scripture" value={block.text} onChange={(text) => onChange({ ...block, text })} />
+          <Field label="Reference" value={block.reference} onChange={(reference) => onChange({ ...block, reference })} />
+        </>
       )
     default:
-      return null
+      return <p className="text-ink-muted">A plain line. There is nothing to change.</p>
   }
 }

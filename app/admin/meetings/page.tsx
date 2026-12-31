@@ -2,7 +2,7 @@ import { createClient } from '@/utils/supabase/server'
 import { redirect } from 'next/navigation'
 import { CreateMeetingForm } from './create-meeting-form'
 import { MeetingList } from './meeting-list'
-import { Calendar } from 'lucide-react'
+import { AdminHeader } from '../admin-header'
 
 export default async function MeetingsPage() {
   const supabase = await createClient()
@@ -67,28 +67,11 @@ export default async function MeetingsPage() {
   }) || []
 
   return (
-    <div className="min-h-screen bg-page py-8">
-      <div className="max-w-6xl mx-auto px-4 sm:px-8">
-        {/* Header */}
-        <div className="mb-8">
-          <div className="flex items-center gap-3 mb-2">
-            <Calendar className="h-8 w-8 text-accent" />
-            <h1 className="font-title text-4xl tracking-tighter font-extrabold text-ink">Meetings Management</h1>
-          </div>
-          <p className="text-ink-muted">
-            Create and manage meeting announcements. Active meetings will appear in the announcement bar.
-          </p>
-        </div>
-
-        {/* Create Meeting Form */}
+    <div className="space-y-6">
+      <AdminHeader title="Meetings" intro="The meeting you show to members sits at the top of every page.">
         <CreateMeetingForm />
-
-        {/* Meetings List */}
-        <div>
-          <h2 className="text-xl font-semibold text-ink mb-4">All Meetings</h2>
-          <MeetingList meetings={meetingsWithCounts} />
-        </div>
-      </div>
+      </AdminHeader>
+      <MeetingList meetings={meetingsWithCounts} />
     </div>
   )
 }

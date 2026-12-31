@@ -1,4 +1,6 @@
 import { createClient } from '@/utils/supabase/server'
+import Message from '@/components/Message/Message'
+import { AdminHeader } from '../admin-header'
 import { MemberList } from './member-list'
 
 export default async function MembersPage() {
@@ -37,9 +39,7 @@ export default async function MembersPage() {
 
   if (profilesError) {
     return (
-      <div className="bg-danger-wash border border-danger/40 text-danger px-4 py-3 rounded">
-        Error loading members: {profilesError.message}
-      </div>
+      <Message>We couldn&apos;t load the members. {profilesError.message}</Message>
     )
   }
 
@@ -55,11 +55,8 @@ export default async function MembersPage() {
   })) || []
 
   return (
-    <div className="space-y-10 sm:space-y-12">
-      <div>
-        <h2 className="text-2xl sm:text-3xl tracking-tight font-bold text-ink mb-2">Members</h2>
-        <p className="text-sm sm:text-base text-ink-muted">Manage user accounts and permissions</p>
-      </div>
+    <div className="space-y-6">
+      <AdminHeader title="Members" intro="Everyone who has signed up, and who can use these admin pages." />
 
       <MemberList members={users || []} />
     </div>

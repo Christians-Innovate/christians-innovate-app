@@ -4,7 +4,8 @@ import Avatar from '@/components/Avatar/Avatar'
 import Button from '@/components/Button/Button'
 import { toggleAdminStatus } from './actions'
 import { useState } from 'react'
-import { User } from 'lucide-react'
+import LocalTime from '@/components/LocalTime/LocalTime'
+import { showToast } from '@/components/toast'
 
 type Member = {
   user_id: string
@@ -77,9 +78,9 @@ async function copyEmailsToClipboard(members: Member[]): Promise<void> {
   const emails = members.map(m => m.email).join(', ')
   try {
     await navigator.clipboard.writeText(emails)
-    alert(`Copied ${members.length} email addresses to clipboard!`)
-  } catch (err) {
-    alert('Failed to copy emails to clipboard')
+    showToast(`Copied ${members.length} email addresses`)
+  } catch {
+    showToast("The emails weren't copied. Try Export CSV.", 'error')
   }
 }
 
@@ -87,9 +88,9 @@ export function MemberList({ members }: { members: Member[] }) {
   const [processingId, setProcessingId] = useState<string | null>(null)
 
   async function handleToggleAdmin(userId: string, currentStatus: boolean, userName: string) {
-    const action = currentStatus ? 'revoke admin access from' : 'grant admin access to'
+    const action = currentStatus ? 'Take admin access from' : 'Give admin access to'
 
-    if (!confirm(`Are you sure you want to ${action} ${userName}?`)) {
+    if (!confirm(`${action} ${userName}?`)) {
       return
     }
 
@@ -97,7 +98,7 @@ export function MemberList({ members }: { members: Member[] }) {
     const result = await toggleAdminStatus(userId, currentStatus)
 
     if (result?.error) {
-      alert('Error: ' + result.error)
+      showToast(result.error, 'error')
     }
 
     setProcessingId(null)
@@ -105,18 +106,14 @@ export function MemberList({ members }: { members: Member[] }) {
 
   if (members.length === 0) {
     return (
-      <div className="bg-surface rounded-panel p-8 sm:p-12 text-center">
-        <User className="mx-auto h-12 w-12 text-ink-muted mb-4" />
-        <h3 className="text-lg font-medium text-ink mb-2">No members yet</h3>
-        <p className="text-sm sm:text-base text-ink-muted">Members will appear here once they sign up.</p>
-      </div>
+      <p className="rounded-panel bg-surface p-5 text-ink-muted sm:p-8">Nobody has signed up yet.</p>
     )
   }
 
   return (
     <div className="bg-surface rounded-panel overflow-hidden">
-      <div className="px-4 pt-6 pb-3 sm:px-8 flex flex-wrap items-center justify-between gap-3">
-        <h3 className="text-2xl font-bold tracking-tight">All Members ({members.length})</h3>
+      <div className="px-5 pt-5 pb-3 sm:px-8 sm:pt-8 flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-2xl font-bold tracking-tight">All members ({members.length})</h2>
         <div className="flex items-center gap-2">
           <Button variant="secondary" size="sm" onClick={() => copyEmailsToClipboard(members)}>
             Copy emails
@@ -138,15 +135,15 @@ export function MemberList({ members }: { members: Member[] }) {
           ].filter(Boolean)
 
           return (
-            <div key={member.user_id} className="px-4 sm:px-8 py-4">
+            <div key={member.user_id} className="px-5 sm:px-8 py-4">
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-3 mb-2">
                     <Avatar name={member.full_name || 'User'} src={member.avatar_url} size={48} />
                     <div className="flex-1 min-w-0">
-                      <h4 className="text-base sm:text-lg font-semibold text-ink truncate">
+                      <h3 className="text-lg font-semibold break-words">
                         {member.full_name || 'User'}
-                      </h4>
+                      </h3>
                       {isAdmin && (
                         <p className="text-sm font-semibold text-accent">Admin</p>
                       )}
@@ -156,7 +153,7 @@ export function MemberList({ members }: { members: Member[] }) {
                   <div className="space-y-1 text-ink-muted sm:pl-15">
                     <p className="break-all">{member.email}</p>
                     <p>
-                      Joined {new Date(member.created_at).toLocaleDateString()}
+                      Joined <LocalTime date={member.created_at} format={(date) => new Date(date).toLocaleDateString('en-US', { dateStyle: 'medium' })} />
                       {member.referral && `, referred by ${member.referral}`}
                     </p>
                     {interests.length > 0 && <p>Signed up for {interests.join(', ')}</p>}
